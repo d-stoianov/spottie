@@ -67,7 +67,7 @@ Dropbox and iCloud imports need no keys: they read public shared links.
 | `S3_CONFIGURE_CORS` | ✓ | | apply bucket CORS on boot |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | ✓ | | optional |
 | `RESEND_API_KEY` | ✓ | | Resend API key: sign-up codes and the welcome email. Without it nothing is sent (codes are logged) |
-| `EMAIL_FROM`, `EMAIL_REPLY_TO` | ✓ | | optional; sender defaults to `spottie <hello@spottie.co>` |
+| `EMAIL_FROM`, `EMAIL_REPLY_TO` | ✓ | | optional; every email is sent from `spottie <noreply@spottie.co>` unless overridden |
 | `PORT` | 3300 | 8800 | |
 | `WORKER_CONCURRENCY` | | ✓ | job threads per worker (default 1) |
 | `NSFW_FILTER`, `NSFW_THRESHOLD`, `NSFW_LABELS` | | ✓ | content filter (on, 0.65, explicit NudeNet labels) |

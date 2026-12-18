@@ -21,7 +21,7 @@ const schema = z.object({
   // Transactional email through Resend (resend.com). Unset in dev: emails are printed to the console.
   RESEND_API_KEY: z.string().optional(),
   // Sender on the verified Resend domain.
-  EMAIL_FROM: z.string().default("spottie <hello@spottie.co>"),
+  EMAIL_FROM: z.string().default("spottie <noreply@spottie.co>"),
   EMAIL_REPLY_TO: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
 
