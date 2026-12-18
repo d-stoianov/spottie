@@ -104,13 +104,25 @@ Requirements: Node 22+, pnpm 10, Docker, [uv](https://docs.astral.sh/uv/) (Pytho
 ```bash
 cp .env.example .env
 pnpm install
-pnpm infra:up          # Postgres (pgvector) on :5440, MinIO on :9010 (console :9011)
+pnpm infra:up          # Postgres (pgvector) on :7104, MinIO on :7105 (console :7106)
 pnpm db:deploy         # apply migrations
-pnpm worker:dev        # face worker on :8800 (first run downloads the ~300 MB model)
-pnpm dev               # API :3300, app http://localhost:5173, landing http://localhost:5174
+pnpm worker:dev        # face worker on :7103 (first run downloads the ~300 MB model)
+pnpm dev               # landing, app and API (below)
 ```
 
-The backend in containers (the production images): `docker compose --profile app up --build` (API on :3300, face worker on :8800); run the app and landing with `pnpm dev`.
+Local addresses mirror production (ports start at 7100):
+
+| | Local | Production |
+|---|---|---|
+| Landing | http://spottie.localhost:7100 | https://spottie.co |
+| Web app | http://app.spottie.localhost:7101 | https://app.spottie.co |
+| API | http://api.spottie.localhost:7102 (the app also proxies `/api` to it) | https://api.spottie.co |
+| Face worker | :7103 | private network |
+| Postgres / MinIO / MinIO console | :7104 / :7105 / :7106 | Railway |
+
+`*.localhost` names resolve to your machine in browsers with no hosts-file edits, and browsers treat them as secure origins, so the selfie camera works over plain http. One exception: Google only allows `http` redirect URIs on plain `localhost`, so test Google sign-in at http://localhost:7101 (with `APP_URL`/`BETTER_AUTH_URL` set to that origin).
+
+The backend in containers (the production images): `docker compose --profile app up --build` (API on :7102, face worker on :7103); run the app and landing with `pnpm dev`.
 
 Schema changes: edit `packages/db/prisma/schema.prisma`, then `pnpm db:migrate`. The worker writes `photos`, `faces` and `jobs` with raw SQL, so keep those column names stable.
 

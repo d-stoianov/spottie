@@ -105,7 +105,7 @@ Pro is a Stripe subscription. Upgrade opens Stripe Checkout (card and other meth
 3. Developers → Webhooks → **Add endpoint** `https://api.spottie.co/api/billing/webhook`, events `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`. Copy its signing secret into `STRIPE_WEBHOOK_SECRET`.
 4. Settings → Billing → **Customer portal**: turn on invoice history, updating payment methods and billing details (name, address, tax ID), and cancelling (at the end of the period).
 5. Optional: Settings → Tax → set up Stripe Tax for the EU, then `STRIPE_AUTOMATIC_TAX=true`.
-6. Locally: `stripe listen --forward-to localhost:3300/api/billing/webhook` prints a `whsec_…` for `.env`; pay with card `4242 4242 4242 4242`.
+6. Locally: `stripe listen --forward-to localhost:7102/api/billing/webhook` prints a `whsec_…` for `.env`; pay with card `4242 4242 4242 4242`.
 
 Pro users set by hand (no Stripe subscription) keep Pro; the webhook only touches users linked to a Stripe customer. The EUR 4.99 / 100 GB storage add-on is not sold yet.
 

@@ -34,7 +34,7 @@ const schema = z.object({
 
   S3_ENDPOINT: z.string().url(),
   // Endpoint browsers use for presigned URLs, when it differs from S3_ENDPOINT
-  // (docker-compose: the API talks to "minio:9000", browsers to localhost:9010).
+  // (docker-compose: the API talks to "minio:9000", browsers to localhost:7105).
   S3_PUBLIC_ENDPOINT: z.string().url().optional(),
   S3_REGION: z.string().default("auto"),
   S3_BUCKET: z.string().min(1),

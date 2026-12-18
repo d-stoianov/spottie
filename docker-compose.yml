@@ -1,4 +1,5 @@
-# Local stack.
+# Local stack. Ports start at 7100 (see README → Local development):
+#   7100 landing · 7101 webapp · 7102 API · 7103 face worker · 7104 Postgres · 7105 MinIO (7106 console)
 #   pnpm infra:up                     Postgres (pgvector) + MinIO, apps run on the host
 #   docker compose --profile app up   everything in containers, incl. API + face worker
 name: spottie
@@ -10,7 +11,7 @@ services:
       POSTGRES_USER: spottie
       POSTGRES_PASSWORD: spottie
       POSTGRES_DB: spottie
-    ports: ["5440:5432"]
+    ports: ["7104:5432"]
     volumes: [pg:/var/lib/postgresql/data]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U spottie -d spottie"]
@@ -24,7 +25,7 @@ services:
     environment:
       MINIO_ROOT_USER: spottie
       MINIO_ROOT_PASSWORD: spottiespottie
-    ports: ["9010:9000", "9011:9001"]
+    ports: ["7105:9000", "7106:9001"]
     volumes: [minio:/data]
     healthcheck:
       test: ["CMD", "mc", "ready", "local"]
@@ -48,14 +49,15 @@ services:
       DATABASE_URL: postgresql://spottie:spottie@postgres:5432/spottie
       S3_ENDPOINT: http://minio:9000
       # Browsers can't resolve "minio"; presigned URLs are signed for this host.
-      S3_PUBLIC_ENDPOINT: http://localhost:9010
-      FACE_WORKER_URL: http://face:8800
-      # The web app runs separately (pnpm dev → localhost:5173); this is the API only.
-      APP_URL: http://localhost:5173
-      BETTER_AUTH_URL: http://localhost:3300
+      S3_PUBLIC_ENDPOINT: http://localhost:7105
+      FACE_WORKER_URL: http://face:7103
+      # The web app runs separately (pnpm dev → app.spottie.localhost:7101); this is the API only.
+      APP_URL: http://app.spottie.localhost:7101
+      LANDING_URL: http://spottie.localhost:7100
+      BETTER_AUTH_URL: http://api.spottie.localhost:7102
       RUN_MIGRATIONS: "true"
-      PORT: "3300"
-    ports: ["3300:3300"]
+      PORT: "7102"
+    ports: ["7102:7102"]
     depends_on:
       postgres: { condition: service_healthy }
       minio-init: { condition: service_completed_successfully }
@@ -67,8 +69,8 @@ services:
     environment:
       DATABASE_URL: postgresql://spottie:spottie@postgres:5432/spottie
       S3_ENDPOINT: http://minio:9000
-      WORKER_PORT: "8800"
-    ports: ["8800:8800"]
+      WORKER_PORT: "7103"
+    ports: ["7103:7103"]
     depends_on:
       postgres: { condition: service_healthy }
 
