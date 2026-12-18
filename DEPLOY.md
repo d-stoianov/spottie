@@ -1,4 +1,4 @@
-# Deploying spot.me to Railway
+# Deploying spottie to Railway
 
 Four pieces in one Railway project:
 
@@ -34,7 +34,7 @@ Dropbox and iCloud imports need no keys: they read public shared links.
 3. Put `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` in `.env.prod` (see `.env.prod.example`) → `scripts/railway-env-push.sh` → redeploy `api`.
 
 ### Custom domain
-`railway domain spot.me --service api` (or any domain), then update `APP_URL` and `BETTER_AUTH_URL` on `api`. The CORS rule follows on the next boot.
+`railway domain spottie.app --service api` (or any domain), then update `APP_URL` and `BETTER_AUTH_URL` on `api`. The CORS rule follows on the next boot.
 
 ## Variables reference
 
