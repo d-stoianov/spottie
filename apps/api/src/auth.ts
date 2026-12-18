@@ -1,7 +1,7 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { anonymous } from "better-auth/plugins";
-import { prisma } from "@spotme/db";
+import { prisma } from "@spottie/db";
 import { env, googleEnabled } from "./env";
 
 export { DRIVE_SCOPE } from "./lib/google";
@@ -32,9 +32,9 @@ export const auth = betterAuth({
     },
   },
   plugins: [
-    // Demo mode: try SpotMe without an account; signing up keeps the albums.
+    // Demo mode: try spottie without an account; signing up keeps the albums.
     anonymous({
-      emailDomainName: "demo.spotme.local",
+      emailDomainName: "demo.spottie.local",
       onLinkAccount: async ({ anonymousUser, newUser }) => {
         const from = anonymousUser.user.id;
         const to = newUser.user.id;

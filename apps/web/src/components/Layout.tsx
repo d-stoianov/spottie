@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Crown, Images, LayoutGrid, LifeBuoy, LogOut, Plus, Search, Settings } from "lucide-react";
 import { useState } from "react";
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from "react-router";
-import { PLAN_PRICING, type MeDto } from "@spotme/shared";
+import { PLAN_PRICING, type MeDto } from "@spottie/shared";
 import { authClient } from "@/lib/auth";
 import { fmt } from "@/i18n";
 import { LanguageSwitcher } from "./LanguageSwitcher";
@@ -87,7 +87,7 @@ function Sidebar({ me }: { me: MeDto }) {
       <div className="mt-auto space-y-4">
         <PlanCard me={me} />
         <div className="space-y-1">
-          <a href="mailto:support@spotme.app" className="focus-ring flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] text-ink/80 hover:bg-white/70">
+          <a href="mailto:support@spottie.app" className="focus-ring flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] text-ink/80 hover:bg-white/70">
             <LifeBuoy className="size-[19px]" strokeWidth={1.75} /> {t("common.support")}
           </a>
           {!me.isAnonymous && (
@@ -125,7 +125,7 @@ function PlanCard({ me }: { me: MeDto }) {
         </ButtonLink>
       ) : (
         <a
-          href="mailto:hello@spotme.app?subject=spottie%20Pro"
+          href="mailto:hello@spottie.app?subject=spottie%20Pro"
           className="btn btn-md btn-primary relative mt-3 w-full"
         >
           {t("common.upgradeNow")}

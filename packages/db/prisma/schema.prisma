@@ -1,4 +1,4 @@
-// SpotMe schema. The face worker (Python) reads and writes photos, faces and
+// spottie schema. The face worker (Python) reads and writes photos, faces and
 // jobs with raw SQL, so column names here are its contract: keep them stable.
 
 generator client {

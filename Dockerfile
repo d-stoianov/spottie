@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # ─────────────────────────────────────────────────────────────────────────────
-# SpotMe API + web: one image. The Hono API (apps/api) serves the built React
+# spottie API + web: one image. The Hono API (apps/api) serves the built React
 # app (apps/web) from the same origin, so auth cookies need no CORS setup.
 # The face worker has its own image (workers/face/Dockerfile).
 #
@@ -21,16 +21,16 @@ COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
 COPY packages/db/package.json packages/db/
 COPY packages/shared/package.json packages/shared/
-# @spotme/db's postinstall runs `prisma generate`, which needs the schema + config.
+# @spottie/db's postinstall runs `prisma generate`, which needs the schema + config.
 COPY packages/db/prisma packages/db/prisma
 COPY packages/db/prisma.config.ts packages/db/
 RUN pnpm install --frozen-lockfile
 
 FROM deps AS builder
 COPY . .
-RUN pnpm --filter @spotme/web build \
-  && pnpm --filter @spotme/api build \
-  && pnpm --filter @spotme/api deploy --prod --legacy /out
+RUN pnpm --filter @spottie/web build \
+  && pnpm --filter @spottie/api build \
+  && pnpm --filter @spottie/api deploy --prod --legacy /out
 
 FROM node:22-bookworm-slim AS runner
 WORKDIR /app

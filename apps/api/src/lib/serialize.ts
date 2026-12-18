@@ -1,5 +1,5 @@
-import type { Album, Import, Photo } from "@spotme/db";
-import type { AlbumDto, AlbumStats, ImportDto, PhotoDto } from "@spotme/shared";
+import type { Album, Import, Photo } from "@spottie/db";
+import type { AlbumDto, AlbumStats, ImportDto, PhotoDto } from "@spottie/shared";
 import type { ResolvedCover } from "./albums";
 import { presignGet } from "./storage";
 

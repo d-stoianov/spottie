@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Check, ImageUp, RotateCcw, X } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { COVER_IMAGE_TYPES, MAX_COVER_BYTES, type AlbumDto } from "@spotme/shared";
+import { COVER_IMAGE_TYPES, MAX_COVER_BYTES, type AlbumDto } from "@spottie/shared";
 import { api } from "@/lib/api";
 import { usePhotos } from "@/lib/queries";
 import { FadeImg } from "./FadeImg";

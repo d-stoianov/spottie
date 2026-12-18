@@ -33,7 +33,7 @@ i18n
       // ?lang=uk wins (shareable), then the saved choice, then the browser.
       order: ["querystring", "localStorage", "navigator"],
       lookupQuerystring: "lang",
-      lookupLocalStorage: "spotme:lang",
+      lookupLocalStorage: "spottie:lang",
       caches: ["localStorage"],
     },
   });

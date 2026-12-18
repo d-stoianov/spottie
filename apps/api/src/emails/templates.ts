@@ -96,19 +96,13 @@ export function launchEmail(o: { appUrl: string; unsubscribeUrl: string }): Emai
   const preheader = "2,000 photos. One selfie. All of you. Give every guest their own photos in under a second.";
   const body = `
 <div style="background:${C.night};">
-  <img src="${url("/landing/hero-crowd.jpg")}" width="600" alt="A party crowd" style="display:block;width:100%;height:auto;max-height:240px;object-fit:cover;opacity:.92;border:0;">
+  <img src="${url("/brand/email-hero.jpg")}" width="600" height="300" alt="spottie finds one guest in a party crowd: Found you in 14 photos" style="display:block;width:100%;height:auto;border:0;">
   <div class="pad" style="padding:30px 44px 36px;">
     <div class="h1">${h1(`Stop scrolling.<br><span style="color:${C.coral};">Start spotting.</span>`, "#ffffff")}</div>
     ${spacer(14)}
     <p style="margin:0;font-family:${FONT_BODY};font-size:16px;line-height:1.6;color:#d7dbe6;">2,000 photos. One selfie. All of you. spottie finds every photo a guest is in, from the party, the wedding or the conference, in under a second.</p>
     ${spacer(24)}
     ${button(url("/"), "Try it free, no signup")}
-    ${spacer(16)}
-    <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-      <td style="padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.08);font-family:${FONT_BODY};font-size:13px;color:#ffffff;">
-        <img src="${url("/brand/spottie-mark-512.png")}" width="16" height="16" alt="" style="vertical-align:-3px;border:0;">&nbsp; <strong>Found you in 14 photos</strong> <span style="color:${C.nightMuted};">out of 1,847 &middot; 0.8s</span>
-      </td>
-    </tr></table>
   </div>
 </div>
 <div class="pad" style="padding:36px 44px 10px;">

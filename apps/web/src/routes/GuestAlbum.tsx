@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router";
-import type { PublicAlbumDto } from "@spotme/shared";
+import type { PublicAlbumDto } from "@spottie/shared";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { SelfieCapture } from "@/components/SelfieCapture";
 import { Chip, ErrorNote, Logo, Mark, PageSpinner, shortDate } from "@/components/ui";

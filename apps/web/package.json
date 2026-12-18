@@ -1,5 +1,5 @@
 {
-  "name": "@spotme/web",
+  "name": "@spottie/web",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,7 +11,7 @@
     "i18n:check": "node scripts/i18n-check.mjs"
   },
   "dependencies": {
-    "@spotme/shared": "workspace:*",
+    "@spottie/shared": "workspace:*",
     "@tanstack/react-query": "^5.108.9",
     "better-auth": "^1.7.31",
     "i18next": "^27.2.15",

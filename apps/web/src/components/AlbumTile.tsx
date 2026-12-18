@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import type { AlbumDto } from "@spotme/shared";
+import type { AlbumDto } from "@spottie/shared";
 import { fmt } from "@/i18n";
 import { Chip, Progress, relativeDay } from "./ui";
 

@@ -2,7 +2,7 @@
 
 ## Name
 - The wordmark is always lowercase: **spottie**, set in heavy Baloo 2 in navy (white on dark).
-- Code, package names, storage keys and the `spotme.app` mail domain still say **spotme**; that is internal and not shown as the brand. Never write "Spottie" or "SPOTTIE" in the UI.
+- The product, code, packages (`@spottie/*`), repo and mail domain (`spottie.app`) all use **spottie**. The project was called spot.me before December 2026. Never write "Spottie" or "SPOTTIE" in the UI.
 
 ## Logo: "the peek"
 A navy rounded-square photo tile sitting on a small stack of coral photos (tilted 7° and 14° behind it). A coral face **peeks up from the bottom edge** of the tile, eyes only. It means "you're somewhere in the pile, and we spotted you."

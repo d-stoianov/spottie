@@ -1,4 +1,4 @@
-import { prisma } from "@spotme/db";
+import { prisma } from "@spottie/db";
 import { AppError } from "./errors";
 import { env } from "../env";
 

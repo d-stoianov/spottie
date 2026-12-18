@@ -1,4 +1,4 @@
-import { prisma, type Import } from "@spotme/db";
+import { prisma, type Import } from "@spottie/db";
 import { countedPhotos, limitsFor } from "../lib/albums";
 import { runZipImport } from "./zip";
 import { runUrlImport } from "./urls";

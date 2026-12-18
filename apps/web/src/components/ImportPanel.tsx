@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, FileArchive, Link2, Loader2, XCircle } from "lucide-react";
 import { siDropbox, siGoogledrive, siGooglephotos, siIcloud, type SimpleIcon } from "simple-icons";
 import { useLayoutEffect, useRef, useState } from "react";
-import type { ImportDto, MeDto } from "@spotme/shared";
+import type { ImportDto, MeDto } from "@spottie/shared";
 import { api, putWithProgress } from "@/lib/api";
 import { connectGoogle, DRIVE_SCOPE, PHOTOS_PICKER_SCOPE } from "@/lib/auth";
 import { useImports } from "@/lib/queries";
@@ -319,7 +319,7 @@ function GooglePhotosImport({ albumId, me, onDone }: { albumId: string; me: MeDt
   const pick = async () => {
     setError(null);
     // Open the window synchronously (popup blockers), then point it at the picker.
-    const win = window.open("about:blank", "spotme-gphotos", "width=1100,height=760");
+    const win = window.open("about:blank", "spottie-gphotos", "width=1100,height=760");
     try {
       const { sessionId, pickerUri } = await api<{ sessionId: string; pickerUri: string }>(`/albums/${albumId}/imports/google-photos/session`, { method: "POST" });
       if (win) win.location.href = `${pickerUri}/autoclose`;

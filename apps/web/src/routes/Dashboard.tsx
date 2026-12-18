@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { AlertCircle, CheckCircle2, FileArchive, FolderOpen, Link2, Loader2, Plus } from "lucide-react";
 import { Link } from "react-router";
-import type { AlbumDto, MeDto } from "@spotme/shared";
+import type { AlbumDto, MeDto } from "@spottie/shared";
 import { AlbumTile } from "@/components/AlbumTile";
 import { ButtonLink, Card, CardHeader, Chip, Mark, PageSpinner, SeeAll } from "@/components/ui";
 import { fmt } from "@/i18n";

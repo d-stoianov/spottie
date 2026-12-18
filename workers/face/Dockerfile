@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# SpotMe face worker. Build context: the repo root (as on Railway).
+# spottie face worker. Build context: the repo root (as on Railway).
 #   builder  compile deps (insightface has a C extension) into a venv
 #   runner   slim runtime with the venv + the buffalo_l model baked in
 
@@ -29,4 +29,4 @@ ENV PATH=/app/.venv/bin:$PATH \
 RUN python -c "from insightface.app import FaceAnalysis; FaceAnalysis(name='buffalo_l', root='/models', allowed_modules=['detection','recognition'], providers=['CPUExecutionProvider'])" \
   && rm -f /models/models/*.zip
 EXPOSE 8800
-CMD ["spotme-face"]
+CMD ["spottie-face"]

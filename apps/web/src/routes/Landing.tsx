@@ -4,7 +4,7 @@ import { ArrowRight, Check, CheckCircle2, HardDrive, Download, FileArchive, Fold
 import { siDropbox, siGoogledrive, siGooglephotos, siIcloud, siWhatsapp, siInstagram, type SimpleIcon } from "simple-icons";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { PLAN_LIMITS, PLAN_PRICING, type AlbumDto } from "@spotme/shared";
+import { PLAN_LIMITS, PLAN_PRICING, type AlbumDto } from "@spottie/shared";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Button, ErrorNote, Logo, Mark } from "@/components/ui";
 import { fmt } from "@/i18n";
@@ -20,6 +20,8 @@ interface Hero {
   aspect: number;
   /** Vertical anchor of the cover crop, 0 = top, 1 = bottom. */
   focusY: number;
+  /** Optional shift right, % of the photo width, so "you" clears the headline column. */
+  shiftX?: number;
   you: Box;
   others: Box[];
 }
@@ -62,9 +64,10 @@ const HEROES: Record<string, Hero> = {
     src: "/landing/hero-dance-floor.jpg",
     alt: "Friends dancing at a house party",
     aspect: 1.453,
-    focusY: 0.35,
-    you: [57.4, 23.1, 60.6, 30.1],
-    others: [[47.6, 46.6, 54.3, 58.0], [9.4, 32.9, 14.0, 44.7], [34.7, 36.6, 38.5, 45.6], [29.5, 26.5, 33.6, 34.3], [13.5, 37.8, 16.9, 45.6]],
+    focusY: 0.42,
+    shiftX: 16,
+    you: [47.6, 46.6, 54.3, 58.0],
+    others: [[57.4, 23.1, 60.6, 30.1], [9.4, 32.9, 14.0, 44.7], [34.7, 36.6, 38.5, 45.6], [29.5, 26.5, 33.6, 34.3], [13.5, 37.8, 16.9, 45.6]],
   },
 };
 const DEFAULT_HERO = "dance";
@@ -321,15 +324,31 @@ function HeroPhoto() {
   // Size the zoom so the face fills ~60% of the lens, whatever its size in the photo.
   const faceW = size ? ((x2 - x1) / 100) * size.w : 1;
   const zoom = Math.min(3.2, Math.max(1.3, (0.55 * lens) / faceW));
+  const focusMask = `radial-gradient(circle at ${cx}% ${cy}%, #000 ${lens * 0.8}px, transparent ${lens * 2.4}px)`;
 
   return (
     // The image keeps its 3:2 ratio and is anchored so the lower crowd stays in view; overlays share its box.
     <div
       ref={ref}
       className="absolute inset-x-0 top-1/2"
-      style={{ aspectRatio: String(HERO.aspect), transform: `translateY(-${Math.round(HERO.focusY * 100)}%)` }}
+      style={{ aspectRatio: String(HERO.aspect), transform: `translate(${HERO.shiftX ?? 0}%, -${Math.round(HERO.focusY * 100)}%)` }}
     >
-      <img src={HERO.src} alt={t("landing.heroAlt")} className="absolute inset-0 size-full object-cover" />
+      {/* Depth of field: the crowd softens and darkens away from the lens, like the brand's fish-eye visual. */}
+      <img src={HERO.src} alt="" className="absolute inset-0 size-full scale-[1.02] object-cover blur-[3px]" aria-hidden />
+      <img
+        src={HERO.src}
+        alt={t("landing.heroAlt")}
+        className="absolute inset-0 size-full object-cover"
+        style={{ maskImage: focusMask, WebkitMaskImage: focusMask }}
+      />
+      <div
+        className="absolute inset-0"
+        style={{ background: `radial-gradient(circle at ${cx}% ${cy}%, rgb(13 21 38 / 0) ${lens * 0.6}px, rgb(13 21 38 / 0.22) ${lens * 1.8}px, rgb(13 21 38 / 0.5) ${lens * 4.5}px)` }}
+      />
+      {/* When the photo is shifted right, fade its left edge into the night background (no visible seam). */}
+      {HERO.shiftX ? (
+        <div className="absolute inset-y-0 right-full w-[40%] translate-x-[30%] bg-gradient-to-r from-night from-60% to-transparent" />
+      ) : null}
       {/* Darken under the headline; overlays below stay bright. */}
       <div className="absolute inset-0 bg-gradient-to-r from-[#0d1526]/92 via-[#0d1526]/55 to-transparent" />
       {HERO.others
@@ -337,26 +356,22 @@ function HeroPhoto() {
         .map((b, i) => (
           <FaceBox key={i} box={b} muted />
         ))}
-      <FaceBox box={HERO.you} />
       {size && (
+        // The lens sits on "you": an even zoom (faces never warp), a coral ring, glass highlight and a darker rim.
         <div
-          className="lens-pulse absolute hidden rounded-full border-[5px] border-white sm:block"
+          className="lens-pulse absolute hidden rounded-full border-[7px] border-primary sm:block"
           style={{
             width: lens,
             height: lens,
-            left: `calc(${cx}% - ${lens / 2}px - 150px)`,
-            top: cy < 45 ? `calc(${cy}% - ${lens / 2}px + 110px)` : `calc(${cy}% - ${lens / 2}px - 120px)`,
+            left: `calc(${cx}% - ${lens / 2}px)`,
+            top: `calc(${cy}% - ${lens / 2}px)`,
             backgroundImage: `url(${HERO.src})`,
             backgroundSize: `${size.w * zoom}px ${size.h * zoom}px`,
-            backgroundPosition: `${-(cx / 100) * size.w * zoom + lens / 2}px ${-(cy / 100) * size.h * zoom + lens / 2}px`,
+            backgroundPosition: `${-(cx / 100) * size.w * zoom + lens / 2 - 7}px ${-(cy / 100) * size.h * zoom + lens / 2 - 7}px`,
           }}
           aria-hidden
         >
-          <span
-            className={`absolute h-4 w-24 origin-left rounded-full bg-gradient-to-r from-white to-[#ffc7c0] shadow-lg ${
-              cy < 45 ? "-right-16 -top-3 -rotate-[38deg]" : "-bottom-5 -right-16 rotate-[38deg]"
-            }`}
-          />
+          <span className="lens-glass absolute inset-0 rounded-full" />
           <span className="glass absolute left-[calc(100%+18px)] top-1/2 flex w-max -translate-y-1/2 items-center gap-2.5 rounded-2xl px-3.5 py-2.5">
             <Mark className="size-6" />
             <span className="leading-tight">
@@ -612,7 +627,7 @@ function Pricing() {
             <HardDrive className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={2} />
             {t("landing.pricing.pro.moreSpace", { storage })}
           </p>
-          <a href="mailto:hello@spotme.app?subject=spottie%20Pro" className="btn btn-lg btn-primary relative z-10 mt-6 w-full">
+          <a href="mailto:hello@spottie.app?subject=spottie%20Pro" className="btn btn-lg btn-primary relative z-10 mt-6 w-full">
             {t("landing.pricing.pro.cta")} <ArrowRight className="size-4" />
           </a>
           {/* The logo's face peeking up from the bottom of the Pro card. */}

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pipeline } from "node:stream/promises";
 import yauzl, { type Entry, type ZipFile } from "yauzl";
-import { MAX_PHOTO_BYTES } from "@spotme/shared";
+import { MAX_PHOTO_BYTES } from "@spottie/shared";
 import { ingestPhoto } from "../lib/ingest";
 import { deleteKeys, getStream, mimeFromName } from "../lib/storage";
 import type { ImportContext } from "./runner";
@@ -35,7 +35,7 @@ function isImageEntry(entry: Entry) {
 
 export async function runZipImport(ctx: ImportContext) {
   const { key } = ctx.imp.params as { key: string };
-  const dir = await mkdtemp(join(tmpdir(), "spotme-zip-"));
+  const dir = await mkdtemp(join(tmpdir(), "spottie-zip-"));
   const path = join(dir, "upload.zip");
   try {
     // yauzl needs random access, so spool the archive to disk first.

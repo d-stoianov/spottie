@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Check, Copy, Download, ExternalLink, ImageUp, Printer } from "lucide-react";
 import QRCode from "qrcode";
 import { useEffect, useState } from "react";
-import type { AlbumDto } from "@spotme/shared";
+import type { AlbumDto } from "@spottie/shared";
 import { Button, Card, CardHeader, Mark } from "./ui";
 import { renderPoster } from "@/lib/poster";
 

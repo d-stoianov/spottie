@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
-import { ACCEPTED_IMAGE_TYPES, MAX_PHOTO_BYTES, type PresignedUpload } from "@spotme/shared";
+import { ACCEPTED_IMAGE_TYPES, MAX_PHOTO_BYTES, type PresignedUpload } from "@spottie/shared";
 import i18n from "@/i18n";
 import { api, putWithProgress } from "./api";
 

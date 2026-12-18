@@ -1,6 +1,6 @@
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
-import { MAX_PHOTO_BYTES } from "@spotme/shared";
+import { MAX_PHOTO_BYTES } from "@spottie/shared";
 import { mimeFromName } from "../lib/storage";
 
 const OK_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"]);

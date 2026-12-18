@@ -1,5 +1,5 @@
 {
-  "name": "@spotme/api",
+  "name": "@spottie/api",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -29,8 +29,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@spotme/db": "workspace:*",
-    "@spotme/shared": "workspace:*",
+    "@spottie/db": "workspace:*",
+    "@spottie/shared": "workspace:*",
     "@types/archiver": "^6.0.3",
     "@types/node": "^24.0.0",
     "@types/yauzl": "^2.10.3",

@@ -1,4 +1,4 @@
-import { prisma } from "@spotme/db";
+import { prisma } from "@spottie/db";
 import { randomUUID } from "node:crypto";
 import type { Readable } from "node:stream";
 import { QUEUES, enqueue } from "./jobs";

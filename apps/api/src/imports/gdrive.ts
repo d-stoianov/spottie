@@ -1,7 +1,7 @@
 import pLimit from "p-limit";
 import { googleToken } from "../lib/google";
 import { ingestPhoto } from "../lib/ingest";
-import { MAX_PHOTO_BYTES } from "@spotme/shared";
+import { MAX_PHOTO_BYTES } from "@spottie/shared";
 import type { ImportContext } from "./runner";
 
 const API = "https://www.googleapis.com/drive/v3";

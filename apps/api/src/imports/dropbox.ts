@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { MAX_PHOTO_BYTES } from "@spotme/shared";
+import { MAX_PHOTO_BYTES } from "@spottie/shared";
 import { ingestPhoto } from "../lib/ingest";
 import { mimeFromName } from "../lib/storage";
 import type { ImportContext } from "./runner";
@@ -55,7 +55,7 @@ export async function runDropboxImport(ctx: ImportContext) {
     throw new Error("That Dropbox link isn't a shared folder or photo.");
   }
 
-  const dir = await mkdtemp(join(tmpdir(), "spotme-dropbox-"));
+  const dir = await mkdtemp(join(tmpdir(), "spottie-dropbox-"));
   try {
     const path = join(dir, "folder.zip");
     await pipeline(Readable.fromWeb(res.body as never), createWriteStream(path));

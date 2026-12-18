@@ -1,6 +1,6 @@
 /**
  * Write every email template to HTML files for previewing in a browser.
- *   pnpm --filter @spotme/api email:preview [outDir] [appUrl]
+ *   pnpm --filter @spottie/api email:preview [outDir] [appUrl]
  * appUrl defaults to the local web dev server, which serves /brand and /landing assets.
  */
 import { mkdirSync, writeFileSync } from "node:fs";

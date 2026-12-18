@@ -6,7 +6,7 @@ import { Avatar, Button, ButtonLink, Card, CardHeader, Chip, PageSpinner } from 
 import { authClient, connectGoogle, DRIVE_SCOPE, PHOTOS_PICKER_SCOPE } from "@/lib/auth";
 import { useMe } from "@/lib/queries";
 import { fmt } from "@/i18n";
-import { PLAN_PRICING } from "@spotme/shared";
+import { PLAN_PRICING } from "@spottie/shared";
 
 export function SettingsPage() {
   const { t } = useTranslation();
@@ -68,7 +68,7 @@ export function SettingsPage() {
                 <span className="text-[13px] text-white/70">{t("settings.proPitch", { price: fmt.eur(PLAN_PRICING.PRO.eurPerMonth), storage: fmt.n(PLAN_PRICING.PRO.storageGb) })}</span>
               </span>
             </span>
-            <a href="mailto:hello@spotme.app?subject=spottie%20Pro" className="btn btn-md btn-primary">
+            <a href="mailto:hello@spottie.app?subject=spottie%20Pro" className="btn btn-md btn-primary">
               {t("common.upgradeNow")}
             </a>
           </div>

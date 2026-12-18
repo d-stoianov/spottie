@@ -1,4 +1,4 @@
-import { prisma } from "@spotme/db";
+import { prisma } from "@spottie/db";
 
 // A tiny durable queue on Postgres. The Python face worker claims jobs from
 // the same table with the same SQL, so keep both sides in sync.

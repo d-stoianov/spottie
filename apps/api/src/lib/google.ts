@@ -1,4 +1,4 @@
-import { prisma } from "@spotme/db";
+import { prisma } from "@spottie/db";
 import { auth } from "../auth";
 
 export const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.readonly";

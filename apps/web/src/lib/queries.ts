@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import type { AlbumDto, ImportDto, MeDto, PhotoDto, PhotoSort } from "@spotme/shared";
+import type { AlbumDto, ImportDto, MeDto, PhotoDto, PhotoSort } from "@spottie/shared";
 import { api, ApiError } from "./api";
 
 export function useMe() {

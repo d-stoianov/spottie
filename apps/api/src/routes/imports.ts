@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
-import { prisma } from "@spotme/db";
-import { createImportSchema, presignZipSchema } from "@spotme/shared";
+import { prisma } from "@spottie/db";
+import { createImportSchema, presignZipSchema } from "@spottie/shared";
 import { DRIVE_SCOPE, PHOTOS_PICKER_SCOPE, hasGoogleScope } from "../lib/google";
 import { dropboxDownloadUrl } from "../imports/dropbox";
 import { createPickerSession, getPickerSession } from "../imports/gphotos";

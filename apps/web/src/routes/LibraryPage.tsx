@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowDownUp, Camera, CalendarDays, Check, ChevronLeft, ImagePlus, RefreshCw, Star, Trash2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
-import { PHOTO_SORTS, type AlbumDto, type PhotoDto, type PhotoSort } from "@spotme/shared";
+import { PHOTO_SORTS, type AlbumDto, type PhotoDto, type PhotoSort } from "@spottie/shared";
 import { JustifiedGrid } from "@/components/JustifiedGrid";
 import { PhotoViewer, Popover, PopoverItem, Tile } from "@/components/photos";
 import { Button, ErrorNote, Mark, PageSpinner } from "@/components/ui";
@@ -63,10 +63,10 @@ function Library({ album, remaining }: { album: AlbumDto; remaining: number }) {
 
   const [filter, setFilter] = useState<PhotoFilter>("all");
   const [sort, setSort] = useState<PhotoSort>(() => {
-    const saved = localStorage.getItem("spotme:photo-sort") as PhotoSort | null;
+    const saved = localStorage.getItem("spottie:photo-sort") as PhotoSort | null;
     return saved && PHOTO_SORTS.includes(saved) ? saved : "taken";
   });
-  const [rowHeight, setRowHeight] = useState(() => Number(localStorage.getItem("spotme:row-height") ?? 200));
+  const [rowHeight, setRowHeight] = useState(() => Number(localStorage.getItem("spottie:row-height") ?? 200));
   const [limit, setLimit] = useState(PAGE);
   const [open, setOpen] = useState<number | null>(null);
   const [sortMenu, setSortMenu] = useState(false);
@@ -126,7 +126,7 @@ function Library({ album, remaining }: { album: AlbumDto; remaining: number }) {
     setSort(v);
     setSortMenu(false);
     setLimit(PAGE);
-    localStorage.setItem("spotme:photo-sort", v);
+    localStorage.setItem("spottie:photo-sort", v);
   };
   const single = selected.size === 1 ? photos.find((p) => selected.has(p.id)) : undefined;
   const issues = s.noFaces + s.failed + s.duplicates + s.flagged;
@@ -193,7 +193,7 @@ function Library({ album, remaining }: { album: AlbumDto; remaining: number }) {
               value={rowHeight}
               onChange={(e) => {
                 setRowHeight(Number(e.target.value));
-                localStorage.setItem("spotme:row-height", e.target.value);
+                localStorage.setItem("spottie:row-height", e.target.value);
               }}
               aria-label={t("library.size")}
               className="w-24 accent-[var(--color-primary)]"

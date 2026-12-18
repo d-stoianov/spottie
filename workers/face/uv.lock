@@ -670,7 +670,7 @@ wheels = [
 ]
 
 [[package]]
-name = "spotme-face"
+name = "spottie-face"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

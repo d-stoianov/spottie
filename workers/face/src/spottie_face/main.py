@@ -17,7 +17,7 @@ from .moderation import ContentFilter
 from .settings import settings
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-log = logging.getLogger("spotme_face")
+log = logging.getLogger("spottie_face")
 
 state: dict[str, FaceEngine] = {}
 stop = threading.Event()
@@ -48,7 +48,7 @@ async def lifespan(_: FastAPI):
     pool.close()
 
 
-app = FastAPI(title="SpotMe face worker", lifespan=lifespan)
+app = FastAPI(title="spottie face worker", lifespan=lifespan)
 
 
 def require_token(authorization: str = Header(default="")) -> None:

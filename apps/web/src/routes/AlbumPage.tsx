@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, ChevronRight, ImageUp, Images, Settings2, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import type { AlbumDto } from "@spotme/shared";
+import type { AlbumDto } from "@spottie/shared";
 import { ImportPanel } from "@/components/ImportPanel";
 import { CoverPicker } from "@/components/CoverPicker";
 import { FadeImg } from "@/components/FadeImg";

@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import type { AlbumDto } from "@spotme/shared";
+import type { AlbumDto } from "@spottie/shared";
 import { AlbumTile } from "@/components/AlbumTile";
 import { Button, Card, ErrorNote, Input, PageSpinner } from "@/components/ui";
 import { api } from "@/lib/api";

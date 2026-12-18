@@ -1,4 +1,4 @@
-import type { PhotoStatus } from "@spotme/shared";
+import type { PhotoStatus } from "@spottie/shared";
 import i18n from "@/i18n";
 
 const styles: Partial<Record<PhotoStatus, string>> = {

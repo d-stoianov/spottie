@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { customAlphabet } from "nanoid";
-import { prisma } from "@spotme/db";
+import { prisma } from "@spottie/db";
 import {
   COVER_IMAGE_TYPES,
   MAX_COVER_BYTES,
@@ -11,7 +11,7 @@ import {
   updateAlbumSchema,
   type PhotoSort,
   type PresignedUpload,
-} from "@spotme/shared";
+} from "@spottie/shared";
 import { assertPhotoCapacity, coversFor, limitsFor, ownedAlbum, statsFor } from "../lib/albums";
 import { QUEUES, enqueue } from "../lib/jobs";
 import { seedSampleAlbum } from "../lib/samples";

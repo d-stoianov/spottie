@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Camera, CalendarDays, Check, FileImage, ImagePlus, ScanFace, Star, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import type { AlbumDto, PhotoDto } from "@spotme/shared";
+import type { AlbumDto, PhotoDto } from "@spottie/shared";
 import { api } from "@/lib/api";
 import { fmt } from "@/i18n";
 import { formatBytes } from "@/lib/upload";

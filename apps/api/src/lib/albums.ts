@@ -1,5 +1,5 @@
-import { prisma, type Album, type Photo } from "@spotme/db";
-import { PLAN_LIMITS, planTier, type AlbumStats } from "@spotme/shared";
+import { prisma, type Album, type Photo } from "@spottie/db";
+import { PLAN_LIMITS, planTier, type AlbumStats } from "@spottie/shared";
 import { HTTPException } from "hono/http-exception";
 import type { SessionUser } from "../auth";
 import { AppError } from "./errors";

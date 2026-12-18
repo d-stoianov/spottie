@@ -1,6 +1,6 @@
 import { Hono } from "hono";
-import { prisma } from "@spotme/db";
-import { planTier, PLAN_LIMITS, type MeDto } from "@spotme/shared";
+import { prisma } from "@spottie/db";
+import { planTier, PLAN_LIMITS, type MeDto } from "@spottie/shared";
 import { DRIVE_SCOPE, PHOTOS_PICKER_SCOPE } from "../lib/google";
 import { googleEnabled } from "../env";
 import { requireUser, type AppEnv } from "./context";

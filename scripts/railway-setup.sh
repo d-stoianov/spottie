@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-time Railway provisioning for SpotMe. Run from the repo root after
+# One-time Railway provisioning for spottie. Run from the repo root after
 # `railway init` (new project) or `railway link` (existing project).
 #
 # Creates: Postgres (Railway's image ships pgvector), a "photos" Bucket, and two
@@ -20,7 +20,7 @@ railway status >/dev/null || { echo "Link a project first: railway init  (or rai
 echo "→ Postgres"
 railway add --database postgres --json >/dev/null || echo "  (exists?)"
 echo "→ Bucket '$BUCKET'"
-railway bucket create "$BUCKET" --json >/dev/null || echo "  (exists?)"
+railway bucket create "$BUCKET" --region "${BUCKET_REGION:-ams}" --json >/dev/null || echo "  (exists?)"
 
 for svc in api face; do
   echo "→ Service '$svc'"

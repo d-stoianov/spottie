@@ -1,5 +1,5 @@
 import pLimit from "p-limit";
-import { MAX_PHOTO_BYTES } from "@spotme/shared";
+import { MAX_PHOTO_BYTES } from "@spottie/shared";
 import { googleToken } from "../lib/google";
 import { ingestPhoto } from "../lib/ingest";
 import type { ImportContext } from "./runner";

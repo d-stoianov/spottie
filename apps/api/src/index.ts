@@ -5,7 +5,7 @@ import { HTTPException } from "hono/http-exception";
 import { logger } from "hono/logger";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { prisma } from "@spotme/db";
+import { prisma } from "@spottie/db";
 import { auth } from "./auth";
 import { env } from "./env";
 import { AppError } from "./lib/errors";

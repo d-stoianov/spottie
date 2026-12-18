@@ -1,9 +1,9 @@
 // Upload the demo sample photos to the bucket, and optionally re-seed albums with them.
-//   pnpm --filter @spotme/api samples:upload                 upload apps/api/seed/first-event/*.jpg
-//   pnpm --filter @spotme/api samples:upload --reseed <id>…  also replace those albums' photos with the samples
+//   pnpm --filter @spottie/api samples:upload                 upload apps/api/seed/first-event/*.jpg
+//   pnpm --filter @spottie/api samples:upload --reseed <id>…  also replace those albums' photos with the samples
 import { readFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { prisma } from "@spotme/db";
+import { prisma } from "@spottie/db";
 import { env } from "../env";
 import { SAMPLE_PREFIX, seedSampleAlbum } from "../lib/samples";
 import { deleteKeys, deletePrefix, putObject } from "../lib/storage";

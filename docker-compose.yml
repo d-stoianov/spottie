@@ -1,19 +1,19 @@
 # Local stack.
 #   pnpm infra:up                     Postgres (pgvector) + MinIO, apps run on the host
 #   docker compose --profile app up   everything in containers, incl. API + face worker
-name: spotme
+name: spottie
 
 services:
   postgres:
     image: pgvector/pgvector:pg17
     environment:
-      POSTGRES_USER: spotme
-      POSTGRES_PASSWORD: spotme
-      POSTGRES_DB: spotme
+      POSTGRES_USER: spottie
+      POSTGRES_PASSWORD: spottie
+      POSTGRES_DB: spottie
     ports: ["5440:5432"]
     volumes: [pg:/var/lib/postgresql/data]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U spotme -d spotme"]
+      test: ["CMD-SHELL", "pg_isready -U spottie -d spottie"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -22,8 +22,8 @@ services:
     image: minio/minio:latest
     command: server /data --console-address ":9001"
     environment:
-      MINIO_ROOT_USER: spotme
-      MINIO_ROOT_PASSWORD: spotmespotme
+      MINIO_ROOT_USER: spottie
+      MINIO_ROOT_PASSWORD: spottiespottie
     ports: ["9010:9000", "9011:9001"]
     volumes: [minio:/data]
     healthcheck:
@@ -37,15 +37,15 @@ services:
     depends_on:
       minio: { condition: service_healthy }
     entrypoint: >
-      sh -c "mc alias set local http://minio:9000 spotme spotmespotme &&
-             mc mb --ignore-existing local/spotme"
+      sh -c "mc alias set local http://minio:9000 spottie spottiespottie &&
+             mc mb --ignore-existing local/spottie"
 
   api:
     profiles: ["app"]
     build: { context: ., dockerfile: Dockerfile }
     env_file: .env
     environment:
-      DATABASE_URL: postgresql://spotme:spotme@postgres:5432/spotme
+      DATABASE_URL: postgresql://spottie:spottie@postgres:5432/spottie
       S3_ENDPOINT: http://minio:9000
       # Browsers can't resolve "minio"; presigned URLs are signed for this host.
       S3_PUBLIC_ENDPOINT: http://localhost:9010
@@ -64,7 +64,7 @@ services:
     build: { context: ., dockerfile: workers/face/Dockerfile }
     env_file: .env
     environment:
-      DATABASE_URL: postgresql://spotme:spotme@postgres:5432/spotme
+      DATABASE_URL: postgresql://spottie:spottie@postgres:5432/spottie
       S3_ENDPOINT: http://minio:9000
       WORKER_PORT: "8800"
     ports: ["8800:8800"]

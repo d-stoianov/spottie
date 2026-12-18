@@ -1,4 +1,4 @@
-import { prisma, type Album } from "@spotme/db";
+import { prisma, type Album } from "@spottie/db";
 import { QUEUES, enqueue } from "./jobs";
 import { copyObject, keys, listKeys } from "./storage";
 
@@ -6,7 +6,7 @@ import { copyObject, keys, listKeys } from "./storage";
  * Sample photos for the "Try it free" demo album: one rooftop party shoot where the same
  * people recur, in the brand's warm palette. Source files and licenses:
  * apps/api/seed/first-event (SOURCES.md). Upload them to the bucket once with
- * `pnpm --filter @spotme/api samples:upload`; until then demo albums simply start empty.
+ * `pnpm --filter @spottie/api samples:upload`; until then demo albums simply start empty.
  */
 export const SAMPLE_PREFIX = "samples/first-event/";
 export const SAMPLE_COVER = "rooftop-table-selfie-01.jpg";

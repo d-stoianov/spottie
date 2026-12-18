@@ -14,7 +14,7 @@ Both services build from the **repo root** (leave Root Directory empty). Each po
 ```bash
 railway login
 railway init                             # or: railway link <project-id>
-scripts/railway-setup.sh d-stoianov/spotme   # with GitHub auto-deploys; omit the repo to deploy from local
+scripts/railway-setup.sh d-stoianov/spottie   # with GitHub auto-deploys; omit the repo to deploy from local
 scripts/railway-deploy.sh                # only when not deploying from GitHub
 ```
 
@@ -23,9 +23,9 @@ scripts/railway-deploy.sh                # only when not deploying from GitHub
 The API talks to the worker over the private network (`http://face.railway.internal:8800`). The worker binds a dual-stack socket for this.
 
 ### Bucket CORS
-After the first deploy, upload the demo sample photos once (otherwise "Try it free" albums start empty): `railway run pnpm --filter @spotme/api samples:upload`.
+After the first deploy, upload the demo sample photos once (otherwise "Try it free" albums start empty): `railway run pnpm --filter @spottie/api samples:upload`.
 
-Browsers upload straight to the bucket. With `S3_CONFIGURE_CORS=true` (set by the script), the API applies a CORS rule for `APP_URL` on boot. Alternatives: bucket → Settings → **Browser access (CORS)**, or `pnpm --filter @spotme/api storage:cors` with production variables (`railway run …`).
+Browsers upload straight to the bucket. With `S3_CONFIGURE_CORS=true` (set by the script), the API applies a CORS rule for `APP_URL` on boot. Alternatives: bucket → Settings → **Browser access (CORS)**, or `pnpm --filter @spottie/api storage:cors` with production variables (`railway run …`).
 
 ### Google sign-in, Drive and Photos import (optional)
 1. Google Cloud console → OAuth client (Web). Redirect URI: `https://<APP_URL>/api/auth/callback/google`.

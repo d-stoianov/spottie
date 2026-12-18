@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, Download } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
-import type { MatchDto } from "@spotme/shared";
+import type { MatchDto } from "@spottie/shared";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { FadeImg } from "@/components/FadeImg";
 import { JustifiedGrid } from "@/components/JustifiedGrid";
