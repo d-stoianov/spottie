@@ -547,5 +547,20 @@
   },
   "demo": {
     "preparing": "Preparando tu álbum de prueba…"
+  },
+  "billing": {
+    "title": "Facturación",
+    "manage": "Gestionar facturación",
+    "redirecting": "Abriendo el pago…",
+    "welcomePro": "Ya tienes Pro. ¡Gracias por mejorar tu plan!",
+    "activating": "Pago recibido. Activando Pro, tarda unos segundos…",
+    "cancelled": "Pago cancelado. Sigues en el plan gratuito.",
+    "renews": "Pro se renueva el {{date}} por {{price}}.",
+    "ends": "Pro termina el {{date}}. Hasta entonces puedes reanudarlo en Gestionar facturación.",
+    "pastDue": "Tu último pago ha fallado. Actualiza tu tarjeta en Gestionar facturación para mantener Pro.",
+    "manualPro": "Pro está activo en tu cuenta.",
+    "ended": "Tu suscripción Pro ha terminado.",
+    "none": "Estás en el plan gratuito. Mejora cuando quieras y cancela cuando quieras.",
+    "detailsHint": "Stripe gestiona de forma segura la tarjeta, las facturas y los datos de facturación (empresa, dirección, NIF/IVA)."
   }
 }

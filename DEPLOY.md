@@ -70,6 +70,8 @@ Dropbox and iCloud imports need no keys: they read public shared links.
 | `S3_CONFIGURE_CORS` | ✓ | | apply bucket CORS on boot |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | ✓ | | optional |
 | `RESEND_API_KEY` | ✓ | | Resend API key: sign-up codes and the welcome email. Without it nothing is sent (codes are logged) |
+| `STRIPE_SECRET_KEY`, `STRIPE_PRICE_PRO`, `STRIPE_WEBHOOK_SECRET` | ✓ | | Pro billing (see Billing below). Without them, Upgrade buttons email us instead |
+| `STRIPE_AUTOMATIC_TAX` | ✓ | | `true` once Stripe Tax is set up, so Checkout adds VAT |
 | `EMAIL_FROM`, `EMAIL_REPLY_TO` | ✓ | | optional; every email is sent from `spottie <noreply@spottie.co>` unless overridden |
 | `PORT` | 3300 | 8800 | |
 | `WORKER_CONCURRENCY` | | ✓ | job threads per worker (default 1) |
@@ -93,4 +95,17 @@ Sign-up with email and password asks for a 6-digit code (valid 10 minutes) befor
 1. Resend → Domains → `spottie.co` (region eu-west-1). Add its DNS records at the registrar (Namecheap): the DKIM `TXT` at `resend._domainkey`, and the `CNAME`s at `send` and `rsend`. Copy the values from the Resend dashboard, then click **Verify**. Until the domain is verified, Resend rejects every send (the API logs the error and sign-ups can't receive their code).
 2. Recommended: a DMARC record, `TXT` at `_dmarc`: `v=DMARC1; p=none;`.
 3. Set `RESEND_API_KEY` on `api` and redeploy.
+
+## Billing (Stripe)
+
+Pro is a Stripe subscription. Upgrade opens Stripe Checkout (card and other methods, required billing address, optional VAT / tax ID, promo codes); the webhook sets `user.plan` (active, trialing and past_due keep Pro; anything else is Free); Settings → Billing shows the renewal date and opens Stripe's customer portal for card, invoices, billing details and cancelling. Code: `apps/api/src/routes/billing.ts`. The landing page's Pro button opens `app.spottie.co/settings?upgrade=pro`, which goes straight to Checkout (after sign-in if needed).
+
+1. Stripe dashboard → Product catalog → **Add product** "spottie Pro", recurring price **EUR 29.99 / month**. Copy the price ID (`price_…`) into `STRIPE_PRICE_PRO`.
+2. Developers → API keys → secret key into `STRIPE_SECRET_KEY` (`sk_live_…` in production, `sk_test_…` locally).
+3. Developers → Webhooks → **Add endpoint** `https://api.spottie.co/api/billing/webhook`, events `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`. Copy its signing secret into `STRIPE_WEBHOOK_SECRET`.
+4. Settings → Billing → **Customer portal**: turn on invoice history, updating payment methods and billing details (name, address, tax ID), and cancelling (at the end of the period).
+5. Optional: Settings → Tax → set up Stripe Tax for the EU, then `STRIPE_AUTOMATIC_TAX=true`.
+6. Locally: `stripe listen --forward-to localhost:3300/api/billing/webhook` prints a `whsec_…` for `.env`; pay with card `4242 4242 4242 4242`.
+
+Pro users set by hand (no Stripe subscription) keep Pro; the webhook only touches users linked to a Stripe customer. The EUR 4.99 / 100 GB storage add-on is not sold yet.
 

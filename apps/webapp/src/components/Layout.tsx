@@ -9,6 +9,7 @@ import { LANDING_URL } from "@/lib/urls";
 import { fmt } from "@/i18n";
 import { identifyUser, LanguageSwitcher, resetAnalytics } from "@spottie/ui";
 import { useMe } from "@/lib/queries";
+import { PRO_MAILTO, useBilling } from "@/lib/billing";
 import { Avatar, ButtonLink, Logo, PageSpinner } from "./ui";
 
 /** Re-mounts on navigation so each page plays the enter transition. */
@@ -37,7 +38,7 @@ export function AppLayout() {
     if (me) identifyUser(me);
   }, [me]);
   if (isLoading) return <div className="min-h-dvh bg-canvas"><PageSpinner /></div>;
-  if (!me) return <Navigate to="/sign-in" replace />;
+  if (!me) return <Navigate to={`/sign-in?next=${encodeURIComponent(location.pathname + location.search)}`} replace />;
 
   return (
     <div className="min-h-dvh bg-white">
@@ -128,14 +129,26 @@ function PlanCard({ me }: { me: MeDto }) {
           {t("common.createFreeAccount")}
         </ButtonLink>
       ) : (
-        <a
-          href="mailto:hello@spottie.co?subject=spottie%20Pro"
-          className="btn btn-md btn-primary relative mt-3 w-full"
-        >
-          {t("common.upgradeNow")}
-        </a>
+        <UpgradeButton me={me} />
       )}
     </div>
+  );
+}
+
+/** Stripe Checkout when billing is set up; otherwise the contact fallback. */
+function UpgradeButton({ me }: { me: MeDto }) {
+  const { t } = useTranslation();
+  const { busy, upgrade } = useBilling();
+  if (!me.billing.enabled)
+    return (
+      <a href={PRO_MAILTO} className="btn btn-md btn-primary relative mt-3 w-full">
+        {t("common.upgradeNow")}
+      </a>
+    );
+  return (
+    <button type="button" onClick={upgrade} disabled={!!busy} className="btn btn-md btn-primary relative mt-3 w-full">
+      {busy ? t("billing.redirecting") : t("common.upgradeNow")}
+    </button>
   );
 }
 

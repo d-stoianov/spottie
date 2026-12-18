@@ -23,6 +23,13 @@ const schema = z.object({
   // Sender on the verified Resend domain.
   EMAIL_FROM: z.string().default("spottie <noreply@spottie.co>"),
   EMAIL_REPLY_TO: z.string().optional(),
+  // Billing (Stripe). Without the key and price, upgrading falls back to contacting us.
+  STRIPE_SECRET_KEY: z.string().optional(),
+  STRIPE_WEBHOOK_SECRET: z.string().optional(),
+  // The recurring Price of the Pro plan (EUR 29.99/month), e.g. price_123.
+  STRIPE_PRICE_PRO: z.string().optional(),
+  // Let Stripe Tax compute VAT in Checkout (needs Stripe Tax set up in the dashboard).
+  STRIPE_AUTOMATIC_TAX: bool,
   GOOGLE_CLIENT_SECRET: z.string().optional(),
 
   S3_ENDPOINT: z.string().url(),

@@ -25,6 +25,12 @@ model User {
   image         String?
   isAnonymous   Boolean   @default(false)
   plan          Plan      @default(FREE)
+  // Stripe billing (apps/api/src/routes/billing.ts). The webhook keeps `plan` in sync with the subscription.
+  stripeCustomerId     String?   @unique
+  stripeSubscriptionId String?  
+  subscriptionStatus   String?  
+  currentPeriodEnd     DateTime?
+  cancelAtPeriodEnd    Boolean   @default(false)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   sessions      Session[]

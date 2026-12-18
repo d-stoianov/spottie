@@ -3,6 +3,7 @@ import { prisma } from "@spottie/db";
 import { planTier, PLAN_LIMITS, type MeDto } from "@spottie/shared";
 import { DRIVE_SCOPE, PHOTOS_PICKER_SCOPE } from "../lib/google";
 import { googleEnabled } from "../env";
+import { billingEnabled } from "./billing";
 import { requireUser, type AppEnv } from "./context";
 
 export const me = new Hono<AppEnv>().get("/", async (c) => {
@@ -22,6 +23,13 @@ export const me = new Hono<AppEnv>().get("/", async (c) => {
     googleDriveConnected: Boolean(google?.scope?.includes(DRIVE_SCOPE)),
     googlePhotosConnected: Boolean(google?.scope?.includes(PHOTOS_PICKER_SCOPE)),
     googleEnabled,
+    billing: {
+      enabled: billingEnabled,
+      hasAccount: Boolean(dbUser.stripeCustomerId),
+      status: dbUser.subscriptionStatus,
+      periodEnd: dbUser.currentPeriodEnd?.toISOString() ?? null,
+      cancelAtPeriodEnd: dbUser.cancelAtPeriodEnd,
+    },
   };
   return c.json(body);
 });

@@ -530,5 +530,20 @@
   },
   "demo": {
     "preparing": "Je demo-album wordt klaargezet…"
+  },
+  "billing": {
+    "title": "Facturering",
+    "manage": "Facturering beheren",
+    "redirecting": "Afrekenen openen…",
+    "welcomePro": "Je hebt nu Pro. Bedankt voor je upgrade!",
+    "activating": "Betaling ontvangen. Pro wordt geactiveerd, dit duurt een paar seconden…",
+    "cancelled": "Afrekenen geannuleerd. Je zit nog op het gratis abonnement.",
+    "renews": "Pro wordt verlengd op {{date}} voor {{price}}.",
+    "ends": "Pro stopt op {{date}}. Tot dan kun je het hervatten via Facturering beheren.",
+    "pastDue": "Je laatste betaling is mislukt. Werk je kaart bij in Facturering beheren om Pro te houden.",
+    "manualPro": "Pro is actief op je account.",
+    "ended": "Je Pro-abonnement is beëindigd.",
+    "none": "Je zit op het gratis abonnement. Upgrade wanneer je wilt, opzeggen kan altijd.",
+    "detailsHint": "Kaart, facturen en factuurgegevens (bedrijf, adres, btw-nummer) worden veilig afgehandeld door Stripe."
   }
 }

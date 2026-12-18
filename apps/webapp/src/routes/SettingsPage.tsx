@@ -1,8 +1,12 @@
 import { useTranslation } from "react-i18next";
 import { resetAnalytics } from "@spottie/ui";
 import { useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Crown } from "lucide-react";
-import { Avatar, Button, ButtonLink, Card, CardHeader, Chip, PageSpinner } from "@/components/ui";
+import { CheckCircle2, CreditCard, Crown } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { useSearchParams } from "react-router";
+import type { MeDto } from "@spottie/shared";
+import { Avatar, Button, ButtonLink, Card, CardHeader, Chip, ErrorNote, PageSpinner } from "@/components/ui";
+import { PRO_MAILTO, useBilling } from "@/lib/billing";
 import { LANDING_URL } from "@/lib/urls";
 import { authClient, connectGoogle, DRIVE_SCOPE, PHOTOS_PICKER_SCOPE } from "@/lib/auth";
 import { useMe } from "@/lib/queries";
@@ -13,11 +17,38 @@ export function SettingsPage() {
   const { t } = useTranslation();
   const { data: me } = useMe();
   const qc = useQueryClient();
+  const billing = useBilling();
+  const [params, setParams] = useSearchParams();
+  const returned = params.get("billing");
+  const autoUpgrade = useRef(false);
+
+  // Back from Stripe Checkout: the webhook flips the plan within seconds, so refresh until it shows.
+  useEffect(() => {
+    if (returned !== "success") return;
+    const timer = setInterval(() => qc.invalidateQueries({ queryKey: ["me"] }), 2000);
+    const stop = setTimeout(() => clearInterval(timer), 30_000);
+    return () => (clearInterval(timer), clearTimeout(stop));
+  }, [returned, qc]);
+
+  // ?upgrade=pro (from the landing page's Pro button) goes straight to Checkout once.
+  useEffect(() => {
+    if (!me || autoUpgrade.current || params.get("upgrade") !== "pro") return;
+    autoUpgrade.current = true;
+    setParams((p) => (p.delete("upgrade"), p), { replace: true });
+    if (me.billing.enabled && !me.isAnonymous && me.tier !== "PRO") billing.upgrade();
+  }, [me, params, setParams, billing]);
+
   if (!me) return <PageSpinner />;
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <h1 className="text-2xl font-semibold">{t("settings.title")}</h1>
+      {returned === "success" && (
+        <p className="rounded-2xl border border-ok/25 bg-ok/10 px-4 py-3 text-[15px] text-ink">
+          {me.tier === "PRO" ? t("billing.welcomePro") : t("billing.activating")}
+        </p>
+      )}
+      {returned === "cancelled" && <p className="rounded-2xl border border-line bg-white px-4 py-3 text-[15px] text-muted">{t("billing.cancelled")}</p>}
       <Card className="p-6">
         <CardHeader title={t("settings.account")} />
         <div className="flex items-center gap-4">
@@ -69,12 +100,23 @@ export function SettingsPage() {
                 <span className="text-[13px] text-white/70">{t("settings.proPitch", { price: fmt.eur(PLAN_PRICING.PRO.eurPerMonth), storage: fmt.n(PLAN_PRICING.PRO.storageGb), extraPrice: fmt.eur(PLAN_PRICING.EXTRA_STORAGE.eurPerMonth), extraGb: fmt.n(PLAN_PRICING.EXTRA_STORAGE.storageGb) })}</span>
               </span>
             </span>
-            <a href="mailto:hello@spottie.co?subject=spottie%20Pro" className="btn btn-md btn-primary">
-              {t("common.upgradeNow")}
-            </a>
+            {me.billing.enabled && !me.isAnonymous ? (
+              <Button onClick={billing.upgrade} loading={billing.busy === "checkout"}>
+                {t("common.upgradeNow")}
+              </Button>
+            ) : me.isAnonymous ? (
+              <ButtonLink to="/sign-up">{t("common.createFreeAccount")}</ButtonLink>
+            ) : (
+              <a href={PRO_MAILTO} className="btn btn-md btn-primary">
+                {t("common.upgradeNow")}
+              </a>
+            )}
           </div>
         )}
+        {me.tier !== "PRO" && <div className="mt-3"><ErrorNote error={billing.error} /></div>}
       </Card>
+
+      {!me.isAnonymous && (me.billing.enabled || me.billing.hasAccount) && <BillingCard me={me} billing={billing} />}
 
       {!me.isAnonymous && (
         <Card className="p-6">
@@ -112,3 +154,45 @@ export function SettingsPage() {
     </div>
   );
 }
+
+/** Subscription status, renewal, and Stripe's portal for card, invoices and billing details (address, VAT ID). */
+function BillingCard({ me, billing }: { me: MeDto; billing: ReturnType<typeof useBilling> }) {
+  const { t } = useTranslation();
+  const { status, periodEnd, cancelAtPeriodEnd, hasAccount } = me.billing;
+  const date = periodEnd ? fmt.longDate(periodEnd) : "";
+  const line =
+    status === "past_due"
+      ? t("billing.pastDue")
+      : me.tier === "PRO" && status && periodEnd
+        ? cancelAtPeriodEnd
+          ? t("billing.ends", { date })
+          : t("billing.renews", { date, price: fmt.eur(PLAN_PRICING.PRO.eurPerMonth) })
+        : me.tier === "PRO"
+          ? t("billing.manualPro")
+          : status === "canceled"
+            ? t("billing.ended")
+            : t("billing.none");
+  return (
+    <Card className="p-6">
+      <CardHeader title={t("billing.title")} />
+      <div className="flex items-start gap-4">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-coral">
+          <CreditCard className="size-5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className={`text-[15px] ${status === "past_due" ? "font-medium text-danger" : "text-ink"}`}>{line}</p>
+          <p className="mt-1 text-[13.5px] text-muted">{t("billing.detailsHint")}</p>
+        </div>
+        {hasAccount && (
+          <Button variant="secondary" onClick={billing.manage} loading={billing.busy === "portal"}>
+            {t("billing.manage")}
+          </Button>
+        )}
+      </div>
+      <div className="mt-3">
+        <ErrorNote error={me.tier === "PRO" ? billing.error : null} />
+      </div>
+    </Card>
+  );
+}
+

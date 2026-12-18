@@ -23,7 +23,7 @@ After every event the same thing happens. Someone shares a 1,500-photo Google Dr
 - **Plans** (`packages/shared/src/plans.ts`):
   - Demo: 1 album, 50 photos, browser uploads only.
   - Free: 3 albums, 500 photos each, all imports.
-  - Pro: **€29.99/month**, full access: unlimited albums, 20,000 photos each, **100 GB of photo storage**. Extra storage: **€4.99/month per 100 GB**, as many blocks as needed. Set manually for now; billing comes later. Storage is advertised but not yet metered or enforced.
+  - Pro: **€29.99/month**, full access: unlimited albums, 20,000 photos each, **100 GB of photo storage**. Extra storage: **€4.99/month per 100 GB**, as many blocks as needed. Billed through Stripe (Checkout, webhook, customer portal; see `DEPLOY.md`), or set manually. Storage is advertised but not yet metered or enforced.
   - Prices live in `PLAN_PRICING` (`packages/shared/src/plans.ts`) and show on the landing page (#pricing), the sidebar upgrade card and Settings.
 - **Uploads**: go directly from the browser to storage (presigned URLs), in parallel and in batches, with progress, folder drag-and-drop, and JPEG/PNG/WebP/HEIC up to 40 MB.
 - **Imports** run as background jobs with live progress (`apps/api/src/imports/`):
@@ -45,7 +45,7 @@ After every event the same thing happens. Someone shares a 1,500-photo Google Dr
 - **Demo sample album**: "Try it free" creates "My first event" pre-filled with 18 sample photos from one rooftop party where the same people recur, so face matching has something to show. Files and licenses (Pexels): `apps/api/seed/first-event/`. They are copied server-side from `samples/first-event/` in the bucket; upload them once with `pnpm --filter @spottie/api samples:upload` (add `--reseed <albumId>…` to refill existing albums). Without them, demo albums start empty.
 
 ## Not built yet (roadmap)
-- Billing for Pro (Stripe), plus per-album paid unlocks for one-off events.
+- Selling the extra-storage add-on, and per-album paid unlocks for one-off events.
 - Grouping faces into "people" per album (clustering), so organizers can browse by person.
 - Watermarking and branded galleries for photographers (logo and colors on the guest page).
 - Live events: photos stream in during the party and guests get notified when new photos of them arrive.

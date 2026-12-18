@@ -114,6 +114,19 @@ export interface MeDto {
   googleDriveConnected: boolean;
   googlePhotosConnected: boolean;
   googleEnabled: boolean;
+  billing: BillingDto;
+}
+
+/** Pro subscription state for Settings. `enabled` is false until Stripe is configured on the API. */
+export interface BillingDto {
+  enabled: boolean;
+  /** Has a Stripe customer, so the billing portal (invoices, card, billing details) is available. */
+  hasAccount: boolean;
+  /** Stripe subscription status (active, past_due, canceled, …), or null if never subscribed. */
+  status: string | null;
+  /** ISO date the current period ends: the renewal date, or when Pro stops if cancelling. */
+  periodEnd: string | null;
+  cancelAtPeriodEnd: boolean;
 }
 
 export interface PresignedUpload {

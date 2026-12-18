@@ -11,6 +11,7 @@ import { QUEUES, runLoop } from "./lib/jobs";
 import { configureCors, deleteKeys } from "./lib/storage";
 import { markImportFailed, runImport } from "./imports/runner";
 import { albums } from "./routes/albums";
+import { billing, stripeWebhook } from "./routes/billing";
 import { withSession, type AppEnv } from "./routes/context";
 import { imports, recentImports } from "./routes/imports";
 import { me } from "./routes/me";
@@ -24,8 +25,12 @@ app.use("/api/*", cors({ origin: allowedOrigins, credentials: true, maxAge: 600 
 app.get("/api/health", (c) => c.json({ ok: true }));
 app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 
+// Stripe calls this server to server: no session, and the raw body must reach the signature check untouched.
+app.post("/api/billing/webhook", stripeWebhook);
+
 app.use("/api/*", withSession);
 app.route("/api/me", me);
+app.route("/api/billing", billing);
 app.route("/api/albums", albums);
 app.route("/api/albums", imports);
 app.route("/api/imports", recentImports);

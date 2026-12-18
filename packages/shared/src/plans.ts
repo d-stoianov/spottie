@@ -1,5 +1,5 @@
 // Plan limits. Anonymous demo users get a taste; signing up raises the caps;
-// PRO (paid, set manually until billing lands) removes them.
+// PRO (a Stripe subscription, or set manually) removes them.
 export type PlanTier = "DEMO" | "FREE" | "PRO";
 
 export interface PlanLimits {
@@ -17,7 +17,8 @@ export const PLAN_LIMITS: Record<PlanTier, PlanLimits> = {
 /**
  * What we charge (docs/PRODUCT.md). Free has the limits above; Pro is full access
  * for EUR 29.99/month with 100 GB of photo storage; extra storage is EUR 4.99/month per 100 GB.
- * Storage is advertised only: it is not metered or enforced yet, and billing is manual.
+ * Pro is billed through Stripe (apps/api/src/routes/billing.ts). Storage is advertised only: it is not
+ * metered or enforced yet, and the extra-storage add-on is not sold yet.
  */
 export const PLAN_PRICING = {
   FREE: { eurPerMonth: 0 },

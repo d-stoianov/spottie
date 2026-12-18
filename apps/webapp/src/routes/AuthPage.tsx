@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { Button, ErrorNote, Input, Logo } from "@/components/ui";
 import { authClient } from "@/lib/auth";
 import { LANDING_URL, appUrl } from "@/lib/urls";
@@ -20,10 +20,15 @@ export function AuthPage({ mode }: { mode: "sign-in" | "sign-up" }) {
   // After sign-up (or signing in unconfirmed) the API emails a 6-digit code; the session starts once it's confirmed.
   const [step, setStep] = useState<"form" | "code">("form");
   const signUp = mode === "sign-up";
+  // Where to go after signing in (e.g. /settings?upgrade=pro). Only paths inside the app, never another site.
+  const [params] = useSearchParams();
+  const rawNext = params.get("next") ?? "";
+  const next = rawNext.startsWith("/") && !rawNext.startsWith("//") && !rawNext.includes("\\") ? rawNext : "/";
+  const keepNext = next !== "/" ? `?next=${encodeURIComponent(next)}` : "";
 
   const enter = async () => {
     await qc.invalidateQueries();
-    navigate("/");
+    navigate(next);
   };
 
   const submit = async (e: FormEvent) => {
@@ -63,7 +68,7 @@ export function AuthPage({ mode }: { mode: "sign-in" | "sign-up" }) {
             <Button
               variant="secondary"
               className="w-full"
-              onClick={() => authClient.signIn.social({ provider: "google", callbackURL: appUrl("/") })}
+              onClick={() => authClient.signIn.social({ provider: "google", callbackURL: appUrl(next) })}
             >
               <GoogleIcon /> {t("auth.google")}
             </Button>
@@ -93,7 +98,7 @@ export function AuthPage({ mode }: { mode: "sign-in" | "sign-up" }) {
       </div>
       <p className="mt-6 text-center text-sm text-ink/70">
         {signUp ? t("auth.haveAccount") : t("auth.newHere")}{" "}
-        <Link to={signUp ? "/sign-in" : "/sign-up"} className="focus-ring rounded font-medium text-ink underline underline-offset-4">
+        <Link to={`${signUp ? "/sign-in" : "/sign-up"}${keepNext}`} className="focus-ring rounded font-medium text-ink underline underline-offset-4">
           {signUp ? t("common.signIn") : t("auth.createOne")}
         </Link>
       </p>

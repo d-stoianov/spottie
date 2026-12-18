@@ -589,7 +589,7 @@ function Pricing() {
             <HardDrive className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={2} />
             {t("landing.pricing.pro.moreSpace", { storage, extraPrice: fmt.eur(PLAN_PRICING.EXTRA_STORAGE.eurPerMonth), extraGb: fmt.n(PLAN_PRICING.EXTRA_STORAGE.storageGb) })}
           </p>
-          <a href="mailto:hello@spottie.co?subject=spottie%20Pro" className="btn btn-lg btn-primary relative z-10 mt-6 w-full">
+          <a href={appUrl("/settings?upgrade=pro")} className="btn btn-lg btn-primary relative z-10 mt-6 w-full">
             {t("landing.pricing.pro.cta")} <ArrowRight className="size-4" />
           </a>
           {/* The logo's face peeking up from the bottom of the Pro card. */}

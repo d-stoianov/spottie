@@ -530,5 +530,20 @@
   },
   "demo": {
     "preparing": "Dein Demo-Album wird vorbereitet…"
+  },
+  "billing": {
+    "title": "Abrechnung",
+    "manage": "Abrechnung verwalten",
+    "redirecting": "Bezahlseite wird geöffnet…",
+    "welcomePro": "Du hast jetzt Pro. Danke fürs Upgrade!",
+    "activating": "Zahlung erhalten. Pro wird aktiviert, das dauert ein paar Sekunden…",
+    "cancelled": "Bezahlvorgang abgebrochen. Du bist weiter im kostenlosen Tarif.",
+    "renews": "Pro verlängert sich am {{date}} für {{price}}.",
+    "ends": "Pro endet am {{date}}. Bis dahin kannst du es unter Abrechnung verwalten fortsetzen.",
+    "pastDue": "Deine letzte Zahlung ist fehlgeschlagen. Aktualisiere deine Karte unter Abrechnung verwalten, um Pro zu behalten.",
+    "manualPro": "Pro ist für dein Konto aktiv.",
+    "ended": "Dein Pro-Abo ist beendet.",
+    "none": "Du nutzt den kostenlosen Tarif. Jederzeit upgraden, jederzeit kündbar.",
+    "detailsHint": "Karte, Rechnungen und Rechnungsdaten (Firma, Adresse, USt-IdNr.) verwaltet Stripe sicher."
   }
 }

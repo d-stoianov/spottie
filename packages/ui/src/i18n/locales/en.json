@@ -530,5 +530,20 @@
   },
   "demo": {
     "preparing": "Setting up your demo album…"
+  },
+  "billing": {
+    "title": "Billing",
+    "manage": "Manage billing",
+    "redirecting": "Opening checkout…",
+    "welcomePro": "You're on Pro. Thanks for upgrading!",
+    "activating": "Payment received. Activating Pro, this takes a few seconds…",
+    "cancelled": "Checkout cancelled. You're still on the Free plan.",
+    "renews": "Pro renews on {{date}} for {{price}}.",
+    "ends": "Pro ends on {{date}}. You can resume it in Manage billing until then.",
+    "pastDue": "Your last payment failed. Update your card in Manage billing to keep Pro.",
+    "manualPro": "Pro is active on your account.",
+    "ended": "Your Pro subscription has ended.",
+    "none": "You're on the Free plan. Upgrade any time; cancel any time.",
+    "detailsHint": "Card, invoices and billing details (company, address, VAT ID) are handled securely by Stripe."
   }
 }
