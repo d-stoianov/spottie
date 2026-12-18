@@ -5,6 +5,7 @@ import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import "./index.css";
 import "./i18n";
+import { initAnalytics } from "@spottie/ui";
 
 import { AppLayout, PublicLayout } from "./components/Layout";
 import { AlbumPage } from "./routes/AlbumPage";
@@ -17,6 +18,8 @@ import { GuestAlbum } from "./routes/GuestAlbum";
 import { GuestMatch } from "./routes/GuestMatch";
 import { DemoStart } from "./routes/DemoStart";
 import { NotFound } from "./routes/NotFound";
+
+initAnalytics("webapp");
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },

@@ -19,6 +19,8 @@ COPY apps/landing apps/landing
 COPY packages/ui packages/ui
 COPY packages/shared packages/shared
 ARG VITE_APP_URL
+ARG VITE_POSTHOG_KEY
+ARG VITE_POSTHOG_HOST
 RUN pnpm --filter @spottie/landing build
 
 FROM caddy:2-alpine

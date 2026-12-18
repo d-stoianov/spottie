@@ -3,3 +3,4 @@
 export * from "./ui";
 export { LanguageSwitcher } from "./LanguageSwitcher";
 export { default as i18n, fmt, LANGUAGES, type LanguageCode } from "./i18n";
+export { initAnalytics, identifyUser, resetAnalytics } from "./analytics";

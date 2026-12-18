@@ -17,7 +17,7 @@ How the pieces talk:
 - The webapp calls `https://api.spottie.co/api/...` with credentials. The API allows `APP_URL` and `LANDING_URL` origins (CORS) and Better Auth trusts them.
 - The session cookie is set for `.spottie.co` (`COOKIE_DOMAIN`), so app. and api. share it. This only works on a shared custom domain: `*.up.railway.app` hosts are separate sites to the browser, so sign-in fails there.
 - The landing site makes no API calls; "Try it free" opens `app.spottie.co/demo`, which starts the demo session and creates the sample album.
-- `VITE_API_URL`, `VITE_LANDING_URL` (webapp) and `VITE_APP_URL` (landing) are build-time variables: change them, then redeploy that service.
+- `VITE_API_URL`, `VITE_LANDING_URL` (webapp), `VITE_APP_URL` (landing) and `VITE_POSTHOG_KEY` (both) are build-time variables: change them, then redeploy that service.
 
 ## First deploy
 
@@ -70,7 +70,7 @@ Dropbox and iCloud imports need no keys: they read public shared links.
 | `WORKER_CONCURRENCY` | | ✓ | job threads per worker (default 1) |
 | `NSFW_FILTER`, `NSFW_THRESHOLD`, `NSFW_LABELS` | | ✓ | content filter (on, 0.65, explicit NudeNet labels) |
 
-Build variables: **webapp** `VITE_API_URL=https://api.spottie.co`, `VITE_LANDING_URL=https://spottie.co`; **landing** `VITE_APP_URL=https://app.spottie.co`. Caddy listens on `PORT` (Railway sets it).
+Build variables: **webapp** `VITE_API_URL=https://api.spottie.co`, `VITE_LANDING_URL=https://spottie.co`; **landing** `VITE_APP_URL=https://app.spottie.co`. Both: `VITE_POSTHOG_KEY` (PostHog project token, EU cloud; analytics and session recordings run only in builds that have it, so set it on Railway only; `VITE_POSTHOG_HOST` overrides `https://eu.i.posthog.com`). Caddy listens on `PORT` (Railway sets it).
 
 ## Scaling
 - Face throughput: raise the `face` service's CPU, `WORKER_CONCURRENCY`, or replicas. Jobs are claimed with `FOR UPDATE SKIP LOCKED`, so replicas never double-process.

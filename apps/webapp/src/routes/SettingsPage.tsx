@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { resetAnalytics } from "@spottie/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Crown } from "lucide-react";
 import { Avatar, Button, ButtonLink, Card, CardHeader, Chip, PageSpinner } from "@/components/ui";
@@ -32,6 +33,7 @@ export function SettingsPage() {
               variant="secondary"
               onClick={async () => {
                 await authClient.signOut();
+                resetAnalytics();
                 qc.clear();
                 window.location.assign(LANDING_URL);
               }}

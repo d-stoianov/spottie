@@ -1,13 +1,13 @@
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { Crown, Images, LayoutGrid, LifeBuoy, LogOut, Plus, Search, Settings } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from "react-router";
 import { PLAN_PRICING, type MeDto } from "@spottie/shared";
 import { authClient } from "@/lib/auth";
 import { LANDING_URL } from "@/lib/urls";
 import { fmt } from "@/i18n";
-import { LanguageSwitcher } from "@spottie/ui";
+import { identifyUser, LanguageSwitcher, resetAnalytics } from "@spottie/ui";
 import { useMe } from "@/lib/queries";
 import { Avatar, ButtonLink, Logo, PageSpinner } from "./ui";
 
@@ -33,6 +33,9 @@ const nav = [
 
 export function AppLayout() {
   const { data: me, isLoading } = useMe();
+  useEffect(() => {
+    if (me) identifyUser(me);
+  }, [me]);
   if (isLoading) return <div className="min-h-dvh bg-canvas"><PageSpinner /></div>;
   if (!me) return <Navigate to="/sign-in" replace />;
 
@@ -56,6 +59,7 @@ function Sidebar({ me }: { me: MeDto }) {
   const qc = useQueryClient();
     const signOut = async () => {
     await authClient.signOut();
+    resetAnalytics();
     qc.clear();
     window.location.assign(LANDING_URL);
   };

@@ -16,6 +16,7 @@
     "i18next": "^27.2.15",
     "i18next-browser-languagedetector": "^8.3.2",
     "lucide-react": "^1.94.0",
+    "posthog-js": "^1.467.1",
     "react-i18next": "^18.0.3"
   },
   "peerDependencies": {
@@ -24,6 +25,7 @@
   "devDependencies": {
     "@types/react": "^19.1.0",
     "react": "^19.3.1",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.4"
   }
 }

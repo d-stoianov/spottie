@@ -20,6 +20,8 @@ COPY packages/ui packages/ui
 COPY packages/shared packages/shared
 ARG VITE_API_URL
 ARG VITE_LANDING_URL
+ARG VITE_POSTHOG_KEY
+ARG VITE_POSTHOG_HOST
 RUN pnpm --filter @spottie/webapp build
 
 FROM caddy:2-alpine
