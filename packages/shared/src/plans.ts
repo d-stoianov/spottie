@@ -16,12 +16,14 @@ export const PLAN_LIMITS: Record<PlanTier, PlanLimits> = {
 
 /**
  * What we charge (docs/PRODUCT.md). Free has the limits above; Pro is full access
- * for EUR 25/month with 100 GB of photo storage, and more space can be bought on top.
+ * for EUR 29.99/month with 100 GB of photo storage; extra storage is EUR 4.99/month per 100 GB.
  * Storage is advertised only: it is not metered or enforced yet, and billing is manual.
  */
 export const PLAN_PRICING = {
   FREE: { eurPerMonth: 0 },
-  PRO: { eurPerMonth: 25, storageGb: 100 },
+  PRO: { eurPerMonth: 29.99, storageGb: 100 },
+  /** Add-on for Pro, bought in blocks. */
+  EXTRA_STORAGE: { eurPerMonth: 4.99, storageGb: 100 },
 } as const;
 
 export function planTier(user: { isAnonymous?: boolean | null; plan?: string | null }): PlanTier {

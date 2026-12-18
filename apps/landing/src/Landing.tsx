@@ -587,7 +587,7 @@ function Pricing() {
           </ul>
           <p className="mt-6 flex items-start gap-2.5 rounded-2xl bg-white/[0.07] px-3.5 py-3 text-[14px] text-white/80">
             <HardDrive className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={2} />
-            {t("landing.pricing.pro.moreSpace", { storage })}
+            {t("landing.pricing.pro.moreSpace", { storage, extraPrice: fmt.eur(PLAN_PRICING.EXTRA_STORAGE.eurPerMonth), extraGb: fmt.n(PLAN_PRICING.EXTRA_STORAGE.storageGb) })}
           </p>
           <a href="mailto:hello@spottie.co?subject=spottie%20Pro" className="btn btn-lg btn-primary relative z-10 mt-6 w-full">
             {t("landing.pricing.pro.cta")} <ArrowRight className="size-4" />

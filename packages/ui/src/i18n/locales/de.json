@@ -293,7 +293,7 @@
     "browserOnly": "Nur Uploads im Browser",
     "unlimitedSearches": "Unbegrenzte Selfie-Suchen für Gäste",
     "pro": "Pro",
-    "proPitch": "{{price}}/Monat: voller Zugriff mit {{storage}} GB Speicher. Mehr nötig? Erweitere jederzeit deinen Speicher.",
+    "proPitch": "{{price}}/Monat: voller Zugriff mit {{storage}} GB Speicher. Zusätzlicher Speicher: {{extraPrice}}/Monat pro {{extraGb}} GB.",
     "sources": "Verbundene Quellen",
     "notConfigured": "Auf diesem Server nicht eingerichtet.",
     "photosConnected": "Verbunden: Wähle Fotos aus jedem Album.",
@@ -499,7 +499,7 @@
           "Alle Importe, unbegrenzte Gästesuchen"
         ],
         "cta": "Pro holen",
-        "moreSpace": "Mehr als {{storage}} GB nötig? Buch jederzeit mehr Speicher dazu."
+        "moreSpace": "Mehr als {{storage}} GB nötig? Zusätzlicher Speicher kostet {{extraPrice}}/Monat pro {{extraGb}} GB. Buch so viel dazu, wie du brauchst."
       }
     }
   },

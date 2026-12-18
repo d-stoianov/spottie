@@ -51,8 +51,9 @@ export default i18n;
 /** Locale-aware formatting that follows the selected UI language. */
 export const fmt = {
   n: (value: number) => value.toLocaleString(i18n.resolvedLanguage),
-  /** Whole-euro prices: "€25", "25 €", "€ 25", following the language. */
-  eur: (value: number) => new Intl.NumberFormat(i18n.resolvedLanguage, { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(value),
+  /** Euro prices: "€29.99", "29,99 €"; whole amounts drop the cents ("€0"). Follows the language. */
+  eur: (value: number) =>
+    new Intl.NumberFormat(i18n.resolvedLanguage, { style: "currency", currency: "EUR", minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2 }).format(value),
   date: (iso: string) => new Date(iso).toLocaleDateString(i18n.resolvedLanguage, { day: "numeric", month: "short", year: "numeric" }),
   /** "14 Jun 2026, 21:37": capture times, where the hour matters. */
   dateTime: (iso: string) => new Date(iso).toLocaleString(i18n.resolvedLanguage, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }),

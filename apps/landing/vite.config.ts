@@ -5,6 +5,6 @@ import { defineConfig } from "vite";
 // spottie.co. Static marketing site; no API calls. The app is apps/webapp (app.spottie.co).
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  server: { port: 5174 },
+  server: { port: 5174, strictPort: true },
   preview: { port: 5174 },
 });

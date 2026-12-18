@@ -64,7 +64,7 @@ export function SettingsPage() {
               </span>
               <span>
                 <span className="block font-semibold">{t("settings.pro")}</span>
-                <span className="text-[13px] text-white/70">{t("settings.proPitch", { price: fmt.eur(PLAN_PRICING.PRO.eurPerMonth), storage: fmt.n(PLAN_PRICING.PRO.storageGb) })}</span>
+                <span className="text-[13px] text-white/70">{t("settings.proPitch", { price: fmt.eur(PLAN_PRICING.PRO.eurPerMonth), storage: fmt.n(PLAN_PRICING.PRO.storageGb), extraPrice: fmt.eur(PLAN_PRICING.EXTRA_STORAGE.eurPerMonth), extraGb: fmt.n(PLAN_PRICING.EXTRA_STORAGE.storageGb) })}</span>
               </span>
             </span>
             <a href="mailto:hello@spottie.co?subject=spottie%20Pro" className="btn btn-md btn-primary">

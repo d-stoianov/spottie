@@ -293,7 +293,7 @@
     "browserOnly": "Alleen uploads via de browser",
     "unlimitedSearches": "Onbeperkt zoeken met een selfie voor gasten",
     "pro": "Pro",
-    "proPitch": "{{price}}/maand: volledige toegang met {{storage}} GB opslag. Meer nodig? Breid je opslag altijd uit.",
+    "proPitch": "{{price}}/maand: volledige toegang met {{storage}} GB opslag. Extra opslag: {{extraPrice}}/maand per {{extraGb}} GB.",
     "sources": "Verbonden bronnen",
     "notConfigured": "Niet ingesteld op deze server.",
     "photosConnected": "Verbonden: kies foto's uit elk album.",
@@ -499,7 +499,7 @@
           "Alle imports, onbeperkt zoeken voor gasten"
         ],
         "cta": "Pro nemen",
-        "moreSpace": "Meer nodig dan {{storage}} GB? Upgrade altijd naar meer opslag."
+        "moreSpace": "Meer nodig dan {{storage}} GB? Extra opslag kost {{extraPrice}}/maand per {{extraGb}} GB. Voeg toe wat je nodig hebt."
       }
     }
   },

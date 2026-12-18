@@ -293,7 +293,7 @@
     "browserOnly": "Browser uploads only",
     "unlimitedSearches": "Unlimited guest selfie searches",
     "pro": "Pro",
-    "proPitch": "{{price}}/month: full access with {{storage}} GB of storage. Need more? Add space any time.",
+    "proPitch": "{{price}}/month: full access with {{storage}} GB of storage. Extra storage: {{extraPrice}}/month per {{extraGb}} GB.",
     "sources": "Connected sources",
     "notConfigured": "Not configured on this server.",
     "photosConnected": "Connected: pick photos from any album.",
@@ -499,7 +499,7 @@
           "All imports, unlimited guest searches"
         ],
         "cta": "Get Pro",
-        "moreSpace": "Need more than {{storage}} GB? Upgrade to more space any time."
+        "moreSpace": "Need more than {{storage}} GB? Extra storage is {{extraPrice}}/month per {{extraGb}} GB. Add as much as you need."
       }
     }
   },

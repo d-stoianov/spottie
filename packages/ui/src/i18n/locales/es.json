@@ -306,7 +306,7 @@
     "browserOnly": "Solo subidas desde el navegador",
     "unlimitedSearches": "Búsquedas con selfie ilimitadas para invitados",
     "pro": "Pro",
-    "proPitch": "{{price}}/mes: acceso completo con {{storage}} GB de almacenamiento. ¿Necesitas más? Amplía el espacio cuando quieras.",
+    "proPitch": "{{price}}/mes: acceso completo con {{storage}} GB de almacenamiento. Almacenamiento extra: {{extraPrice}}/mes por cada {{extraGb}} GB.",
     "sources": "Fuentes conectadas",
     "notConfigured": "No configurado en este servidor.",
     "photosConnected": "Conectado: elige fotos de cualquier álbum.",
@@ -516,7 +516,7 @@
           "Todas las importaciones, búsquedas ilimitadas"
         ],
         "cta": "Hazte Pro",
-        "moreSpace": "¿Necesitas más de {{storage}} GB? Amplía el espacio cuando quieras."
+        "moreSpace": "¿Necesitas más de {{storage}} GB? El almacenamiento extra cuesta {{extraPrice}}/mes por cada {{extraGb}} GB. Añade todo el que necesites."
       }
     }
   },
