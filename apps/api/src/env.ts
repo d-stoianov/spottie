@@ -18,6 +18,11 @@ const schema = z.object({
   BETTER_AUTH_URL: z.string().url().optional(),
   BETTER_AUTH_SECRET: z.string().min(16),
   GOOGLE_CLIENT_ID: z.string().optional(),
+  // Transactional email through Resend (resend.com). Unset in dev: emails are printed to the console.
+  RESEND_API_KEY: z.string().optional(),
+  // Sender on the verified Resend domain.
+  EMAIL_FROM: z.string().default("spottie <hello@spottie.co>"),
+  EMAIL_REPLY_TO: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
 
   S3_ENDPOINT: z.string().url(),

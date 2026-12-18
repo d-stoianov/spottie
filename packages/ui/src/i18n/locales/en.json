@@ -316,7 +316,15 @@
     "createAccount": "Create account",
     "haveAccount": "Already have an account?",
     "newHere": "New to spottie?",
-    "createOne": "Create one"
+    "createOne": "Create one",
+    "checkEmail": "Check your email",
+    "codeSent": "We sent a 6-digit code to {{email}}. It expires in 10 minutes.",
+    "code": "Code",
+    "confirm": "Confirm email",
+    "codeInvalid": "That code is wrong or has expired. Check the email or send a new one.",
+    "resend": "Send a new code",
+    "codeResent": "New code sent",
+    "changeEmail": "Use a different email"
   },
   "notFound": {
     "title": "Nothing here",

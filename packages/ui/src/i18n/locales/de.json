@@ -316,7 +316,15 @@
     "createAccount": "Konto erstellen",
     "haveAccount": "Du hast schon ein Konto?",
     "newHere": "Neu bei spottie?",
-    "createOne": "Jetzt erstellen"
+    "createOne": "Jetzt erstellen",
+    "checkEmail": "Schau in dein Postfach",
+    "codeSent": "Wir haben einen 6-stelligen Code an {{email}} geschickt. Er läuft in 10 Minuten ab.",
+    "code": "Code",
+    "confirm": "E-Mail bestätigen",
+    "codeInvalid": "Der Code ist falsch oder abgelaufen. Prüf die E-Mail oder fordere einen neuen an.",
+    "resend": "Neuen Code senden",
+    "codeResent": "Neuer Code gesendet",
+    "changeEmail": "Andere E-Mail verwenden"
   },
   "notFound": {
     "title": "Hier ist nichts",

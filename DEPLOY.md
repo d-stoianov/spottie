@@ -66,6 +66,8 @@ Dropbox and iCloud imports need no keys: they read public shared links.
 | `BETTER_AUTH_SECRET` | ✓ | | auth secret |
 | `S3_CONFIGURE_CORS` | ✓ | | apply bucket CORS on boot |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | ✓ | | optional |
+| `RESEND_API_KEY` | ✓ | | Resend API key: sign-up codes and the welcome email. Without it nothing is sent (codes are logged) |
+| `EMAIL_FROM`, `EMAIL_REPLY_TO` | ✓ | | optional; sender defaults to `spottie <hello@spottie.co>` |
 | `PORT` | 3300 | 8800 | |
 | `WORKER_CONCURRENCY` | | ✓ | job threads per worker (default 1) |
 | `NSFW_FILTER`, `NSFW_THRESHOLD`, `NSFW_LABELS` | | ✓ | content filter (on, 0.65, explicit NudeNet labels) |
@@ -80,3 +82,12 @@ Build variables: **webapp** `VITE_API_URL=https://api.spottie.co`, `VITE_LANDING
 - Logs: `railway logs --service api` / `--service face`
 - DB shell: `railway connect Postgres`
 - Failed jobs: `select queue, last_error, count(*) from jobs where status='FAILED' group by 1,2;`
+
+## Email (Resend)
+
+Sign-up with email and password asks for a 6-digit code (valid 10 minutes) before the first session; the welcome email follows once it's confirmed (Google sign-ups get it right away). Templates: `apps/api/src/emails/`, sender: `apps/api/src/lib/mail.ts`.
+
+1. Resend → Domains → `spottie.co` (region eu-west-1). Add its DNS records at the registrar (Namecheap): the DKIM `TXT` at `resend._domainkey`, and the `CNAME`s at `send` and `rsend`. Copy the values from the Resend dashboard, then click **Verify**. Until the domain is verified, Resend rejects every send (the API logs the error and sign-ups can't receive their code).
+2. Recommended: a DMARC record, `TXT` at `_dmarc`: `v=DMARC1; p=none;`.
+3. Set `RESEND_API_KEY` on `api` and redeploy.
+

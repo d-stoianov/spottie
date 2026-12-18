@@ -17,21 +17,31 @@ export function AuthPage({ mode }: { mode: "sign-in" | "sign-up" }) {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // After sign-up (or signing in unconfirmed) the API emails a 6-digit code; the session starts once it's confirmed.
+  const [step, setStep] = useState<"form" | "code">("form");
   const signUp = mode === "sign-up";
+
+  const enter = async () => {
+    await qc.invalidateQueries();
+    navigate("/");
+  };
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setError(null);
-    // While in the demo, signing up or in links the anonymous user, so their album comes along.
+    // While in the demo, confirming the new account links the anonymous user, so their album comes along.
     const res = signUp
       ? await authClient.signUp.email({ name: name || email.split("@")[0]!, email, password })
       : await authClient.signIn.email({ email, password });
     setBusy(false);
+    if (res.error?.code === "EMAIL_NOT_VERIFIED") return setStep("code");
     if (res.error) return setError(res.error.message ?? t("common.somethingWrong"));
-    await qc.invalidateQueries();
-    navigate("/");
+    if (!res.data?.token) return setStep("code");
+    await enter();
   };
+
+  if (step === "code") return <CodeStep email={email} onDone={enter} onBack={() => setStep("form")} />;
 
   return (
     <div className="backdrop flex min-h-dvh items-center justify-center p-4">
@@ -87,6 +97,75 @@ export function AuthPage({ mode }: { mode: "sign-in" | "sign-up" }) {
           {signUp ? t("common.signIn") : t("auth.createOne")}
         </Link>
       </p>
+      </div>
+    </div>
+  );
+}
+
+/** Enter the 6-digit code from the email; confirming signs the user in. */
+function CodeStep({ email, onDone, onBack }: { email: string; onDone: () => Promise<void>; onBack: () => void }) {
+  const { t } = useTranslation();
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [resent, setResent] = useState(false);
+
+  const verify = async (e: FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    const res = await authClient.emailOtp.verifyEmail({ email, otp: code.trim() });
+    if (res.error) {
+      setBusy(false);
+      return setError(res.error.code === "INVALID_OTP" || res.error.code === "OTP_EXPIRED" ? t("auth.codeInvalid") : (res.error.message ?? t("common.somethingWrong")));
+    }
+    await onDone();
+  };
+
+  const resend = async () => {
+    setError(null);
+    const res = await authClient.emailOtp.sendVerificationOtp({ email, type: "email-verification" });
+    if (res.error) return setError(res.error.message ?? t("common.somethingWrong"));
+    setResent(true);
+  };
+
+  return (
+    <div className="backdrop flex min-h-dvh items-center justify-center p-4">
+      <div className="w-full max-w-md">
+        <div className="window p-8">
+          <a href={LANDING_URL} className="focus-ring mb-8 inline-flex rounded-lg">
+            <Logo />
+          </a>
+          <h1 className="text-2xl font-semibold">{t("auth.checkEmail")}</h1>
+          <p className="mb-6 mt-1 text-sm text-muted">{t("auth.codeSent", { email })}</p>
+          <form onSubmit={verify} className="space-y-4">
+            <Input
+              label={t("auth.code")}
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              required
+              minLength={6}
+              maxLength={6}
+              autoFocus
+              className="text-center font-[family-name:var(--font-display)] font-bold"
+              style={{ height: 56, fontSize: 26, letterSpacing: "0.4em" }}
+            />
+            <ErrorNote error={error} />
+            <Button type="submit" className="w-full" loading={busy} disabled={code.length !== 6}>
+              {t("auth.confirm")}
+            </Button>
+          </form>
+          <div className="mt-5 flex items-center justify-between text-sm">
+            <button type="button" onClick={resend} className="focus-ring rounded font-medium text-coral hover:underline">
+              {resent ? t("auth.codeResent") : t("auth.resend")}
+            </button>
+            <button type="button" onClick={onBack} className="focus-ring rounded text-muted hover:text-ink">
+              {t("auth.changeEmail")}
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

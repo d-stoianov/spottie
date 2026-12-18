@@ -1,8 +1,16 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
-import { anonymous } from "better-auth/plugins";
+import { anonymous, emailOTP } from "better-auth/plugins";
 import { prisma } from "@spottie/db";
 import { allowedOrigins, env, googleEnabled } from "./env";
+import { verifyCodeEmail, welcomeEmail } from "./emails/templates";
+import { mailUrls, sendEmailInBackground } from "./lib/mail";
+
+/** Code lifetime, also shown in the email. */
+const CODE_MINUTES = 10;
+const firstName = (name?: string | null) => name?.trim().split(/\s+/)[0] || undefined;
+const sendWelcome = (user: { email: string; name?: string | null }) =>
+  sendEmailInBackground(user.email, welcomeEmail({ ...mailUrls, name: firstName(user.name) }), "welcome email");
 
 export { DRIVE_SCOPE } from "./lib/google";
 
@@ -14,7 +22,26 @@ export const auth = betterAuth({
   trustedOrigins: allowedOrigins,
   advanced: env.COOKIE_DOMAIN ? { crossSubDomainCookies: { enabled: true, domain: env.COOKIE_DOMAIN } } : {},
   database: prismaAdapter(prisma, { provider: "postgresql" }),
-  emailAndPassword: { enabled: true, minPasswordLength: 8 },
+  // Email + password accounts confirm their address with a 6-digit code (emailOTP below) before the first session.
+  // Signing in unconfirmed sends a fresh code; the webapp then shows the code step.
+  emailAndPassword: { enabled: true, minPasswordLength: 8, requireEmailVerification: true },
+  emailVerification: {
+    sendOnSignUp: true,
+    sendOnSignIn: true,
+    autoSignInAfterVerification: true,
+    afterEmailVerification: async (user) => sendWelcome(user),
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        // Google sign-ups arrive verified and never pass the code step: welcome them here.
+        after: async (user) => {
+          const u = user as typeof user & { isAnonymous?: boolean | null };
+          if (u.emailVerified && !u.isAnonymous) sendWelcome(u);
+        },
+      },
+    },
+  },
   socialProviders: googleEnabled
     ? {
         google: {
@@ -35,6 +62,18 @@ export const auth = betterAuth({
     },
   },
   plugins: [
+    emailOTP({
+      overrideDefaultEmailVerification: true,
+      otpLength: 6,
+      expiresIn: CODE_MINUTES * 60,
+      allowedAttempts: 5,
+      async sendVerificationOTP({ email, otp }) {
+        // Not awaited (timing attacks; a slow provider must not block sign-up).
+        void prisma.user
+          .findUnique({ where: { email }, select: { name: true } })
+          .then((u) => sendEmailInBackground(email, verifyCodeEmail({ ...mailUrls, code: otp, name: firstName(u?.name), minutes: CODE_MINUTES }), "verification code"));
+      },
+    }),
     // Demo mode: try spottie without an account; signing up keeps the albums.
     anonymous({
       emailDomainName: "demo.spottie.local",

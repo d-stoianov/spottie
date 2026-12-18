@@ -329,7 +329,15 @@
     "createAccount": "Crear cuenta",
     "haveAccount": "¿Ya tienes cuenta?",
     "newHere": "¿Nuevo en spottie?",
-    "createOne": "Crea una"
+    "createOne": "Crea una",
+    "checkEmail": "Revisa tu correo",
+    "codeSent": "Hemos enviado un código de 6 dígitos a {{email}}. Caduca en 10 minutos.",
+    "code": "Código",
+    "confirm": "Confirmar correo",
+    "codeInvalid": "Ese código no es correcto o ha caducado. Revisa el correo o pide uno nuevo.",
+    "resend": "Enviar un código nuevo",
+    "codeResent": "Código nuevo enviado",
+    "changeEmail": "Usar otro correo"
   },
   "notFound": {
     "title": "Aquí no hay nada",

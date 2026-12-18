@@ -316,7 +316,15 @@
     "createAccount": "Account maken",
     "haveAccount": "Heb je al een account?",
     "newHere": "Nieuw bij spottie?",
-    "createOne": "Maak er een"
+    "createOne": "Maak er een",
+    "checkEmail": "Check je e-mail",
+    "codeSent": "We hebben een code van 6 cijfers gestuurd naar {{email}}. Hij verloopt over 10 minuten.",
+    "code": "Code",
+    "confirm": "E-mail bevestigen",
+    "codeInvalid": "Die code klopt niet of is verlopen. Check de e-mail of vraag een nieuwe aan.",
+    "resend": "Nieuwe code sturen",
+    "codeResent": "Nieuwe code verstuurd",
+    "changeEmail": "Ander e-mailadres gebruiken"
   },
   "notFound": {
     "title": "Hier is niets",

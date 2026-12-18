@@ -1,11 +1,11 @@
 import { createAuthClient } from "better-auth/react";
-import { anonymousClient } from "better-auth/client/plugins";
+import { anonymousClient, emailOTPClient } from "better-auth/client/plugins";
 import { API_URL, appUrl } from "./urls";
 
 export const authClient = createAuthClient({
   ...(API_URL ? { baseURL: API_URL } : {}),
   fetchOptions: { credentials: "include" },
-  plugins: [anonymousClient()],
+  plugins: [anonymousClient(), emailOTPClient()],
 });
 
 export const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.readonly";
