@@ -35,14 +35,16 @@ for svc in api webapp landing face; do
 done
 
 WORKER_TOKEN="$(openssl rand -hex 24)"
-S3_REFS=(
-  "S3_ENDPOINT=\${{${BUCKET}.ENDPOINT}}"
-  "S3_REGION=\${{${BUCKET}.REGION}}"
-  "S3_BUCKET=\${{${BUCKET}.BUCKET}}"
-  "S3_ACCESS_KEY_ID=\${{${BUCKET}.ACCESS_KEY_ID}}"
-  "S3_SECRET_ACCESS_KEY=\${{${BUCKET}.SECRET_ACCESS_KEY}}"
-  "S3_FORCE_PATH_STYLE=false"
-)
+# Bucket reference variables (${{photos.ENDPOINT}}…) don't resolve for Railway Buckets,
+# so read the bucket's S3 credentials and set the values directly.
+S3_REFS=()
+while IFS= read -r kv; do S3_REFS+=("$kv"); done < <(railway bucket credentials --bucket "$BUCKET" --json | python3 -c '
+import json, sys
+c = json.load(sys.stdin)
+for k, v in [("S3_ENDPOINT", c["endpoint"]), ("S3_REGION", c["region"]), ("S3_BUCKET", c["bucketName"]),
+             ("S3_ACCESS_KEY_ID", c["accessKeyId"]), ("S3_SECRET_ACCESS_KEY", c["secretAccessKey"]),
+             ("S3_FORCE_PATH_STYLE", "false" if c.get("urlStyle") == "virtual-host" else "true")]:
+    print(f"{k}={v}")')
 
 echo "→ Variables: face"
 args=(--set "DATABASE_URL=\${{Postgres.DATABASE_URL}}" --set "PORT=8800" --set "WORKER_CONCURRENCY=2" --set "WORKER_TOKEN=$WORKER_TOKEN")

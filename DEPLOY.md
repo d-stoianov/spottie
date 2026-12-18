@@ -55,7 +55,7 @@ Dropbox and iCloud imports need no keys: they read public shared links.
 | Variable | api | face | Notes |
 | --- | --- | --- | --- |
 | `DATABASE_URL` | ✓ | ✓ | `${{Postgres.DATABASE_URL}}` |
-| `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | ✓ | ✓ | bucket references |
+| `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | ✓ | ✓ | from `railway bucket credentials` (references to the bucket do not resolve) |
 | `S3_FORCE_PATH_STYLE` | ✓ | ✓ | `false` on Railway, `true` for MinIO |
 | `WORKER_TOKEN` | ✓ | ✓ | shared secret for `/embed` |
 | `FACE_WORKER_URL` | ✓ | | `http://${{face.RAILWAY_PRIVATE_DOMAIN}}:8800` |
