@@ -2,14 +2,17 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { anonymous } from "better-auth/plugins";
 import { prisma } from "@spottie/db";
-import { env, googleEnabled } from "./env";
+import { allowedOrigins, env, googleEnabled } from "./env";
 
 export { DRIVE_SCOPE } from "./lib/google";
 
 export const auth = betterAuth({
   baseURL: env.BETTER_AUTH_URL ?? env.APP_URL,
   secret: env.BETTER_AUTH_SECRET,
-  trustedOrigins: [new URL(env.APP_URL).origin],
+  // The app and the landing site live on their own subdomains (app.spottie.co, spottie.co);
+  // the API is api.spottie.co. Callback URLs point at the app, so its origin must be trusted.
+  trustedOrigins: allowedOrigins,
+  advanced: env.COOKIE_DOMAIN ? { crossSubDomainCookies: { enabled: true, domain: env.COOKIE_DOMAIN } } : {},
   database: prismaAdapter(prisma, { provider: "postgresql" }),
   emailAndPassword: { enabled: true, minPasswordLength: 8 },
   socialProviders: googleEnabled

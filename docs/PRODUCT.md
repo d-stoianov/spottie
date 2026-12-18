@@ -52,4 +52,4 @@ After every event the same thing happens. Someone shares a 1,500-photo Google Dr
 - OneDrive and WeTransfer importers. Rate limiting on public matching. Moderation for violence and other content beyond nudity.
 
 ## Architecture (short)
-`apps/web` (React + Vite) is served by `apps/api` (Hono + Better Auth + Prisma). `workers/face` (Python, FastAPI + InsightFace) handles faces. Postgres with pgvector stores data and runs the job queue (`FOR UPDATE SKIP LOCKED`). Photos live in an S3-compatible bucket (a Railway Bucket in production, MinIO locally). See `README.md` and `DEPLOY.md`.
+Three separately deployed apps: `apps/landing` (spottie.co, static marketing), `apps/webapp` (app.spottie.co, React + Vite) and `apps/api` (api.spottie.co, Hono + Better Auth + Prisma); shared UI and i18n live in `packages/ui`. The session cookie is shared across subdomains (`COOKIE_DOMAIN`). `workers/face` (Python, FastAPI + InsightFace) handles faces. Postgres with pgvector stores data and runs the job queue (`FOR UPDATE SKIP LOCKED`). Photos live in an S3-compatible bucket (a Railway Bucket in production, MinIO locally). See `README.md` and `DEPLOY.md`.

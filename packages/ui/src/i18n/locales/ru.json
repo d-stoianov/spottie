@@ -1,0 +1,560 @@
+{
+  "meta": {
+    "title": "spottie: найдите себя на каждом фото с события",
+    "description": "Хватит листать, пора находить. Гости делают одно селфи и получают все фото с события, на которых они есть."
+  },
+  "common": {
+    "seeAll": "Все",
+    "language": "Язык",
+    "cancel": "Отмена",
+    "save": "Сохранить",
+    "signIn": "Войти",
+    "signUp": "Регистрация",
+    "signOut": "Выйти",
+    "support": "Поддержка",
+    "createFreeAccount": "Создать бесплатный аккаунт",
+    "upgradeNow": "Перейти на Pro",
+    "connected": "Подключено",
+    "connect": "Подключить",
+    "back": "Назад",
+    "close": "Закрыть",
+    "download": "Скачать",
+    "tryAgain": "Попробовать снова",
+    "somethingWrong": "Что-то пошло не так"
+  },
+  "time": {
+    "today": "Сегодня",
+    "daysLeft_one": "Остался {{count, number}} день",
+    "daysLeft_few": "Осталось {{count, number}} дня",
+    "daysLeft_many": "Осталось {{count, number}} дней",
+    "daysLeft_other": "Осталось {{count, number}} дня",
+    "daysAgo_one": "{{count, number}} день назад",
+    "daysAgo_few": "{{count, number}} дня назад",
+    "daysAgo_many": "{{count, number}} дней назад",
+    "daysAgo_other": "{{count, number}} дня назад"
+  },
+  "nav": {
+    "dashboard": "Обзор",
+    "albums": "Альбомы",
+    "settings": "Настройки"
+  },
+  "shell": {
+    "keepAlbum": "Сохранить альбом",
+    "demoLimited": "В демо до {{count, number}} фото",
+    "upgradeToPro": "Перейти на Pro",
+    "proPitch": "Полный доступ, {{storage}} ГБ, {{price}}/мес.",
+    "searchAlbums": "Поиск альбомов",
+    "newAlbum": "Новый альбом",
+    "guest": "Гость",
+    "demoAccount": "Демо-аккаунт",
+    "proPlan": "Тариф Pro",
+    "freePlan": "Бесплатный тариф",
+    "notSaved": "Пока не сохранено"
+  },
+  "status": {
+    "PENDING_UPLOAD": "Загрузка",
+    "QUEUED": "В очереди",
+    "PROCESSING": "Сканирование",
+    "NO_FACES": "Нет лиц",
+    "DUPLICATE": "Дубликат",
+    "NSFW": "Скрыто · NSFW",
+    "FAILED": "Ошибка",
+    "faces_one": "{{count, number}} лицо",
+    "faces_few": "{{count, number}} лица",
+    "faces_many": "{{count, number}} лиц",
+    "faces_other": "{{count, number}} лица"
+  },
+  "albumTile": {
+    "searches_one": "{{count, number}} поиск",
+    "searches_few": "{{count, number}} поиска",
+    "searches_many": "{{count, number}} поисков",
+    "searches_other": "{{count, number}} поиска",
+    "scanning": "Сканирование",
+    "photos_one": "{{count, number}} фото",
+    "photos_few": "{{count, number}} фото",
+    "photos_many": "{{count, number}} фото",
+    "photos_other": "{{count, number}} фото",
+    "empty": "Пусто"
+  },
+  "upload": {
+    "title": "Загрузка фото",
+    "leftOnPlan": "Осталось по тарифу: {{count, number}}",
+    "uploading": "Загружено {{done}} из {{total}}",
+    "keepOpen": "Не закрывайте вкладку, пока идёт загрузка. Распознавание лиц продолжится в фоне.",
+    "dropHere": "Перетащите сюда фото или папки",
+    "formats": "JPEG, PNG, WebP, HEIC · до 40 МБ каждое",
+    "folder": "Папка",
+    "addPhotos": "Добавить фото",
+    "uploaded_one": "Загружено {{count, number}} фото.",
+    "uploaded_few": "Загружено {{count, number}} фото.",
+    "uploaded_many": "Загружено {{count, number}} фото.",
+    "uploaded_other": "Загружено {{count, number}} фото.",
+    "skipped": "Пропущено: {{count, number}}",
+    "unsupported": "Поддерживаются только фото JPEG, PNG, WebP и HEIC до 40 МБ.",
+    "failed": "Не удалось загрузить",
+    "corsError": "Не удалось загрузить: ошибка сети или CORS хранилища"
+  },
+  "share": {
+    "title": "Ссылка для гостей",
+    "hint": "Гости открывают её, делают селфи и получают свои фото.",
+    "off": "Ссылка отключена в настройках.",
+    "copied": "Скопировано",
+    "copy": "Копировать",
+    "open": "Открыть",
+    "qr": "QR",
+    "qrAlt": "QR-код ссылки для гостей",
+    "changeBanner": "Сменить баннер",
+    "poster": "Скачать QR-постер",
+    "posterTagline": "Сделайте селфи. Получите все фото с вами.",
+    "posterSteps": "Сканируйте · Сделайте селфи · Скачайте фото"
+  },
+  "selfie": {
+    "alt": "Ваше селфи",
+    "cameraUnavailable": "Камера недоступна. Загрузите селфи из галереи.",
+    "lookStraight": "Смотрите прямо в камеру, при хорошем свете.",
+    "take": "Сделать селфи",
+    "retake": "Переснять",
+    "useCamera": "Камера",
+    "upload": "Загрузить",
+    "privacy": "Селфи используется один раз, чтобы найти вас, и сразу удаляется."
+  },
+  "imports": {
+    "title": "Импорт",
+    "locked": "Переносите фото из Google Drive, Google Photos, Dropbox, iCloud, zip-архива или списка ссылок. Массовый импорт доступен с бесплатным аккаунтом, а демо-альбом перенесётся при регистрации.",
+    "tabs": {
+      "drive": "Google Drive",
+      "gphotos": "Google Photos",
+      "dropbox": "Dropbox",
+      "icloud": "iCloud",
+      "zip": "Zip",
+      "links": "Ссылки"
+    },
+    "dropboxHelp": "Вставьте ссылку на общую папку или фото в Dropbox. Вложенные папки тоже попадут.",
+    "icloudHelp": "Вставьте ссылку на «Общий альбом» iCloud (включите «Общедоступный веб-сайт» в настройках альбома).",
+    "waiting": "Ждём запуска…",
+    "imported": "Импортировано: {{count, number}}",
+    "importedOf": "Импортировано {{count, number}} из {{total}}",
+    "skipped": "Пропущено: {{count, number}}",
+    "failed": "С ошибкой: {{count, number}}",
+    "googleNotConfigured": "Вход через Google не настроен на этом сервере (GOOGLE_CLIENT_ID).",
+    "driveConnectHint": "Подключите Google Drive один раз и вставляйте ссылку на любую папку. Вложенные папки тоже попадут.",
+    "connectDrive": "Подключить Google Drive",
+    "importFolder": "Импортировать папку",
+    "zipHelp": "Загрузите .zip с фото (до 5 ГБ). Мы распакуем его на сервере вместе с папками.",
+    "uploadingPct": "Загрузка {{pct}}%",
+    "chooseZip": "Выбрать zip-файл",
+    "linksPlaceholder": "По одной ссылке на изображение в строке",
+    "importLinks_one": "Импортировать {{count, number}} ссылку",
+    "importLinks_few": "Импортировать {{count, number}} ссылки",
+    "importLinks_many": "Импортировать {{count, number}} ссылок",
+    "importLinks_other": "Импортировать {{count, number}} ссылки",
+    "importLinksEmpty": "Импортировать ссылки",
+    "import": "Импорт",
+    "photosConnectHint": "Подключите Google Photos и выберите фото или альбомы в окне выбора Google.",
+    "connectPhotos": "Подключить Google Photos",
+    "photosTimeout": "Время выбора в Google Photos истекло. Попробуйте снова.",
+    "photosHelp": "Выберите фото или целые альбомы в Google Photos (до 2 000 за раз). Импорт начнётся, как только вы нажмёте «Готово».",
+    "photosWaiting": "Ждём ваш выбор…",
+    "photosChoose": "Выбрать в Google Photos"
+  },
+  "library": {
+    "all": "Все фото",
+    "issues": "Требуют внимания",
+    "title": "Библиотека",
+    "summary": "Фото: {{photos}}, лиц: {{faces}}",
+    "retryTitle": "Повторить обработку фото с ошибкой",
+    "retry": "Повторить ({{count, number}})",
+    "addPhotos": "Добавить фото",
+    "uploadPhotos": "Загрузить фото",
+    "uploadFolder": "Загрузить папку",
+    "empty": "Фото пока нет. Загрузите или импортируйте их, чтобы начать.",
+    "noIssues": "Всё в порядке.",
+    "showMore": "Показать ещё (осталось {{count, number}})",
+    "hiddenTitle": "Скрыто фильтром контента",
+    "hiddenBody": "Похоже, на этом фото есть обнажённая натура. Гости не увидят его и не найдут себя на нём.",
+    "showOriginal": "Показать оригинал",
+    "uploadDate": "Дата загрузки",
+    "faces": "Лица",
+    "formatSize": "Формат и размер",
+    "error": "Ошибка",
+    "useAsCover": "Сделать обложкой альбома",
+    "deletePhoto": "Удалить фото",
+    "counter": "{{n}} из {{total}}",
+    "info": "Информация",
+    "prev": "Предыдущее фото",
+    "next": "Следующее фото",
+    "size": "Размер фото",
+    "sizes": {
+      "0": "Маленький",
+      "1": "Средний",
+      "2": "Большой"
+    },
+    "sort": {
+      "label": "Сортировать фото",
+      "taken": {
+        "label": "Сначала старые",
+        "hint": "По времени съёмки, как шло событие"
+      },
+      "taken-desc": {
+        "label": "Сначала новые",
+        "hint": "По времени съёмки"
+      },
+      "uploaded": {
+        "label": "Недавно добавленные",
+        "hint": "По времени загрузки"
+      }
+    },
+    "captureTime": "Время съёмки",
+    "noCaptureTime": "Нет времени съёмки",
+    "cover": "Обложка",
+    "select": "Выбрать",
+    "emptyTitle": "Фото пока нет",
+    "loadingMore": "Загружаем ещё…",
+    "clearSelection": "Снять выделение",
+    "open": "Открыть библиотеку",
+    "selected_one": "Выбрано: {{count, number}}",
+    "selected_few": "Выбрано: {{count, number}}",
+    "selected_many": "Выбрано: {{count, number}}",
+    "selected_other": "Выбрано: {{count, number}}",
+    "deleteConfirm_one": "Удалить {{count, number}} фото",
+    "deleteConfirm_few": "Удалить {{count, number}} фото",
+    "deleteConfirm_many": "Удалить {{count, number}} фото",
+    "deleteConfirm_other": "Удалить {{count, number}} фото"
+  },
+  "dashboard": {
+    "firstTitle": "Создайте первый альбом",
+    "firstBody": "Добавьте фото с события, поделитесь одной ссылкой — и каждый гость найдёт свои фото по селфи.",
+    "yourAlbums": "Ваши альбомы",
+    "guestSearches": "Поиски гостей",
+    "library": "Библиотека",
+    "searches": "поисков",
+    "stat": {
+      "photos": "Фото",
+      "faces": "Лиц найдено",
+      "scanning": "Сканируется",
+      "albums": "Альбомы"
+    },
+    "planUsage": "Самый большой альбом и лимит тарифа",
+    "recentImports": "Недавний импорт",
+    "noImports": "Импортируйте из Google Drive, Google Photos, Dropbox, iCloud, zip-архива или по ссылкам в любом альбоме.",
+    "alerts": "Уведомления",
+    "noAlerts": "Ничего не требует вашего внимания.",
+    "alert": {
+      "failed_one": "{{count, number}} фото не удалось обработать",
+      "failed_few": "{{count, number}} фото не удалось обработать",
+      "failed_many": "{{count, number}} фото не удалось обработать",
+      "failed_other": "{{count, number}} фото не удалось обработать",
+      "flagged_one": "{{count, number}} фото скрыто фильтром контента",
+      "flagged_few": "{{count, number}} фото скрыты фильтром контента",
+      "flagged_many": "{{count, number}} фото скрыто фильтром контента",
+      "flagged_other": "{{count, number}} фото скрыто фильтром контента",
+      "duplicates_one": "Пропущен {{count, number}} дубликат",
+      "duplicates_few": "Пропущено {{count, number}} дубликата",
+      "duplicates_many": "Пропущено {{count, number}} дубликатов",
+      "duplicates_other": "Пропущено {{count, number}} дубликата",
+      "linkOff": "Ссылка для гостей отключена",
+      "ready": "Готово для гостей"
+    }
+  },
+  "albums": {
+    "title": "Альбомы",
+    "quota": "{{used}} из {{limit}} по вашему тарифу",
+    "unlimited": "без ограничений",
+    "matching": "по запросу «{{q}}»",
+    "limitReached": "Достигнут лимит альбомов по тарифу",
+    "noneFound": "Альбомы не найдены.",
+    "demoLimit": "В демо доступен один альбом. Создайте бесплатный аккаунт — и их будет до 3.",
+    "planLimit": "Ваш тариф включает альбомов: {{count, number}}. Перейдите на Pro, чтобы создавать их без ограничений.",
+    "newAlbum": "Новый альбом",
+    "name": "Название",
+    "namePlaceholder": "Свадьба Анны и Максима",
+    "eventDate": "Дата события",
+    "create": "Создать альбом"
+  },
+  "album": {
+    "notFound": "Альбом не найден",
+    "settings": "Настройки альбома",
+    "overview": "Обзор",
+    "scanningPhotos": "Сканируем фото: {{count, number}}",
+    "faceScan": "Распознавание лиц",
+    "stat": {
+      "photos": "Фото",
+      "ofLimit": "из {{limit}}",
+      "faces": "Лица",
+      "inPhotos": "на {{count, number}} фото",
+      "searches": "Поиски гостей",
+      "linkActive": "ссылка активна",
+      "linkOff": "ссылка отключена",
+      "issues": "Проблемы",
+      "hiddenNsfw": "Скрыто как NSFW: {{count, number}}",
+      "withoutFaces": "Без лиц: {{count, number}}"
+    },
+    "name": "Название",
+    "linkActive": "Ссылка для гостей активна",
+    "linkActiveHint": "Отключите, чтобы остановить новые поиски.",
+    "strictness": "Точность совпадений",
+    "moreResults": "Больше результатов",
+    "fewerFalse": "Меньше ошибок",
+    "deleteAll": "Удалить альбом и все фото",
+    "deleteAsk": "Удалить альбом…",
+    "saveChanges": "Сохранить изменения"
+  },
+  "settings": {
+    "title": "Настройки",
+    "account": "Аккаунт",
+    "notSavedHint": "Не сохранено. Создайте аккаунт, чтобы сохранить альбом.",
+    "plan": "Тариф",
+    "tier": {
+      "DEMO": "Демо",
+      "FREE": "Бесплатный",
+      "PRO": "Pro"
+    },
+    "albums_one": "{{count, number}} альбом",
+    "albums_few": "{{count, number}} альбома",
+    "albums_many": "{{count, number}} альбомов",
+    "albums_other": "{{count, number}} альбома",
+    "unlimitedAlbums": "Безлимит альбомов",
+    "photosPerAlbum": "До {{count, number}} фото в альбоме",
+    "importsAll": "Импорт из Google Drive, Google Photos, Dropbox, iCloud, zip-архивов и по ссылкам",
+    "browserOnly": "Только загрузка через браузер",
+    "unlimitedSearches": "Безлимитные поиски гостей по селфи",
+    "pro": "Pro",
+    "proPitch": "{{price}}/мес.: полный доступ и {{storage}} ГБ хранилища. Нужно больше? Расширьте хранилище в любой момент.",
+    "sources": "Подключённые источники",
+    "notConfigured": "Не настроено на этом сервере.",
+    "photosConnected": "Подключено: выбирайте фото из любого альбома.",
+    "photosConnect": "Подключите, чтобы импортировать выбранные фото.",
+    "driveConnected": "Подключено: импортируйте любую доступную вам папку.",
+    "driveConnect": "Подключите, чтобы импортировать папки."
+  },
+  "auth": {
+    "createTitle": "Создайте аккаунт",
+    "welcomeBack": "С возвращением",
+    "demoMoves": "Ваш демо-альбом перенесётся в новый аккаунт.",
+    "freePitch": "Бесплатно: 3 альбома, до 500 фото в каждом, массовый импорт.",
+    "signInHint": "Войдите, чтобы управлять альбомами.",
+    "google": "Продолжить с Google",
+    "or": "или",
+    "name": "Имя",
+    "email": "Эл. почта",
+    "password": "Пароль",
+    "passwordHint": "Минимум 8 символов",
+    "createAccount": "Создать аккаунт",
+    "haveAccount": "Уже есть аккаунт?",
+    "newHere": "Впервые в spottie?",
+    "createOne": "Создать"
+  },
+  "notFound": {
+    "title": "Здесь ничего нет",
+    "body": "Возможно, ссылка устарела или ссылку для гостей отключили.",
+    "home": "На главную"
+  },
+  "guest": {
+    "photos_one": "{{count, number}} фото",
+    "photos_few": "{{count, number}} фото",
+    "photos_many": "{{count, number}} фото",
+    "photos_other": "{{count, number}} фото",
+    "defaultIntro": "Сделайте селфи — и мы найдём все фото, где вы есть.",
+    "looking": "Ищем среди {{count, number}} фото…",
+    "found_one": "Вы на {{count, number}} фото",
+    "found_few": "Вы на {{count, number}} фото",
+    "found_many": "Вы на {{count, number}} фото",
+    "found_other": "Вы на {{count, number}} фото",
+    "noMatches": "Совпадений нет",
+    "foundBy": "Найдено по вашему селфи",
+    "downloadAll": "Скачать все",
+    "notFoundTitle": "Пока не нашли вас",
+    "notFoundBody": "Попробуйте селфи анфас при хорошем свете. Фото ещё могут загружаться — загляните позже.",
+    "sort": {
+      "label": "Сортировка",
+      "bestMatch": "Лучшее совпадение",
+      "inOrder": "По порядку"
+    }
+  },
+  "errors": {
+    "WORKER_STARTING": "Распознавание лиц запускается, попробуйте через минуту.",
+    "BAD_IMAGE": "Не удалось прочитать изображение.",
+    "MATCH_FAILED": "Не удалось распознать лицо, попробуйте ещё раз.",
+    "NO_FACE": "Не нашли лицо на вашем селфи. Попробуйте при лучшем свете.",
+    "ALBUM_NOT_FOUND": "Альбом не найден",
+    "SELFIE_MISSING": "Прикрепите селфи",
+    "SELFIE_TOO_LARGE": "Селфи слишком большое",
+    "DEMO_PHOTO_LIMIT": "В демо можно до {{limit}} фото. Создайте бесплатный аккаунт, чтобы добавить больше.",
+    "PLAN_PHOTO_LIMIT": "Ваш тариф позволяет до {{limit}} фото в альбоме (использовано {{used}}).",
+    "DEMO_ALBUM_LIMIT": "В демо доступен один альбом. Создайте бесплатный аккаунт, чтобы добавить больше.",
+    "PLAN_ALBUM_LIMIT": "Ваш тариф позволяет альбомов: {{limit}}.",
+    "IMPORTS_NEED_ACCOUNT": "Импорт доступен после создания бесплатного аккаунта.",
+    "COVER_MISSING": "Выберите изображение.",
+    "COVER_TYPE": "Используйте изображение JPEG, PNG или WebP.",
+    "COVER_TOO_LARGE": "Изображение слишком большое (макс. 15 МБ)."
+  },
+  "landing": {
+    "slogans": [
+      "Хватит листать. Пора находить.",
+      "2 000 фото. Одно селфи. Все — ваши.",
+      "Найдите себя на каждом фото.",
+      "Ваше лицо — строка поиска.",
+      "Без прокрутки. Сразу ваши фото.",
+      "Вы там были. Мы вас найдём."
+    ],
+    "demoError": "Не удалось запустить демо",
+    "demoAlbumName": "Моё первое событие",
+    "openDashboard": "Открыть обзор",
+    "badge": "Для свадеб, вечеринок и событий",
+    "h1a": "Хватит листать.",
+    "h1b": "Пора находить.",
+    "lead": "2 000 фото. Одно селфи. Все — ваши. spottie меньше чем за секунду найдёт все фото с вами — с вечеринки, свадьбы или конференции.",
+    "cta": "Попробовать бесплатно, без регистрации",
+    "demoNote": "Демо-альбом · до 50 фото",
+    "trust": [
+      "Гостям не нужны приложение и аккаунт",
+      "Селфи никогда не сохраняются",
+      "Тысячи фото в одном альбоме"
+    ],
+    "heroAlt": "Гости на вечеринке",
+    "foundYou_one": "Нашли вас на {{count, number}} фото",
+    "foundYou_few": "Нашли вас на {{count, number}} фото",
+    "foundYou_many": "Нашли вас на {{count, number}} фото",
+    "foundYou_other": "Нашли вас на {{count, number}} фото",
+    "outOf": "из {{total}} · {{seconds}} с",
+    "scrollKicker": "Бесконечной прокрутке конец",
+    "scrollTitle": "Никто не хочет листать 1 847 фото, чтобы найти три своих.",
+    "scrollBody": "После каждого события кто-то скидывает огромную папку, и каждый гость щурится, пролистывая её целиком. Большинство сдаётся на третьей странице. Со spottie достаточно селфи — и сразу ваши фото.",
+    "photoOf": "Фото {{n}} из {{total}}",
+    "scrollSquint": "Листаешь, щуришься, и снова…",
+    "youreIn_one": "Вы на {{count, number}} фото",
+    "youreIn_few": "Вы на {{count, number}} фото",
+    "youreIn_many": "Вы на {{count, number}} фото",
+    "youreIn_other": "Вы на {{count, number}} фото",
+    "foundByOne": "Найдено по одному селфи",
+    "downloadAll": "Скачать все",
+    "matchedIn": "Найдено за {{seconds}} с",
+    "eventsTitle": "Вы там были. Мы вас найдём.",
+    "eventsLead": "Для любых событий, где снимают сотни фото, а свои никто найти не может.",
+    "events": {
+      "weddings": {
+        "title": "Свадьбы",
+        "body": "Каждый гость получит свои моменты на танцполе, а не 900 фото незнакомцев."
+      },
+      "parties": {
+        "title": "Вечеринки",
+        "body": "От первого тоста до последней песни — каждый найдёт себя."
+      },
+      "birthdays": {
+        "title": "Дни рождения",
+        "body": "Свечи, торт, веселье. Каждому другу — только его фото."
+      },
+      "festivals": {
+        "title": "Фестивали и конференции",
+        "body": "Один QR-код — тысячи довольных участников."
+      }
+    },
+    "howTitle": "Ваше лицо — строка поиска",
+    "howLead": "С танцпола до скачивания — в три шага.",
+    "step": "Шаг {{n}}",
+    "steps": {
+      "bring": {
+        "title": "Добавьте фото",
+        "body": "Перетащите всё событие, загрузите zip или импортируйте из Google Drive, Google Photos, Dropbox или iCloud."
+      },
+      "share": {
+        "title": "Поделитесь ссылкой",
+        "body": "Покажите QR-код или киньте ссылку в общий чат."
+      },
+      "selfie": {
+        "title": "Гости делают селфи",
+        "body": "Каждый получает только фото с собой, сразу для скачивания. Без приложения и аккаунта."
+      }
+    },
+    "you": "Вы",
+    "closingTitle": "Праздник закончился. А ваши фото не затерялись.",
+    "closingLead": "Каждый гость. Каждое фото. Нашлись.",
+    "closingCta": "Создать первый альбом бесплатно",
+    "footer": "Найдите себя на каждом фото. Селфи никогда не сохраняются.",
+    "integrations": {
+      "kicker": "Интеграции",
+      "title": "Берите фото там, где они уже лежат.",
+      "body": "Фото в Google Drive, Google Photos, Dropbox или в «Общем альбоме» iCloud? Вставьте ссылку или выберите фото. spottie импортирует всё в фоне, найдёт каждое лицо, а вам останется отправить гостям одну ссылку.",
+      "shareAnywhere": "Делитесь ссылкой для гостей где угодно",
+      "qr": "QR-код",
+      "sources": {
+        "drive": {
+          "name": "Google Drive",
+          "note": "Вставьте ссылку на папку, вложенные тоже попадут"
+        },
+        "gphotos": {
+          "name": "Google Photos",
+          "note": "Выберите фото и альбомы в окне Google"
+        },
+        "dropbox": {
+          "name": "Dropbox",
+          "note": "Вставьте ссылку на общую папку"
+        },
+        "icloud": {
+          "name": "iCloud",
+          "note": "Вставьте ссылку на «Общий альбом»"
+        },
+        "computer": {
+          "name": "Ваш компьютер",
+          "note": "Перетащите тысячи фото или целые папки"
+        },
+        "zip": {
+          "name": "Zip-архив",
+          "note": "До 5 ГБ, распакуем за вас"
+        }
+      }
+    },
+    "howLink": "Как это работает",
+    "pricing": {
+      "kicker": "Цены",
+      "navLink": "Цены",
+      "title": "Начните бесплатно. Один простой тариф, когда всё всерьёз.",
+      "lead": "Попробуйте бесплатно на ближайшей вечеринке. Pro даёт полный доступ, а хранилище можно расширять вместе с вашим архивом.",
+      "perMonth": "/ мес.",
+      "free": {
+        "name": "Бесплатно",
+        "note": "Для одной-двух вечеринок",
+        "features": [
+          "Альбомов: {{albums}}, до {{photos}} фото в каждом",
+          "Импорт из Google Drive, Google Photos, Dropbox, iCloud и zip",
+          "Безлимитный поиск по селфи для гостей",
+          "QR-код и ссылка для гостей"
+        ],
+        "cta": "Создать бесплатный аккаунт"
+      },
+      "pro": {
+        "name": "Pro",
+        "badge": "Полный доступ",
+        "note": "Для фотографов и тех, кто часто устраивает события",
+        "features": [
+          "Безлимитные альбомы",
+          "До {{photos}} фото в альбоме",
+          "{{storage}} ГБ хранилища для фото",
+          "Все импорты, безлимитный поиск для гостей"
+        ],
+        "cta": "Перейти на Pro",
+        "moreSpace": "Нужно больше {{storage}} ГБ? Увеличьте хранилище в любой момент."
+      }
+    }
+  },
+  "cover": {
+    "title": "Обложка альбома",
+    "hint": "Видна в альбоме, на странице для гостей и на QR-постере.",
+    "upload": "Загрузить изображение",
+    "uploadHint": "JPEG, PNG или WebP, до 15 МБ. Лучше всего подходят широкие фото.",
+    "reset": "Взять первое фото",
+    "fromAlbum": "Или выберите фото из альбома",
+    "noPhotos": "Фото появятся здесь, как только будут обработаны.",
+    "change": "Сменить обложку",
+    "add": "Добавить обложку",
+    "source": {
+      "upload": "Загруженное изображение",
+      "photo": "Фото из альбома",
+      "auto": "Первое фото (автоматически)",
+      "none": "Обложки пока нет"
+    }
+  },
+  "demo": {
+    "preparing": "Готовим ваш демо-альбом…"
+  }
+}

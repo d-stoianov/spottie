@@ -1,40 +1,54 @@
 # Deploying spottie to Railway
 
-Four pieces in one Railway project:
+One Railway project, three public sites on one domain:
 
-- **Postgres**: Railway's Postgres image ships pgvector 0.8 (verified), and the first migration runs `CREATE EXTENSION vector`.
-- **photos**: a Railway Bucket (S3-compatible, private; images go out as presigned URLs).
-- **api**: `Dockerfile` at the repo root (API + built web app), config in `apps/api/railway.json`. The pre-deploy step runs `prisma migrate deploy`. Health check: `/api/health`.
-- **face**: `workers/face/Dockerfile`, config in `workers/face/railway.json`. The model is baked into the image. Health check: `/health`.
+| Host | Service | Code | Image |
+| --- | --- | --- | --- |
+| `spottie.co` | **landing** | `apps/landing` | `apps/landing/Dockerfile`: Vite build served by Caddy |
+| `app.spottie.co` | **webapp** | `apps/webapp` | `apps/webapp/Dockerfile`: Vite build served by Caddy |
+| `api.spottie.co` | **api** | `apps/api` | `apps/api/Dockerfile`; pre-deploy runs `prisma migrate deploy`; health `/api/health` |
+| (private) | **face** | `workers/face` | `workers/face/Dockerfile`; model baked in; health `/health` |
 
-Both services build from the **repo root** (leave Root Directory empty). Each points at its own config file (`railwayConfigFile`), which the setup script sets for you.
+Plus **Postgres** (Railway's image ships pgvector 0.8; the first migration runs `CREATE EXTENSION vector`) and **photos**, a private Railway Bucket in `ams` (images go out as presigned URLs).
+
+All services build from the **repo root** (leave Root Directory empty) and deploy on every push to `main`. Each app's `railway.json` holds its Dockerfile path, watch paths, health check and restart policy. Railway no longer links these files ("config as code" is deprecated), so `scripts/railway-apply-settings.sh` pushes them through the Railway API; rerun it after editing one.
+
+How the pieces talk:
+- The webapp calls `https://api.spottie.co/api/...` with credentials. The API allows `APP_URL` and `LANDING_URL` origins (CORS) and Better Auth trusts them.
+- The session cookie is set for `.spottie.co` (`COOKIE_DOMAIN`), so app. and api. share it. This only works on a shared custom domain: `*.up.railway.app` hosts are separate sites to the browser, so sign-in fails there.
+- The landing site makes no API calls; "Try it free" opens `app.spottie.co/demo`, which starts the demo session and creates the sample album.
+- `VITE_API_URL`, `VITE_LANDING_URL` (webapp) and `VITE_APP_URL` (landing) are build-time variables: change them, then redeploy that service.
 
 ## First deploy
 
 ```bash
 railway login
-railway init                             # or: railway link <project-id>
-scripts/railway-setup.sh d-stoianov/spottie   # with GitHub auto-deploys; omit the repo to deploy from local
-scripts/railway-deploy.sh                # only when not deploying from GitHub
+railway init                                                  # or: railway link <project-id>
+ROOT_DOMAIN=spottie.co scripts/railway-setup.sh d-stoianov/spottie
 ```
 
-`railway-setup.sh` creates Postgres, the `photos` bucket and the `api`/`face` services. It wires all variables through reference variables (`${{Postgres.DATABASE_URL}}`, `${{photos.ENDPOINT}}`, `${{face.RAILWAY_PRIVATE_DOMAIN}}`, …), generates a shared `WORKER_TOKEN` and `BETTER_AUTH_SECRET`, sets the config-file paths, and creates the public domain with `APP_URL`.
+`railway-setup.sh` creates Postgres, the `photos` bucket and the four services; wires variables through reference variables (`${{Postgres.DATABASE_URL}}`, `${{photos.ENDPOINT}}`, `${{face.RAILWAY_PRIVATE_DOMAIN}}`, …); generates `WORKER_TOKEN` and `BETTER_AUTH_SECRET`; adds the three custom domains and sets the URL variables; and applies each `railway.json`.
+
+### DNS
+Railway prints a record per custom domain. At your DNS provider create:
+- `app` and `api`: **CNAME** to the target Railway shows.
+- the apex `spottie.co`: Railway's target as **ALIAS/ANAME** or CNAME flattening (Cloudflare does this automatically), since a plain CNAME isn't allowed at the apex.
+- the `_railway-verify` **TXT** records if Railway asks for them.
+Certificates are issued once DNS resolves. `railway domain --service <svc> --json` shows the records again.
 
 The API talks to the worker over the private network (`http://face.railway.internal:8800`). The worker binds a dual-stack socket for this.
 
-### Bucket CORS
-After the first deploy, upload the demo sample photos once (otherwise "Try it free" albums start empty): `railway run pnpm --filter @spottie/api samples:upload`.
+### Demo photos
+After the first deploy, upload the demo sample photos once (otherwise "Try it free" albums start empty): `railway run --service api pnpm --filter @spottie/api samples:upload`.
 
+### Bucket CORS
 Browsers upload straight to the bucket. With `S3_CONFIGURE_CORS=true` (set by the script), the API applies a CORS rule for `APP_URL` on boot. Alternatives: bucket → Settings → **Browser access (CORS)**, or `pnpm --filter @spottie/api storage:cors` with production variables (`railway run …`).
 
 ### Google sign-in, Drive and Photos import (optional)
-1. Google Cloud console → OAuth client (Web). Redirect URI: `https://<APP_URL>/api/auth/callback/google`.
+1. Google Cloud console → OAuth client (Web). Authorized JavaScript origin: `https://app.spottie.co`. Redirect URI: `https://api.spottie.co/api/auth/callback/google`.
 2. Enable the **Google Drive API** and the **Google Photos Picker API**. The app asks for `drive.readonly` or `photospicker.mediaitems.readonly` only when a user connects that source. Public launch needs Google's OAuth verification for these scopes.
 Dropbox and iCloud imports need no keys: they read public shared links.
 3. Put `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` in `.env.prod` (see `.env.prod.example`) → `scripts/railway-env-push.sh` → redeploy `api`.
-
-### Custom domain
-`railway domain spottie.app --service api` (or any domain), then update `APP_URL` and `BETTER_AUTH_URL` on `api`. The CORS rule follows on the next boot.
 
 ## Variables reference
 
@@ -45,12 +59,18 @@ Dropbox and iCloud imports need no keys: they read public shared links.
 | `S3_FORCE_PATH_STYLE` | ✓ | ✓ | `false` on Railway, `true` for MinIO |
 | `WORKER_TOKEN` | ✓ | ✓ | shared secret for `/embed` |
 | `FACE_WORKER_URL` | ✓ | | `http://${{face.RAILWAY_PRIVATE_DOMAIN}}:8800` |
-| `APP_URL`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET` | ✓ | | public origin + auth secret |
+| `APP_URL` | ✓ | | the web app, `https://app.spottie.co` (CORS, auth redirects, bucket CORS) |
+| `BETTER_AUTH_URL` | ✓ | | the API itself, `https://api.spottie.co` |
+| `LANDING_URL` | ✓ | | `https://spottie.co` (allowed origin) |
+| `COOKIE_DOMAIN` | ✓ | | `spottie.co`: one session cookie for app. and api. |
+| `BETTER_AUTH_SECRET` | ✓ | | auth secret |
 | `S3_CONFIGURE_CORS` | ✓ | | apply bucket CORS on boot |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | ✓ | | optional |
 | `PORT` | 3300 | 8800 | |
 | `WORKER_CONCURRENCY` | | ✓ | job threads per worker (default 1) |
 | `NSFW_FILTER`, `NSFW_THRESHOLD`, `NSFW_LABELS` | | ✓ | content filter (on, 0.65, explicit NudeNet labels) |
+
+Build variables: **webapp** `VITE_API_URL=https://api.spottie.co`, `VITE_LANDING_URL=https://spottie.co`; **landing** `VITE_APP_URL=https://app.spottie.co`. Caddy listens on `PORT` (Railway sets it).
 
 ## Scaling
 - Face throughput: raise the `face` service's CPU, `WORKER_CONCURRENCY`, or replicas. Jobs are claimed with `FOR UPDATE SKIP LOCKED`, so replicas never double-process.

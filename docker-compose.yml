@@ -42,7 +42,7 @@ services:
 
   api:
     profiles: ["app"]
-    build: { context: ., dockerfile: Dockerfile }
+    build: { context: ., dockerfile: apps/api/Dockerfile }
     env_file: .env
     environment:
       DATABASE_URL: postgresql://spottie:spottie@postgres:5432/spottie
@@ -50,7 +50,8 @@ services:
       # Browsers can't resolve "minio"; presigned URLs are signed for this host.
       S3_PUBLIC_ENDPOINT: http://localhost:9010
       FACE_WORKER_URL: http://face:8800
-      APP_URL: http://localhost:3300
+      # The web app runs separately (pnpm dev → localhost:5173); this is the API only.
+      APP_URL: http://localhost:5173
       BETTER_AUTH_URL: http://localhost:3300
       RUN_MIGRATIONS: "true"
       PORT: "3300"

@@ -1,13 +1,11 @@
 import { serve } from "@hono/node-server";
-import { serveStatic } from "@hono/node-server/serve-static";
 import { Hono } from "hono";
+import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
 import { logger } from "hono/logger";
-import { existsSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { prisma } from "@spottie/db";
 import { auth } from "./auth";
-import { env } from "./env";
+import { allowedOrigins, env } from "./env";
 import { AppError } from "./lib/errors";
 import { QUEUES, runLoop } from "./lib/jobs";
 import { configureCors, deleteKeys } from "./lib/storage";
@@ -21,6 +19,8 @@ import { publicRoutes } from "./routes/public";
 const app = new Hono<AppEnv>();
 
 app.use("/api/*", logger());
+// api.spottie.co is called from app.spottie.co (and links from spottie.co), with cookies.
+app.use("/api/*", cors({ origin: allowedOrigins, credentials: true, maxAge: 600 }));
 app.get("/api/health", (c) => c.json({ ok: true }));
 app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 
@@ -32,14 +32,8 @@ app.route("/api/imports", recentImports);
 app.route("/api/public", publicRoutes);
 app.all("/api/*", (c) => c.json({ error: "Not found" }, 404));
 
-// Production: serve the built web app (SPA) from the same origin.
-const webDist = resolve(env.WEB_DIST ?? "../web/dist");
-if (existsSync(resolve(webDist, "index.html"))) {
-  const indexHtml = readFileSync(resolve(webDist, "index.html"), "utf8");
-  app.use("/assets/*", serveStatic({ root: webDist, onFound: (_p, c) => c.header("Cache-Control", "public, max-age=31536000, immutable") }));
-  app.use("*", serveStatic({ root: webDist }));
-  app.get("*", (c) => c.html(indexHtml));
-}
+// The web app and the landing site are deployed on their own (apps/webapp, apps/landing).
+app.get("/", (c) => c.json({ name: "spottie api", app: env.APP_URL }));
 
 app.onError((err, c) => {
   if (err instanceof AppError) return c.json({ error: err.message, code: err.code, params: err.params }, err.status);

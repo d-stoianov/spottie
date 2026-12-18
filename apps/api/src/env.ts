@@ -9,7 +9,12 @@ const schema = z.object({
   NODE_ENV: z.string().default("development"),
   PORT: z.coerce.number().default(3300),
   DATABASE_URL: z.string().min(1),
+  // The web app (app.spottie.co): CORS, auth redirects, guest links, bucket CORS.
   APP_URL: z.string().url(),
+  // The marketing site (spottie.co); allowed as a CORS / auth origin too.
+  LANDING_URL: z.string().url().optional(),
+  // Share the session cookie across subdomains (e.g. "spottie.co" covers app. and api.). Unset in dev.
+  COOKIE_DOMAIN: z.string().optional(),
   BETTER_AUTH_URL: z.string().url().optional(),
   BETTER_AUTH_SECRET: z.string().min(16),
   GOOGLE_CLIENT_ID: z.string().optional(),
@@ -30,8 +35,6 @@ const schema = z.object({
   FACE_WORKER_URL: z.string().url(),
   WORKER_TOKEN: z.string().min(8),
 
-  // Directory with the built web app (apps/web/dist). Served when present.
-  WEB_DIST: z.string().optional(),
   // Run the import job loop in this process (default on).
   RUN_JOBS: z
     .string()
@@ -46,4 +49,6 @@ if (!parsed.success) {
 }
 
 export const env = parsed.data;
+/** Browser origins allowed to call the API with credentials. */
+export const allowedOrigins = [env.APP_URL, env.LANDING_URL].filter((u): u is string => !!u).map((u) => new URL(u).origin);
 export const googleEnabled = Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);

@@ -4,7 +4,7 @@ The "peek" mark in Navy · coral. Rules and colors: `docs/BRAND.md`. In-context 
 
 | File | Use |
 |---|---|
-| `spottie-mark.svg` | Mark on light backgrounds (same artwork as `apps/web/public/favicon.svg`) |
+| `spottie-mark.svg` | Mark on light backgrounds (same artwork as `apps/webapp/public/favicon.svg`) |
 | `spottie-mark-dark.svg` | Mark on dark backgrounds (tile lightened to `#313e58`) |
 | `spottie-mark-1024.png`, `spottie-mark-512.png` | Raster mark, transparent, for profiles and social |
 | `spottie-mark-dark-512.png` | Raster dark-background mark |

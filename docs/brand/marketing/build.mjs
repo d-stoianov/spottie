@@ -1,7 +1,7 @@
 /**
  * Marketing visuals for spottie (docs/BRAND.md). Writes HTML sources and renders PNGs with headless Chrome.
  *   node docs/brand/marketing/build.mjs
- * Photos come from apps/web/public/landing (Unsplash License, see the README there).
+ * Photos come from apps/landing/public/landing (Unsplash License, see the README there).
  */
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -11,9 +11,9 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "../../..");
-const QRCode = createRequire(join(root, "apps/web/package.json"))("qrcode");
+const QRCode = createRequire(join(root, "apps/webapp/package.json"))("qrcode");
 const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const photo = (f) => `file://${join(root, "apps/web/public/landing", f)}`;
+const photo = (f) => `file://${join(root, "apps/landing/public/landing", f)}`;
 const B = { ink: "#0f1f3d", coral: "#ff6f61", coralText: "#e04a3c", blush: "#ffc7c0", soft: "#fff0ee", canvas: "#fbf8f6", night: "#0d1526", muted: "#5b6580" };
 
 const mark = (size, dark = false) => { const t = dark ? "#313e58" : B.ink; const id = "m" + Math.random().toString(36).slice(2, 7);
@@ -117,7 +117,7 @@ h1{font-size:46px;line-height:1;margin-top:18px}.ev{font-size:16px;color:${B.mut
 <div class="note">No app, no account. Your selfie is never stored.<div style="display:flex;justify-content:center;margin-top:12px">${lockup(30, B.ink)}</div></div>`],
 };
 
-const qr = await QRCode.toString("https://spottie.app/a/anna-and-tom", { type: "svg", margin: 0, width: 230, color: { dark: B.ink, light: "#ffffff" } });
+const qr = await QRCode.toString("https://spottie.co/a/anna-and-tom", { type: "svg", margin: 0, width: 230, color: { dark: B.ink, light: "#ffffff" } });
 mkdirSync(join(here, "src"), { recursive: true });
 for (const [name, [w, h, html]] of Object.entries(assets)) {
   const file = join(here, "src", `${name}.html`);

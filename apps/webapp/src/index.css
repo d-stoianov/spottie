@@ -1,0 +1,3 @@
+/* Brand tokens and components come from @spottie/ui; scan its sources for Tailwind classes too. */
+@import "@spottie/ui/styles.css";
+@source "../../../packages/ui/src";

@@ -7,7 +7,7 @@
         "rule": "overused-font",
         "value": "plus jakarta sans",
         "createdAt": "2026-12-18T21:55:09.200Z",
-        "reason": "Brand body font per docs/BRAND.md (Type) and apps/web/src/index.css --font-sans; emails must match the live site"
+        "reason": "Brand body font per docs/BRAND.md (Type) and packages/ui/src/styles.css --font-sans; emails must match the live site"
       }
     ]
   }

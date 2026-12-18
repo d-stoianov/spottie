@@ -3,7 +3,7 @@
   "private": true,
   "packageManager": "pnpm@10.33.0",
   "scripts": {
-    "dev": "turbo run dev --filter=@spottie/api --filter=@spottie/web",
+    "dev": "turbo run dev --filter=@spottie/api --filter=@spottie/webapp --filter=@spottie/landing",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "infra:up": "docker compose up -d postgres minio minio-init",

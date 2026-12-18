@@ -83,12 +83,14 @@ Templates in `apps/api/src/emails/` (confirmation code, welcome, launch). Previe
 ## Architecture
 
 ```
-apps/api         Hono API: Better Auth, albums, uploads, imports, matching, email templates; serves apps/web
-apps/web         React 19 + Vite + Tailwind v4 + TanStack Query, i18n in six languages
+apps/landing     spottie.co: static marketing site (Vite + React); every action links into the app
+apps/webapp      app.spottie.co: the app (React 19 + Vite + Tailwind v4 + TanStack Query), routes at the root
+apps/api         api.spottie.co: Hono API (Better Auth, albums, uploads, imports, matching, email templates)
+packages/ui      shared brand UI: tokens (styles.css), Mark/Logo/buttons, i18n in six languages, language switcher
 packages/db      Prisma 7 schema + migrations (Postgres + pgvector), shared client
 packages/shared  zod schemas, DTO types, plan limits and pricing
 workers/face     Python worker: NudeNet content filter, InsightFace (buffalo_l) faces + embeddings, /embed for selfies
-docker/          runtime helpers for the API image (migrations, entrypoint)
+docker/          image helpers: API migrations/entrypoint, Caddyfile for the static sites
 scripts/         Railway setup / deploy / env push
 docs/            product, brand, design references, logo, marketing and email assets
 ```
@@ -105,10 +107,10 @@ pnpm install
 pnpm infra:up          # Postgres (pgvector) on :5440, MinIO on :9010 (console :9011)
 pnpm db:deploy         # apply migrations
 pnpm worker:dev        # face worker on :8800 (first run downloads the ~300 MB model)
-pnpm dev               # API on :3300, web on http://localhost:5173
+pnpm dev               # API :3300, app http://localhost:5173, landing http://localhost:5174
 ```
 
-The whole stack in containers (the production images): `docker compose --profile app up --build` → http://localhost:3300.
+The backend in containers (the production images): `docker compose --profile app up --build` (API on :3300, face worker on :8800); run the app and landing with `pnpm dev`.
 
 Schema changes: edit `packages/db/prisma/schema.prisma`, then `pnpm db:migrate`. The worker writes `photos`, `faces` and `jobs` with raw SQL, so keep those column names stable.
 
@@ -121,4 +123,4 @@ pnpm build
 
 ## Deploy
 
-Railway, with per-service `railway.json` for the API and the face worker, a Railway Bucket for photos and Postgres with pgvector: [`DEPLOY.md`](DEPLOY.md).
+Railway: four services (landing, webapp, api, face), each with its own Dockerfile and `railway.json`, a Railway Bucket for photos and Postgres with pgvector. Every push to `main` deploys. [`DEPLOY.md`](DEPLOY.md).

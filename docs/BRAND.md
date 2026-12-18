@@ -2,11 +2,11 @@
 
 ## Name
 - The wordmark is always lowercase: **spottie**, set in heavy Baloo 2 in navy (white on dark).
-- The product, code, packages (`@spottie/*`), repo and mail domain (`spottie.app`) all use **spottie**. The project was called spot.me before December 2026. Never write "Spottie" or "SPOTTIE" in the UI.
+- The product, code, packages (`@spottie/*`), repo and mail domain (`spottie.co`) all use **spottie**. The project was called spot.me before December 2026. Never write "Spottie" or "SPOTTIE" in the UI.
 
 ## Logo: "the peek"
 A navy rounded-square photo tile sitting on a small stack of coral photos (tilted 7° and 14° behind it). A coral face **peeks up from the bottom edge** of the tile, eyes only. It means "you're somewhere in the pile, and we spotted you."
-- Source: `apps/web/src/components/ui.tsx` (`Mark`, `BRAND`) and `apps/web/public/favicon.svg`. Pure SVG in the app. Export files (SVG mark, PNG mark and lockups, light and dark) live in `docs/brand/logo/`; the chosen option in context is `docs/design/references/03-spottie-logo-in-context.png`.
+- Source: `packages/ui/src/ui.tsx` (`Mark`, `BRAND`) and `apps/webapp/public/favicon.svg`. Pure SVG in the app. Export files (SVG mark, PNG mark and lockups, light and dark) live in `docs/brand/logo/`; the chosen option in context is `docs/design/references/03-spottie-logo-in-context.png`.
 - Colors: tile navy `#0f1f3d`, face and front card coral `#ff6f61`, back card blush `#ffc7c0`, eye pupils in the tile color with white highlights.
 - On dark backgrounds use `<Mark dark />`: the tile lightens to `#313e58` so it separates from the navy gallery.
 - The face bobs up slightly on hover (`.peek-face`); it is still with reduced motion.
@@ -25,7 +25,7 @@ A navy rounded-square photo tile sitting on a small stack of coral photos (tilte
 
 ## Photography (landing page)
 Real people at real events: dance floors, weddings, toasts, birthday parties, festival crowds, conference networking. Candid, warm and joyful, with lots of faces. Source: licensed stock (Envato Elements: *party*, *wedding guests*, *event crowd*, *friends celebrating*). No obviously staged studio shots, no empty venues.
-- The current photos are free Unsplash photos (Unsplash License), listed with their sources in `apps/web/public/landing/README.md`. Photos of minors are deliberately excluded.
+- The current photos are free Unsplash photos (Unsplash License), listed with their sources in `apps/landing/public/landing/README.md`. Photos of minors are deliberately excluded.
 - Face boxes and the hero magnifier use coordinates measured by our own face worker. Re-measure them when you swap a photo (see that README). To upgrade to licensed Envato photos, replace the files and keep the names.
 - Only commit images the license allows us to use on the web.
 - The demo album's sample set (`apps/api/seed/first-event/`, Pexels License) is one warm, golden-hour rooftop party where the same people appear again and again. Any replacement set must keep both: the brand's warm palette, and recurring, clearly visible faces so a demo selfie match has something to find. Don't present these people as real spottie customers.

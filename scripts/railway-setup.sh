@@ -2,12 +2,15 @@
 # One-time Railway provisioning for spottie. Run from the repo root after
 # `railway init` (new project) or `railway link` (existing project).
 #
-# Creates: Postgres (Railway's image ships pgvector), a "photos" Bucket, and two
-# services from this repo: "api" (API + web) and "face" (Python face worker).
-# Wires their variables with reference variables, points each service at its
-# railway.json, and generates a public domain for the API.
+# Creates: Postgres (Railway's image ships pgvector), a "photos" Bucket, and four
+# services from this repo: "api" (api.spottie.co), "webapp" (app.spottie.co),
+# "landing" (spottie.co) and "face" (Python face worker, private).
+# Wires their variables with reference variables, applies each service's
+# railway.json (scripts/railway-apply-settings.sh) and sets up the domains.
 #
-# Usage: scripts/railway-setup.sh [github-owner/repo]
+# Usage: [ROOT_DOMAIN=spottie.co] scripts/railway-setup.sh [github-owner/repo]
+#   With ROOT_DOMAIN, adds custom domains (ROOT_DOMAIN, app., api.) and prints the DNS
+#   records to create; without it, uses Railway-generated *.up.railway.app domains.
 #   With a repo, both services deploy from GitHub on every push to main.
 #   Without one, deploy from your machine with scripts/railway-deploy.sh.
 set -euo pipefail
@@ -22,7 +25,7 @@ railway add --database postgres --json >/dev/null || echo "  (exists?)"
 echo "→ Bucket '$BUCKET'"
 railway bucket create "$BUCKET" --region "${BUCKET_REGION:-ams}" --json >/dev/null || echo "  (exists?)"
 
-for svc in api face; do
+for svc in api webapp landing face; do
   echo "→ Service '$svc'"
   if [ -n "$REPO" ]; then
     railway add --service "$svc" --repo "$REPO" --branch main --json >/dev/null || echo "  (exists?)"
@@ -58,51 +61,36 @@ args=(
 for kv in "${S3_REFS[@]}"; do args+=(--set "$kv"); done
 railway variables --service api --skip-deploys "${args[@]}" >/dev/null
 
-echo "→ Public domain for api"
-DOMAIN_JSON="$(railway domain --service api --port 3300 --json 2>/dev/null || true)"
-DOMAIN="$(printf '%s' "$DOMAIN_JSON" | python3 -c 'import sys,json,re
-t=sys.stdin.read(); m=re.search(r"[a-z0-9-]+\.up\.railway\.app", t); print(m.group(0) if m else "")')"
-if [ -n "$DOMAIN" ]; then
-  railway variables --service api --skip-deploys --set "APP_URL=https://$DOMAIN" --set "BETTER_AUTH_URL=https://$DOMAIN" >/dev/null
-  echo "  https://$DOMAIN"
-else
-  echo "  Could not read the domain; set APP_URL and BETTER_AUTH_URL on 'api' to it."
-fi
-
-echo "→ Config-as-code paths"
-STATUS="$(railway status --json)"
-ids() { # print "<serviceId> <environmentId>" for a service name
-  printf '%s' "$STATUS" | python3 -c '
-import sys, json
-data, name = json.load(sys.stdin), sys.argv[1]
-svc = env = None
-def walk(o, path=()):
-    global svc, env
-    if isinstance(o, dict):
-        if o.get("name") == name and "id" in o and svc is None: svc = o["id"]
-        if env is None and "environment" in path[-1:] and "id" in o: env = o["id"]
-        for k, v in o.items(): walk(v, path + (k,))
-    elif isinstance(o, list):
-        for v in o: walk(v, path)
-walk(data)
-print(svc or "", env or "")' "$1"
-}
-for pair in "api:/apps/api/railway.json" "face:/workers/face/railway.json"; do
-  svc="${pair%%:*}"; file="${pair#*:}"
-  read -r SID EID <<<"$(ids "$svc")"
-  if [ -n "$SID" ] && [ -n "$EID" ] && railway api \
-      'mutation($s: String!, $e: String!, $f: String!) { serviceInstanceUpdate(serviceId: $s, environmentId: $e, input: { railwayConfigFile: $f }) }' \
-      --raw-var "s=$SID" --raw-var "e=$EID" --raw-var "f=$file" >/dev/null 2>&1; then
-    echo "  $svc → $file"
-  else
-    echo "  $svc: set Settings → Config-as-code → Railway config file = $file in the dashboard"
+echo "→ Domains"
+domain_for() { # <service> <custom host or empty> → prints the public host
+  local out
+  if [ -n "$2" ]; then out="$(railway domain "$2" --service "$1" --json 2>&1 || true)"; echo "$out" >&2; echo "$2"
+  else out="$(railway domain --service "$1" --json 2>/dev/null || true)"
+    printf '%s' "$out" | python3 -c 'import sys,re; m=re.search(r"[a-z0-9-]+\.up\.railway\.app", sys.stdin.read()); print(m.group(0) if m else "")'
   fi
-done
+}
+ROOT="${ROOT_DOMAIN:-}"
+API_HOST="$(domain_for api "${ROOT:+api.$ROOT}")"
+APP_HOST="$(domain_for webapp "${ROOT:+app.$ROOT}")"
+LANDING_HOST="$(domain_for landing "$ROOT")"
+echo "  landing https://$LANDING_HOST · webapp https://$APP_HOST · api https://$API_HOST"
+
+echo "→ Variables: URLs"
+api_args=(--set "APP_URL=https://$APP_HOST" --set "BETTER_AUTH_URL=https://$API_HOST" --set "LANDING_URL=https://$LANDING_HOST")
+# One session cookie for app. and api.; only possible on a shared custom domain.
+[ -n "$ROOT" ] && api_args+=(--set "COOKIE_DOMAIN=$ROOT")
+railway variables --service api --skip-deploys "${api_args[@]}" >/dev/null
+# Vite inlines these at build time (the Dockerfiles declare them as ARGs).
+railway variables --service webapp --skip-deploys --set "VITE_API_URL=https://$API_HOST" --set "VITE_LANDING_URL=https://$LANDING_HOST" >/dev/null
+railway variables --service landing --skip-deploys --set "VITE_APP_URL=https://$APP_HOST" >/dev/null
+
+echo "→ Build and deploy settings (railway.json)"
+scripts/railway-apply-settings.sh
 
 cat <<MSG
 
 Done. Next:
   1. Optional: put GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET in .env.prod and run scripts/railway-env-push.sh
-     (Google OAuth redirect URI: https://${DOMAIN:-<your-domain>}/api/auth/callback/google)
+     (Google OAuth redirect URI: https://${API_HOST:-<api-host>}/api/auth/callback/google)
   2. Deploy: $( [ -n "$REPO" ] && echo "push to main" || echo "scripts/railway-deploy.sh" )
 MSG
