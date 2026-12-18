@@ -10,7 +10,8 @@
 	@assets path /assets/*
 	header @assets Cache-Control "public, max-age=31536000, immutable"
 	header ?Cache-Control "no-cache"
-	# Client-side routes (/albums/…, /a/<slug>) all serve index.html.
-	try_files {path} /index.html
+	# Prerendered pages (/nl/ → /nl/index.html on the landing site); anything else is a
+	# client-side route (/albums/…, /a/<slug>) and serves index.html.
+	try_files {path} {path}/index.html /index.html
 	file_server
 }

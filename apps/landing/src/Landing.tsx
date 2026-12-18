@@ -67,7 +67,7 @@ const HEROES: Record<string, Hero> = {
 const DEFAULT_HERO = "dance";
 
 function useHero(): Hero {
-  const key = new URLSearchParams(window.location.search).get("hero") ?? DEFAULT_HERO;
+  const key = (typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("hero")) ?? DEFAULT_HERO;
   return HEROES[key] ?? HEROES[DEFAULT_HERO]!;
 }
 

@@ -83,7 +83,7 @@ Templates in `apps/api/src/emails/` (confirmation code, welcome, launch). Previe
 ## Architecture
 
 ```
-apps/landing     spottie.co: static marketing site (Vite + React); every action links into the app
+apps/landing     spottie.co: marketing site (Vite + React), prerendered per language (/, /nl/, …) with SEO tags, sitemap.xml, robots.txt
 apps/webapp      app.spottie.co: the app (React 19 + Vite + Tailwind v4 + TanStack Query), routes at the root
 apps/api         api.spottie.co: Hono API (Better Auth, albums, uploads, imports, matching, email templates)
 packages/ui      shared brand UI: tokens (styles.css), Mark/Logo/buttons, i18n in six languages, language switcher

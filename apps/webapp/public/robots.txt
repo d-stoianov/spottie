@@ -1,0 +1,3 @@
+# app.spottie.co is the signed-in app and private guest albums; the public site is https://spottie.co
+User-agent: *
+Disallow: /

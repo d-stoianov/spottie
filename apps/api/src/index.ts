@@ -34,6 +34,7 @@ app.all("/api/*", (c) => c.json({ error: "Not found" }, 404));
 
 // The web app and the landing site are deployed on their own (apps/webapp, apps/landing).
 app.get("/", (c) => c.json({ name: "spottie api", app: env.APP_URL }));
+app.get("/robots.txt", (c) => c.text("User-agent: *\nDisallow: /\n"));
 
 app.onError((err, c) => {
   if (err instanceof AppError) return c.json({ error: err.message, code: err.code, params: err.params }, err.status);

@@ -30,8 +30,10 @@ i18n
     nonExplicitSupportedLngs: true, // "nl-BE" → "nl"
     interpolation: { escapeValue: false }, // React escapes already
     detection: {
-      // ?lang=uk wins (shareable), then the saved choice, then the browser.
-      order: ["querystring", "localStorage", "navigator"],
+      // The landing site has a path per language (spottie.co/nl/); then ?lang=uk (shareable links),
+      // the saved choice, the browser. App paths never start with a language code, so "path" is inert there.
+      order: ["path", "querystring", "localStorage", "navigator"],
+      lookupFromPathIndex: 0,
       lookupQuerystring: "lang",
       lookupLocalStorage: "spottie:lang",
       caches: ["localStorage"],
@@ -39,6 +41,7 @@ i18n
   });
 
 const setHtmlLang = (lng: string) => {
+  if (typeof document === "undefined") return; // prerendering the landing site in Node
   document.documentElement.lang = lng;
   document.title = i18n.t("meta.title");
   document.querySelector('meta[name="description"]')?.setAttribute("content", i18n.t("meta.description"));

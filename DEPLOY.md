@@ -38,6 +38,9 @@ Certificates are issued once DNS resolves. `railway domain --service <svc> --jso
 
 The API talks to the worker over the private network (`http://face.railway.internal:8800`). The worker binds a dual-stack socket for this.
 
+### SEO
+The landing build prerenders one page per language (`apps/landing/scripts/prerender.mjs`): canonical + hreflang, Open Graph/Twitter cards (`/og-image.png`), JSON-LD, plus `sitemap.xml` and `robots.txt`. The app (`noindex`, `robots.txt` disallow) and the API stay out of search. After a deploy, add `https://spottie.co` to Google Search Console and submit `https://spottie.co/sitemap.xml`.
+
 ### Demo photos
 After the first deploy, upload the demo sample photos once (otherwise "Try it free" albums start empty): `railway run --service api pnpm --filter @spottie/api samples:upload`.
 

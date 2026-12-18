@@ -1,14 +1,29 @@
 import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import "./index.css";
-import "@spottie/ui/i18n";
-import { initAnalytics } from "@spottie/ui";
+import { i18n, initAnalytics } from "@spottie/ui";
 import { Landing } from "./Landing";
+import { langPath } from "./urls";
 
-initAnalytics("landing");
+// Every language has its own prerendered page (/, /nl/, /de/, …; see scripts/prerender.mjs).
+// A visitor on "/" whose language isn't English goes to their page, so the HTML matches what React renders.
+const lng = i18n.resolvedLanguage ?? "en";
+if (location.pathname === "/" && lng !== "en") {
+  location.replace(langPath(lng) + location.search + location.hash);
+} else {
+  // Switching language opens that language's page (its own URL, title and description).
+  i18n.on("languageChanged", (next) => {
+    if (langPath(next) !== location.pathname) location.assign(langPath(next) + location.hash);
+  });
+  initAnalytics("landing");
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <Landing />
-  </StrictMode>,
-);
+  const root = document.getElementById("root")!;
+  const app = (
+    <StrictMode>
+      <Landing />
+    </StrictMode>
+  );
+  // Production pages arrive prerendered: hydrate them. `vite dev` serves an empty root: render.
+  if (root.hasChildNodes()) hydrateRoot(root, app);
+  else createRoot(root).render(app);
+}
