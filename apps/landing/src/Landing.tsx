@@ -319,20 +319,22 @@ function HeroPhoto() {
           <FaceBox key={i} box={b} muted />
         ))}
       {size && (
-        // The lens sits on "you": an even zoom (faces never warp), a coral ring, glass highlight and a darker rim.
+        // The lens sits on "you": a fish-eye bulge (FisheyeLens), a coral ring, glass highlight and a darker rim.
         <div
-          className="lens-pulse absolute hidden rounded-full border-[7px] border-primary sm:block"
+          className="absolute hidden rounded-full border-[7px] border-primary shadow-[0_0_0_5px_rgb(255_255_255/0.92),0_24px_50px_-12px_rgb(5_12_28/0.65)] sm:block"
           style={{
             width: lens,
             height: lens,
             left: `calc(${cx}% - ${lens / 2}px)`,
             top: `calc(${cy}% - ${lens / 2}px)`,
+            // Flat zoom underneath: what the prerendered page shows until the fish-eye canvas has drawn.
             backgroundImage: `url(${HERO.src})`,
             backgroundSize: `${size.w * zoom}px ${size.h * zoom}px`,
             backgroundPosition: `${-(cx / 100) * size.w * zoom + lens / 2 - 7}px ${-(cy / 100) * size.h * zoom + lens / 2 - 7}px`,
           }}
           aria-hidden
         >
+          <FisheyeLens src={HERO.src} cx={cx} cy={cy} display={size} diameter={lens - 14} zoom={zoom} />
           <span className="lens-glass absolute inset-0 rounded-full" />
           <span className="glass absolute left-[calc(100%+18px)] top-1/2 flex w-max -translate-y-1/2 items-center gap-2.5 rounded-2xl px-3.5 py-2.5">
             <Mark className="size-6" />
@@ -345,6 +347,73 @@ function HeroPhoto() {
       )}
     </div>
   );
+}
+
+/**
+ * A glass-dome magnifier: barrel distortion drawn on a canvas. The centre is magnified by `zoom`
+ * (so the face reads clearly) and the view squeezes toward the rim, showing the crowd curving away.
+ * Client-only (runs in an effect); the prerendered page shows the flat zoom underneath.
+ */
+function FisheyeLens({ src, cx, cy, display, diameter, zoom }: { src: string; cx: number; cy: number; display: { w: number; h: number }; diameter: number; zoom: number }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    let cancelled = false;
+    const img = new Image();
+    img.src = src;
+    img.decode().then(() => {
+      if (cancelled) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const N = Math.round(diameter * dpr);
+      canvas.width = canvas.height = N;
+      // Bulge strength: rs = r * (1 - K + K r²). The centre magnifies 1/(1-K) relative to the rim,
+      // so the rim shows a source radius 1/(1-K) times wider than the plain zoom would.
+      const K = 0.55;
+      const scale = img.naturalWidth / display.w; // natural px per displayed px (the box keeps the photo's ratio)
+      const srcR = (diameter / 2 / zoom / (1 - K)) * scale; // source radius at the rim, natural px
+      const sx = (cx / 100) * img.naturalWidth - srcR;
+      const sy = (cy / 100) * img.naturalHeight - srcR;
+      // Undistorted source square, resampled to N×N.
+      const flat = document.createElement("canvas");
+      flat.width = flat.height = N;
+      const fctx = flat.getContext("2d")!;
+      fctx.drawImage(img, sx, sy, srcR * 2, srcR * 2, 0, 0, N, N);
+      const from = fctx.getImageData(0, 0, N, N).data;
+      const ctx = canvas.getContext("2d")!;
+      const out = ctx.createImageData(N, N);
+      const o = out.data;
+      const h = N / 2;
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+          const nx = (x + 0.5 - h) / h;
+          const ny = (y + 0.5 - h) / h;
+          const r2 = nx * nx + ny * ny;
+          if (r2 > 1) continue;
+          const f = 1 - K + K * r2;
+          // Bilinear sample at the distorted position.
+          const fx = Math.min(N - 1.001, Math.max(0, h + nx * f * h - 0.5));
+          const fy = Math.min(N - 1.001, Math.max(0, h + ny * f * h - 0.5));
+          const x0 = fx | 0, y0 = fy | 0, tx = fx - x0, ty = fy - y0;
+          const i00 = (y0 * N + x0) * 4, i10 = i00 + 4, i01 = i00 + N * 4, i11 = i01 + 4;
+          const j = (y * N + x) * 4;
+          for (let c = 0; c < 3; c++) {
+            const top = from[i00 + c]! * (1 - tx) + from[i10 + c]! * tx;
+            const bottom = from[i01 + c]! * (1 - tx) + from[i11 + c]! * tx;
+            o[j + c] = top * (1 - ty) + bottom * ty;
+          }
+          // Soft anti-aliased edge.
+          o[j + 3] = Math.min(255, Math.max(0, (1 - Math.sqrt(r2)) * h * 255));
+        }
+      }
+      ctx.putImageData(out, 0, 0);
+      canvas.style.opacity = "1";
+    }, () => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [src, cx, cy, display.w, display.h, diameter, zoom]);
+  return <canvas ref={ref} className="absolute inset-0 size-full rounded-full opacity-0 transition-opacity duration-500" />;
 }
 
 /** Cover-fits a photo of known aspect while keeping face boxes aligned with it. */
