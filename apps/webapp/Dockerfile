@@ -25,6 +25,6 @@ ARG VITE_POSTHOG_HOST
 RUN pnpm --filter @spottie/webapp build
 
 FROM caddy:2-alpine
-COPY docker/Caddyfile /etc/caddy/Caddyfile
+COPY docker/Caddyfile.webapp /etc/caddy/Caddyfile
 COPY --from=builder /app/apps/webapp/dist /srv
 EXPOSE 8080

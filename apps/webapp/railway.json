@@ -7,7 +7,7 @@
       "apps/webapp/**",
       "packages/ui/**",
       "packages/shared/**",
-      "docker/Caddyfile",
+      "docker/Caddyfile.webapp",
       "pnpm-lock.yaml"
     ]
   },

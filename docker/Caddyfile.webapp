@@ -1,0 +1,31 @@
+# app.spottie.co: the Vite build (apps/webapp), plus link previews for guest album links.
+# WhatsApp, iMessage, Telegram, Slack… don't run JavaScript, so their crawlers on /a/<slug>[/…]
+# get Open Graph tags from the API (/api/public/og/a/<slug>: album name, photo count, cover image).
+{
+	admin off
+	auto_https off
+}
+
+:{$PORT:8080} {
+	encode zstd gzip
+
+	@preview {
+		path /a/*
+		header_regexp User-Agent (?i)(facebookexternalhit|facebot|meta-externalagent|whatsapp|twitterbot|telegrambot|slackbot|discordbot|linkedinbot|skypeuripreview|microsoftpreview|pinterest|redditbot|vkshare|viber|embedly|iframely|mastodon|bluesky|applebot)
+	}
+	handle @preview {
+		rewrite * /api/public/og{path}
+		reverse_proxy {$API_UPSTREAM:https://api.spottie.co} {
+			header_up Host {upstream_hostport}
+		}
+	}
+
+	handle {
+		root * /srv
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		header ?Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}

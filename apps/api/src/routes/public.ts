@@ -8,6 +8,7 @@ import type { MatchDto, PublicAlbumDto } from "@spottie/shared";
 import { coversFor } from "../lib/albums";
 import { AppError } from "../lib/errors";
 import { embedSelfie, findMatches } from "../lib/match";
+import { albumOgImage, albumPreview } from "../lib/og";
 import { getStream, presignGet } from "../lib/storage";
 import type { AppEnv } from "./context";
 
@@ -27,6 +28,23 @@ async function loadMatch(id: string) {
 }
 
 export const publicRoutes = new Hono<AppEnv>()
+  // Link previews for /a/<slug>[/…] (the webapp's Caddy proxies link-preview crawlers here).
+  // (/:slug/* also matches /:slug in Hono, so one route covers the album and its result pages.)
+  .get("/og/a/:slug/*", async (c) => {
+    const slug = c.req.param("slug");
+    const album = await prisma.album.findUnique({ where: { slug } });
+    const photoCount = album?.isPublic ? await prisma.photo.count({ where: { albumId: album.id, status: { in: ["READY", "NO_FACES"] } } }) : 0;
+    c.header("Cache-Control", "public, max-age=600");
+    return c.html(await albumPreview(slug, album, photoCount));
+  })
+  .get("/albums/:slug/og.jpg", async (c) => {
+    const album = await publicAlbum(c.req.param("slug"));
+    const jpg = await albumOgImage(album);
+    if (!jpg) throw new HTTPException(404, { message: "No cover" });
+    c.header("Content-Type", "image/jpeg");
+    c.header("Cache-Control", "public, max-age=86400");
+    return c.body(new Uint8Array(jpg));
+  })
   .get("/albums/:slug", async (c) => {
     const album = await publicAlbum(c.req.param("slug"));
     const [photoCount, previews, cover] = await Promise.all([
