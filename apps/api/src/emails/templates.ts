@@ -3,15 +3,11 @@ import { C, FONT_BODY, FONT_DISPLAY, asset, button, esc, h1, layout, p, spacer, 
 /** One-time code for confirming an email address (sign-up) or signing in. */
 export function verifyCodeEmail(o: { appUrl: string; code: string; name?: string; minutes?: number }): Email {
   const minutes = o.minutes ?? 10;
-  const digits = o.code.replace(/\s/g, "").split("");
-  const spaced = digits.length === 6 ? `${o.code.slice(0, 3)} ${o.code.slice(3)}` : o.code;
-  const cells = digits
-    .map(
-      (d, i) =>
-        `<td style="padding:0 ${i === 2 ? 14 : 4}px 0 4px;"><div style="width:48px;height:60px;line-height:60px;text-align:center;background:${C.soft};border:1px solid ${C.blush};border-radius:14px;font-family:${FONT_DISPLAY};font-size:32px;font-weight:800;color:${C.ink};">${esc(d)}</div></td>`,
-    )
-    .join("");
-  const preheader = `${spaced} is your spottie code. It expires in ${minutes} minutes.`;
+  // Keep the code one unbroken string everywhere (subject, preheader, body text node, plain text),
+  // next to the words "verification code": that's what Gmail's "Copy code" chip and Apple's
+  // one-time-code autofill look for. The spacing is visual only (letter-spacing).
+  const code = o.code.replace(/\s/g, "");
+  const preheader = `Your spottie verification code is ${code}. It expires in ${minutes} minutes.`;
   const body = `
 <div class="pad" style="padding:40px 44px 8px;">
   <div class="h1">${h1(`Here's your code${o.name ? `, ${esc(o.name)}` : ""}`)}</div>
@@ -19,7 +15,10 @@ export function verifyCodeEmail(o: { appUrl: string; code: string; name?: string
   ${p("Enter it in spottie to confirm your email. Then you can create albums, bring in the photos and share one link with your guests.")}
 </div>
 <div style="padding:24px 0 8px;" align="center">
-  <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${cells}</tr></table>
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" style="padding:14px 22px 14px 32px;background:${C.soft};border:1px solid ${C.blush};border-radius:16px;">
+    <div style="font-family:${FONT_BODY};font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:${C.muted};padding-bottom:4px;">Verification code</div>
+    <div style="font-family:${FONT_DISPLAY};font-size:40px;line-height:48px;font-weight:800;letter-spacing:10px;color:${C.ink};">${esc(code)}</div>
+  </td></tr></table>
 </div>
 <div class="pad" style="padding:16px 44px 40px;" align="center">
   ${p(`The code expires in <strong style="color:${C.ink};">${minutes} minutes</strong>.`, "text-align:center;font-size:14px;")}
@@ -28,10 +27,10 @@ export function verifyCodeEmail(o: { appUrl: string; code: string; name?: string
   ${p("Didn't try to sign up? Ignore this email. Nobody can get into an account without this code.", "font-size:13.5px;")}
 </div>`;
   return {
-    subject: `${spaced} is your spottie code`,
+    subject: `${code} is your spottie verification code`,
     preheader,
     html: layout({ appUrl: o.appUrl, preheader, body, footerNote: "You got this email because someone entered this address on spottie." }),
-    text: `Your spottie code: ${spaced}\n\nEnter it in spottie to confirm your email. It expires in ${minutes} minutes.\n\nDidn't try to sign up? Ignore this email.`,
+    text: `Your spottie verification code: ${code}\n\nEnter it in spottie to confirm your email. It expires in ${minutes} minutes.\n\nDidn't try to sign up? Ignore this email.`,
   };
 }
 
