@@ -2,7 +2,7 @@ import { useState } from "react";
 import { api } from "./api";
 
 /** Contact fallback while Stripe isn't configured on the API (me.billing.enabled is false). */
-export const PRO_MAILTO = "mailto:hello@spottie.co?subject=spottie%20Pro";
+export const PRO_MAILTO = "mailto:support@spottie.co?subject=spottie%20Pro";
 
 /** Start Stripe Checkout for Pro, or open the billing portal. Both redirect to Stripe. */
 export function useBilling() {

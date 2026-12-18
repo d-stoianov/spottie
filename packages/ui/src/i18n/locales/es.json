@@ -312,7 +312,16 @@
     "photosConnected": "Conectado: elige fotos de cualquier álbum.",
     "photosConnect": "Conéctalo para importar las fotos que elijas.",
     "driveConnected": "Conectado: importa cualquier carpeta a la que tengas acceso.",
-    "driveConnect": "Conéctalo para importar carpetas."
+    "driveConnect": "Conéctalo para importar carpetas.",
+    "googleSignIn": "Iniciar sesión con Google",
+    "googleLink": "Vincula tu cuenta de Google para iniciar sesión con un clic.",
+    "googleLinkButton": "Vincular Google",
+    "googleLinked": "Vinculada: puedes iniciar sesión con Google o con tu contraseña.",
+    "googleLinkedImports": "Vinculada: puedes iniciar sesión con Google o con tu contraseña. Al desvincularla también se desconectan las importaciones de Google Drive y Fotos.",
+    "googleOnly": "Inicias sesión con Google. Crea una contraseña antes de desvincularla.",
+    "googleUnlink": "Desvincular",
+    "googleTaken": "Esa cuenta de Google ya está vinculada a otra cuenta de spottie.",
+    "googleFailed": "No se pudo vincular Google. Inténtalo de nuevo."
   },
   "auth": {
     "createTitle": "Crea tu cuenta",

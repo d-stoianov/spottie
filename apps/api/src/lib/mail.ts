@@ -22,7 +22,7 @@ export async function sendEmail(to: string, email: Email): Promise<void> {
       subject: email.subject,
       html: email.html,
       text: email.text,
-      ...(env.EMAIL_REPLY_TO ? { reply_to: env.EMAIL_REPLY_TO } : {}),
+      reply_to: env.EMAIL_REPLY_TO,
     }),
     signal: AbortSignal.timeout(15_000),
   });

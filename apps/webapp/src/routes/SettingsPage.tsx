@@ -2,11 +2,12 @@ import { useTranslation } from "react-i18next";
 import { resetAnalytics } from "@spottie/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, CreditCard, Crown } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import type { MeDto } from "@spottie/shared";
 import { Avatar, Button, ButtonLink, Card, CardHeader, Chip, ErrorNote, PageSpinner } from "@/components/ui";
 import { PRO_MAILTO, useBilling } from "@/lib/billing";
+import { appUrl } from "@/lib/urls";
 import { LANDING_URL } from "@/lib/urls";
 import { authClient, connectGoogle, DRIVE_SCOPE, PHOTOS_PICKER_SCOPE } from "@/lib/auth";
 import { useMe } from "@/lib/queries";
@@ -73,6 +74,7 @@ export function SettingsPage() {
             </Button>
           )}
         </div>
+        {!me.isAnonymous && me.googleEnabled && <GoogleSignInRow me={me} />}
       </Card>
 
       <Card className="p-6">
@@ -193,6 +195,91 @@ function BillingCard({ me, billing }: { me: MeDto; billing: ReturnType<typeof us
         <ErrorNote error={me.tier === "PRO" ? billing.error : null} />
       </div>
     </Card>
+  );
+}
+
+/** Link Google so "Continue with Google" signs into this account; unlink only if a password remains. */
+function GoogleSignInRow({ me }: { me: MeDto }) {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const [params] = useSearchParams();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  // Better Auth sends errors back on the callback URL, e.g. ?error=account_already_linked_to_different_user.
+  const callbackError = params.get("error");
+  const shownError =
+    error ?? (callbackError ? (callbackError.includes("already_linked") ? t("settings.googleTaken") : t("settings.googleFailed")) : null);
+
+  const link = async () => {
+    setBusy(true);
+    setError(null);
+    const res = await authClient.linkSocial({ provider: "google", callbackURL: appUrl("/settings") });
+    if (res.error) {
+      setBusy(false);
+      setError(res.error.message ?? t("common.somethingWrong"));
+    }
+  };
+  const unlink = async () => {
+    if (!me.googleAccountId) return;
+    setBusy(true);
+    setError(null);
+    const res = await authClient.unlinkAccount({ accountId: me.googleAccountId });
+    setBusy(false);
+    if (res.error) return setError(res.error.message ?? t("common.somethingWrong"));
+    await qc.invalidateQueries({ queryKey: ["me"] });
+  };
+
+  return (
+    <div className="mt-5 border-t border-line pt-5">
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <GoogleG />
+          <div className="min-w-0">
+            <p className="font-medium">{t("settings.googleSignIn")}</p>
+            <p className="text-[13px] text-muted">
+              {me.googleLinked
+                ? me.hasPassword
+                  ? me.googleDriveConnected || me.googlePhotosConnected
+                    ? t("settings.googleLinkedImports")
+                    : t("settings.googleLinked")
+                  : t("settings.googleOnly")
+                : t("settings.googleLink")}
+            </p>
+          </div>
+        </div>
+        {me.googleLinked ? (
+          me.hasPassword ? (
+            <Button variant="secondary" onClick={unlink} loading={busy}>
+              {t("settings.googleUnlink")}
+            </Button>
+          ) : (
+            <Chip>{t("common.connected")}</Chip>
+          )
+        ) : (
+          <Button variant="secondary" onClick={link} loading={busy}>
+            {t("settings.googleLinkButton")}
+          </Button>
+        )}
+      </div>
+      {shownError && (
+        <div className="mt-3">
+          <ErrorNote error={shownError} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function GoogleG() {
+  return (
+    <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-white">
+      <svg viewBox="0 0 24 24" className="size-5" aria-hidden>
+        <path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z" />
+        <path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z" />
+        <path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.1a11 11 0 0 0 0 9.8l3.7-2.8z" />
+        <path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z" />
+      </svg>
+    </span>
   );
 }
 

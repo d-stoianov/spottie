@@ -81,7 +81,7 @@ export function layout(opts: {
         <td valign="middle" style="font-family:${FONT_DISPLAY};font-size:15px;font-weight:800;color:${C.ink};">Find yourself in every photo.</td>
       </tr></table>
       ${spacer(8)}
-      ${footerNote}<br>Selfies are never stored.${unsubscribeUrl ? ` &middot; <a href="${esc(unsubscribeUrl)}" style="color:${C.subtle};">Unsubscribe</a>` : ""}
+      Questions? Write to <a href="mailto:support@spottie.co" style="color:${C.muted};">support@spottie.co</a>.<br>${footerNote}<br>Selfies are never stored.${unsubscribeUrl ? ` &middot; <a href="${esc(unsubscribeUrl)}" style="color:${C.subtle};">Unsubscribe</a>` : ""}
     </td></tr>
   </table>
 </td></tr>

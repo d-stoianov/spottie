@@ -20,9 +20,9 @@ const schema = z.object({
   GOOGLE_CLIENT_ID: z.string().optional(),
   // Transactional email through Resend (resend.com). Unset in dev: emails are printed to the console.
   RESEND_API_KEY: z.string().optional(),
-  // Sender on the verified Resend domain.
+  // We send from noreply@; replies and every "contact us" go to support@.
   EMAIL_FROM: z.string().default("spottie <noreply@spottie.co>"),
-  EMAIL_REPLY_TO: z.string().optional(),
+  EMAIL_REPLY_TO: z.string().default("spottie support <support@spottie.co>"),
   // Billing (Stripe). Without the key and price, upgrading falls back to contacting us.
   STRIPE_SECRET_KEY: z.string().optional(),
   STRIPE_WEBHOOK_SECRET: z.string().optional(),

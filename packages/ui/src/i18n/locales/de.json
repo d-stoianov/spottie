@@ -299,7 +299,16 @@
     "photosConnected": "Verbunden: Wähle Fotos aus jedem Album.",
     "photosConnect": "Verbinde dich, um ausgewählte Fotos zu importieren.",
     "driveConnected": "Verbunden: Importiere jeden Ordner, auf den du Zugriff hast.",
-    "driveConnect": "Verbinde dich, um Ordner zu importieren."
+    "driveConnect": "Verbinde dich, um Ordner zu importieren.",
+    "googleSignIn": "Mit Google anmelden",
+    "googleLink": "Verknüpfe dein Google-Konto, um dich mit einem Klick anzumelden.",
+    "googleLinkButton": "Google verknüpfen",
+    "googleLinked": "Verknüpft: du kannst dich mit Google oder deinem Passwort anmelden.",
+    "googleLinkedImports": "Verknüpft: du kannst dich mit Google oder deinem Passwort anmelden. Beim Trennen werden auch die Importe aus Google Drive und Fotos getrennt.",
+    "googleOnly": "Du meldest dich mit Google an. Lege ein Passwort fest, bevor du die Verknüpfung trennst.",
+    "googleUnlink": "Trennen",
+    "googleTaken": "Dieses Google-Konto ist bereits mit einem anderen spottie-Konto verknüpft.",
+    "googleFailed": "Google konnte nicht verknüpft werden. Bitte versuch es noch einmal."
   },
   "auth": {
     "createTitle": "Konto erstellen",

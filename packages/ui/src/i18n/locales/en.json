@@ -299,7 +299,16 @@
     "photosConnected": "Connected: pick photos from any album.",
     "photosConnect": "Connect to import photos you choose.",
     "driveConnected": "Connected: import any folder you can open.",
-    "driveConnect": "Connect to import folders."
+    "driveConnect": "Connect to import folders.",
+    "googleSignIn": "Sign in with Google",
+    "googleLink": "Link your Google account to sign in with one click.",
+    "googleLinkButton": "Link Google",
+    "googleLinked": "Linked: you can sign in with Google or your password.",
+    "googleLinkedImports": "Linked: you can sign in with Google or your password. Unlinking also disconnects Google Drive and Photos imports.",
+    "googleOnly": "You sign in with Google. Set a password before you can unlink it.",
+    "googleUnlink": "Unlink",
+    "googleTaken": "That Google account is already linked to another spottie account.",
+    "googleFailed": "Couldn't link Google. Please try again."
   },
   "auth": {
     "createTitle": "Create your account",

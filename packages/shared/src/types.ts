@@ -114,6 +114,12 @@ export interface MeDto {
   googleDriveConnected: boolean;
   googlePhotosConnected: boolean;
   googleEnabled: boolean;
+  /** A Google account is linked: "Continue with Google" signs into this account. */
+  googleLinked: boolean;
+  /** Better Auth account id of the linked Google login (for unlinking). */
+  googleAccountId: string | null;
+  /** Has an email + password login, so Google can be unlinked without losing access. */
+  hasPassword: boolean;
   billing: BillingDto;
 }
 

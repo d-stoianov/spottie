@@ -72,7 +72,7 @@ Dropbox and iCloud imports need no keys: they read public shared links.
 | `RESEND_API_KEY` | ✓ | | Resend API key: sign-up codes and the welcome email. Without it nothing is sent (codes are logged) |
 | `STRIPE_SECRET_KEY`, `STRIPE_PRICE_PRO`, `STRIPE_WEBHOOK_SECRET` | ✓ | | Pro billing (see Billing below). Without them, Upgrade buttons email us instead |
 | `STRIPE_AUTOMATIC_TAX` | ✓ | | `true` once Stripe Tax is set up, so Checkout adds VAT |
-| `EMAIL_FROM`, `EMAIL_REPLY_TO` | ✓ | | optional; every email is sent from `spottie <noreply@spottie.co>` unless overridden |
+| `EMAIL_FROM`, `EMAIL_REPLY_TO` | ✓ | | optional; every email is sent from `spottie <noreply@spottie.co>` with replies to `support@spottie.co` (the address customers contact) |
 | `PORT` | 3300 | 8800 | |
 | `WORKER_CONCURRENCY` | | ✓ | job threads per worker (default 1) |
 | `NSFW_FILTER`, `NSFW_THRESHOLD`, `NSFW_LABELS` | | ✓ | content filter (on, 0.65, explicit NudeNet labels) |
