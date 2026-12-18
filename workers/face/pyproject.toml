@@ -1,0 +1,30 @@
+[project]
+name = "spotme-face"
+version = "0.1.0"
+description = "SpotMe face worker: detects faces, stores ArcFace embeddings, embeds selfies."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "insightface>=0.7.3",
+    "onnxruntime>=1.20",
+    "opencv-python-headless>=4.10",
+    "numpy>=1.26,<3",
+    "pillow>=11",
+    "pillow-heif>=0.20",
+    "psycopg[binary,pool]>=3.2",
+    "pgvector>=0.3",
+    "boto3>=1.35",
+    "fastapi>=0.115",
+    "uvicorn>=0.32",
+    "python-multipart>=0.0.12",
+    "pydantic-settings>=2.6",
+]
+
+[project.scripts]
+spotme-face = "spotme_face.main:run"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/spotme_face"]

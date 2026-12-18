@@ -1,0 +1,12 @@
+node_modules
+dist
+.env
+.env.prod
+.turbo
+*.log
+.DS_Store
+packages/db/src/generated
+__pycache__
+.venv
+*.pyc
+.pytest_cache

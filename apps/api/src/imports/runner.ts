@@ -1,0 +1,66 @@
+import { prisma, type Import } from "@spotme/db";
+import { countedPhotos, limitsFor } from "../lib/albums";
+import { runZipImport } from "./zip";
+import { runUrlImport } from "./urls";
+import { runDriveImport } from "./gdrive";
+
+export interface ImportContext {
+  imp: Import;
+  /** Take one slot under the plan limit; false when the album is full. */
+  reserve: () => boolean;
+  /** Give a reserved slot back (the photo failed to import). */
+  release: () => void;
+  progress: (delta: Partial<Record<"total" | "imported" | "skipped" | "failed", number>>) => Promise<void>;
+}
+
+export async function runImport(payload: { importId: string }) {
+  const imp = await prisma.import.findUnique({ where: { id: payload.importId }, include: { album: { include: { owner: true } } } });
+  if (!imp || imp.status === "DONE") return;
+
+  await prisma.import.update({ where: { id: imp.id }, data: { status: "RUNNING", error: null } });
+  const limit = limitsFor(imp.album.owner).photosPerAlbum;
+  let remaining = limit - (await countedPhotos(imp.albumId));
+
+  const ctx: ImportContext = {
+    imp,
+    reserve: () => (remaining > 0 ? (remaining--, true) : false),
+    release: () => {
+      remaining++;
+    },
+    progress: async (d) => {
+      await prisma.import.update({
+        where: { id: imp.id },
+        data: {
+          total: d.total !== undefined ? d.total : undefined,
+          imported: d.imported ? { increment: d.imported } : undefined,
+          skipped: d.skipped ? { increment: d.skipped } : undefined,
+          failed: d.failed ? { increment: d.failed } : undefined,
+        },
+      });
+    },
+  };
+
+  if (imp.source === "ZIP") await runZipImport(ctx);
+  else if (imp.source === "URLS") await runUrlImport(ctx);
+  else if (imp.source === "GOOGLE_DRIVE") await runDriveImport(ctx);
+
+  const after = await prisma.import.findUniqueOrThrow({ where: { id: imp.id } });
+  await prisma.import.update({
+    where: { id: imp.id },
+    data: {
+      status: "DONE",
+      finishedAt: new Date(),
+      error:
+        after.skipped > 0 && remaining <= 0
+          ? `Stopped at the plan limit of ${limit} photos per album.`
+          : after.error,
+    },
+  });
+}
+
+export async function markImportFailed(payload: { importId: string }, error: unknown) {
+  await prisma.import.update({
+    where: { id: payload.importId },
+    data: { status: "FAILED", finishedAt: new Date(), error: error instanceof Error ? error.message : String(error) },
+  });
+}

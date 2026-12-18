@@ -1,0 +1,52 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { createBrowserRouter } from "react-router";
+import { RouterProvider } from "react-router/dom";
+import "./index.css";
+import { AppLayout, PublicLayout } from "./components/Layout";
+import { AlbumPage } from "./routes/AlbumPage";
+import { AlbumsPage } from "./routes/AlbumsPage";
+import { SettingsPage } from "./routes/SettingsPage";
+import { AuthPage } from "./routes/AuthPage";
+import { Dashboard } from "./routes/Dashboard";
+import { GuestAlbum } from "./routes/GuestAlbum";
+import { GuestMatch } from "./routes/GuestMatch";
+import { Landing } from "./routes/Landing";
+import { NotFound } from "./routes/NotFound";
+
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
+});
+
+const router = createBrowserRouter([
+  {
+    element: <PublicLayout />,
+    children: [
+      { path: "/", element: <Landing /> },
+      { path: "/sign-in", element: <AuthPage mode="sign-in" /> },
+      { path: "/sign-up", element: <AuthPage mode="sign-up" /> },
+      { path: "/a/:slug", element: <GuestAlbum /> },
+      { path: "/a/:slug/m/:matchId", element: <GuestMatch /> },
+      { path: "*", element: <NotFound /> },
+    ],
+  },
+  {
+    path: "/app",
+    element: <AppLayout />,
+    children: [
+      { index: true, element: <Dashboard /> },
+      { path: "albums", element: <AlbumsPage /> },
+      { path: "albums/:id", element: <AlbumPage /> },
+      { path: "settings", element: <SettingsPage /> },
+    ],
+  },
+]);
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
+  </StrictMode>,
+);

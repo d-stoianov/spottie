@@ -1,0 +1,20 @@
+{
+  "name": "spotme",
+  "private": true,
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "dev": "turbo run dev --filter=@spotme/api --filter=@spotme/web",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "infra:up": "docker compose up -d postgres minio minio-init",
+    "infra:down": "docker compose down",
+    "db:generate": "pnpm --filter @spotme/db generate",
+    "db:migrate": "pnpm --filter @spotme/db migrate",
+    "db:deploy": "pnpm --filter @spotme/db deploy",
+    "worker:dev": "cd workers/face && uv run spotme-face"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.17",
+    "typescript": "^5.9.3"
+  }
+}

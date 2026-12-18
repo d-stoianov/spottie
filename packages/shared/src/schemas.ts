@@ -1,0 +1,47 @@
+import { z } from "zod";
+import { ACCEPTED_IMAGE_TYPES, MAX_PHOTO_BYTES, MAX_ZIP_BYTES } from "./plans";
+
+export const createAlbumSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  description: z.string().trim().max(2000).optional(),
+  eventDate: z.coerce.date().optional(),
+});
+
+export const updateAlbumSchema = createAlbumSchema.partial().extend({
+  isPublic: z.boolean().optional(),
+  matchThreshold: z.number().min(0.2).max(0.8).optional(),
+  coverPhotoId: z.string().uuid().nullable().optional(),
+});
+
+export const presignPhotosSchema = z.object({
+  files: z
+    .array(
+      z.object({
+        name: z.string().min(1).max(500),
+        type: z.enum(ACCEPTED_IMAGE_TYPES),
+        size: z.number().int().positive().max(MAX_PHOTO_BYTES),
+      }),
+    )
+    .min(1)
+    .max(100),
+});
+
+export const completePhotosSchema = z.object({
+  photoIds: z.array(z.string().uuid()).min(1).max(100),
+});
+
+export const presignZipSchema = z.object({
+  name: z.string().min(1).max(500),
+  size: z.number().int().positive().max(MAX_ZIP_BYTES),
+});
+
+export const createImportSchema = z.discriminatedUnion("source", [
+  z.object({ source: z.literal("ZIP"), key: z.string().min(1), name: z.string().optional() }),
+  z.object({ source: z.literal("URLS"), urls: z.array(z.string().url()).min(1).max(2000) }),
+  z.object({ source: z.literal("GOOGLE_DRIVE"), folderUrl: z.string().min(1) }),
+]);
+
+export type CreateAlbumInput = z.infer<typeof createAlbumSchema>;
+export type UpdateAlbumInput = z.infer<typeof updateAlbumSchema>;
+export type PresignPhotosInput = z.infer<typeof presignPhotosSchema>;
+export type CreateImportInput = z.infer<typeof createImportSchema>;

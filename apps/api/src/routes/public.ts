@@ -1,0 +1,111 @@
+import { Hono } from "hono";
+import { HTTPException } from "hono/http-exception";
+import { stream } from "hono/streaming";
+import archiver from "archiver";
+import { once } from "node:events";
+import { prisma } from "@spotme/db";
+import type { MatchDto, PublicAlbumDto } from "@spotme/shared";
+import { embedSelfie, findMatches } from "../lib/match";
+import { getStream, presignGet } from "../lib/storage";
+import type { AppEnv } from "./context";
+
+async function publicAlbum(slug: string) {
+  const album = await prisma.album.findUnique({ where: { slug } });
+  if (!album || !album.isPublic) throw new HTTPException(404, { message: "Album not found" });
+  return album;
+}
+
+async function loadMatch(id: string) {
+  const match = await prisma.matchSession.findUnique({ where: { id }, include: { album: true } });
+  if (!match || !match.album.isPublic) throw new HTTPException(404, { message: "Match not found" });
+  const results = match.results as { photoId: string; score: number }[];
+  const photos = await prisma.photo.findMany({ where: { id: { in: results.map((r) => r.photoId) } } });
+  const byId = new Map(photos.map((p) => [p.id, p]));
+  return { match, ranked: results.flatMap((r) => (byId.has(r.photoId) ? [{ ...r, photo: byId.get(r.photoId)! }] : [])) };
+}
+
+export const publicRoutes = new Hono<AppEnv>()
+  .get("/albums/:slug", async (c) => {
+    const album = await publicAlbum(c.req.param("slug"));
+    const [photoCount, previews, cover] = await Promise.all([
+      prisma.photo.count({ where: { albumId: album.id, status: { in: ["READY", "NO_FACES"] } } }),
+      prisma.$queryRaw<{ storage_key: string; thumb_key: string | null }[]>`
+        SELECT storage_key, thumb_key FROM photos
+        WHERE album_id = ${album.id} AND status = 'READY' ORDER BY random() LIMIT 12`,
+      album.coverPhotoId
+        ? prisma.photo.findUnique({ where: { id: album.coverPhotoId } })
+        : prisma.photo.findFirst({ where: { albumId: album.id, status: "READY" }, orderBy: { createdAt: "asc" } }),
+    ]);
+    const body: PublicAlbumDto = {
+      slug: album.slug,
+      name: album.name,
+      description: album.description,
+      eventDate: album.eventDate?.toISOString() ?? null,
+      coverUrl: cover ? await presignGet(cover.storageKey) : null,
+      photoCount,
+      previews: await Promise.all(previews.map((p) => presignGet(p.thumb_key ?? p.storage_key))),
+    };
+    return c.json(body);
+  })
+
+  // The selfie is only held in memory long enough to embed it; it is never stored.
+  .post("/albums/:slug/match", async (c) => {
+    const album = await publicAlbum(c.req.param("slug"));
+    const form = await c.req.formData();
+    const selfie = form.get("selfie");
+    if (!(selfie instanceof Blob) || selfie.size === 0) throw new HTTPException(400, { message: "Attach a selfie" });
+    if (selfie.size > 15 * 1024 * 1024) throw new HTTPException(413, { message: "Selfie is too large" });
+
+    const embedding = await embedSelfie(selfie);
+    const results = await findMatches(album.id, embedding, album.matchThreshold);
+    const [match] = await prisma.$transaction([
+      prisma.matchSession.create({ data: { albumId: album.id, results } }),
+      prisma.album.update({ where: { id: album.id }, data: { matchCount: { increment: 1 } } }),
+    ]);
+    return c.json({ id: match.id, total: results.length }, 201);
+  })
+
+  .get("/matches/:id", async (c) => {
+    const { match, ranked } = await loadMatch(c.req.param("id"));
+    const body: MatchDto = {
+      id: match.id,
+      albumSlug: match.album.slug,
+      createdAt: match.createdAt.toISOString(),
+      total: ranked.length,
+      photos: await Promise.all(
+        ranked.map(async ({ photo, score }) => ({
+          id: photo.id,
+          url: await presignGet(photo.storageKey, { downloadName: photo.originalName }),
+          thumbUrl: await presignGet(photo.thumbKey ?? photo.storageKey),
+          width: photo.width,
+          height: photo.height,
+          score,
+        })),
+      ),
+    };
+    return c.json(body);
+  })
+
+  .get("/matches/:id/download", async (c) => {
+    const { match, ranked } = await loadMatch(c.req.param("id"));
+    if (!ranked.length) throw new HTTPException(404, { message: "No photos to download" });
+    const filename = `${match.album.name.replace(/[^\w\- ]+/g, "").trim() || "photos"} - spot.me.zip`;
+    c.header("Content-Type", "application/zip");
+    c.header("Content-Disposition", `attachment; filename="${filename}"`);
+    return stream(c, async (out) => {
+      // JPEGs are already compressed; "store" keeps the zip fast to build.
+      const zip = archiver("zip", { store: true });
+      zip.on("data", (chunk: Buffer) => void out.write(chunk));
+      const done = once(zip, "end");
+      const used = new Set<string>();
+      for (const { photo } of ranked) {
+        let name = photo.originalName;
+        for (let i = 2; used.has(name); i++) name = photo.originalName.replace(/(\.\w+)?$/, ` (${i})$1`);
+        used.add(name);
+        zip.append(await getStream(photo.storageKey), { name });
+        await once(zip, "entry");
+      }
+      await zip.finalize();
+      await done;
+    });
+  });
