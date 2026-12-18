@@ -9,6 +9,7 @@ from psycopg.types.json import Jsonb
 from . import storage
 from .db import pool
 from .engine import FaceEngine, UnreadableImage, decode, thumbnail
+from .moderation import ContentFilter
 
 log = logging.getLogger(__name__)
 QUEUE = "face.process"
@@ -22,7 +23,7 @@ def _set_status(photo_id: str, status: str, error: str | None = None) -> None:
         )
 
 
-def process_photo(engine: FaceEngine, payload: dict[str, Any]) -> None:
+def process_photo(engine: FaceEngine, payload: dict[str, Any], content_filter: ContentFilter | None = None) -> None:
     photo_id = payload["photoId"]
     with pool.connection() as conn:
         photo = conn.execute(
@@ -58,8 +59,24 @@ def process_photo(engine: FaceEngine, payload: dict[str, Any]) -> None:
         return
 
     img = decoded.image
-    faces = engine.detect(img)
     thumb_key = f"albums/{photo['album_id']}/thumbs/{photo_id}.webp"
+
+    if content_filter is not None:
+        verdict = content_filter.check(img)
+        if verdict.flagged:
+            # Never index faces of a hidden photo, so it can't reach guests.
+            storage.put_bytes(thumb_key, thumbnail(img, blur=True), "image/webp")
+            with pool.connection() as conn, conn.transaction():
+                conn.execute("DELETE FROM faces WHERE photo_id = %s", (photo_id,))
+                conn.execute(
+                    """UPDATE photos SET status = 'NSFW', face_count = 0, width = %s, height = %s, sha256 = %s,
+                       thumb_key = %s, taken_at = %s, error = %s, updated_at = now() WHERE id = %s""",
+                    (img.width, img.height, sha, thumb_key, decoded.taken_at, verdict.reason()[:500], photo_id),
+                )
+            log.warning("Photo %s hidden by content filter: %s", photo_id, verdict.labels)
+            return
+
+    faces = engine.detect(img)
     storage.put_bytes(thumb_key, thumbnail(img), "image/webp")
 
     with pool.connection() as conn, conn.transaction():

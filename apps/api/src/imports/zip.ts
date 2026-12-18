@@ -40,7 +40,16 @@ export async function runZipImport(ctx: ImportContext) {
   try {
     // yauzl needs random access, so spool the archive to disk first.
     await pipeline(await getStream(key), createWriteStream(path));
+    await importZipFile(ctx, path);
+    await deleteKeys([key]);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
 
+/** Import every image inside a zip on local disk (zip uploads, Dropbox folders). */
+export async function importZipFile(ctx: ImportContext, path: string) {
+  {
     const countZip = await openZip(path);
     let total = 0;
     await new Promise<void>((resolve, reject) => {
@@ -77,8 +86,5 @@ export async function runZipImport(ctx: ImportContext) {
       zip.on("error", reject);
       zip.readEntry();
     });
-    await deleteKeys([key]);
-  } finally {
-    await rm(dir, { recursive: true, force: true });
   }
 }

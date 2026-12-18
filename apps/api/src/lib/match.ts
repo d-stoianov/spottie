@@ -1,5 +1,5 @@
 import { prisma } from "@spotme/db";
-import { HTTPException } from "hono/http-exception";
+import { AppError } from "./errors";
 import { env } from "../env";
 
 interface WorkerFace {
@@ -22,12 +22,12 @@ export async function embedSelfie(image: Blob): Promise<number[]> {
     });
   } catch (err) {
     console.error("[match] face worker unreachable:", err);
-    throw new HTTPException(503, { message: "Face matching is starting up, try again in a minute." });
+    throw new AppError(503, "WORKER_STARTING", "Face matching is starting up, try again in a minute.");
   }
-  if (res.status === 400) throw new HTTPException(400, { message: "Could not read that image." });
-  if (!res.ok) throw new HTTPException(502, { message: "Face matching failed, please try again." });
+  if (res.status === 400) throw new AppError(400, "BAD_IMAGE", "Could not read that image.");
+  if (!res.ok) throw new AppError(502, "MATCH_FAILED", "Face matching failed, please try again.");
   const { faces } = (await res.json()) as { faces: WorkerFace[] };
-  if (!faces.length) throw new HTTPException(422, { message: "We couldn't find a face in your selfie. Try again in better light." });
+  if (!faces.length) throw new AppError(422, "NO_FACE", "We couldn't find a face in your selfie. Try again in better light.");
   const area = (f: WorkerFace) => (f.bbox[2] - f.bbox[0]) * (f.bbox[3] - f.bbox[1]);
   return faces.reduce((a, b) => (area(b) > area(a) ? b : a)).embedding;
 }

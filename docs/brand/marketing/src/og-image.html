@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}html,body{margin:0;width:1200px;height:630px;overflow:hidden;font-family:'Plus Jakarta Sans',sans-serif;color:#0f1f3d}
+h1,h2{font-family:'Baloo 2';font-weight:800;letter-spacing:-.02em;margin:0}.c{color:#ff6f61}
+.pill{display:inline-flex;align-items:center;gap:12px;background:rgba(255,255,255,.94);border-radius:18px;padding:12px 18px 12px 12px;box-shadow:0 12px 30px -12px rgba(13,21,38,.45)}
+.pill b{display:block;font:700 18px 'Plus Jakarta Sans';color:#0f1f3d}.pill small{font:500 13px 'Plus Jakarta Sans';color:#5b6580}
+body{background:#0d1526;display:flex}.l{width:610px;padding:64px 0 0 64px}.l h1{color:#fff;font-size:84px;line-height:.98;margin-top:70px}
+.l p{color:#c9cfdc;font-size:24px;line-height:1.45;margin:26px 0 0;max-width:470px}.r{flex:1;position:relative;padding:40px 40px 40px 0}
+.ph{display:block;width:550px;height:550px;border-radius:32px}.ring{position:absolute;left:156px;top:226px;width:198px;height:198px;border-radius:50%;border:7px solid #ff6f61;box-shadow:0 0 0 6px rgba(255,255,255,.9),0 22px 50px -10px rgba(0,0,0,.55),inset 0 0 26px 6px rgba(13,21,38,.55)}.ring::after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse 46% 30% at 34% 22%,rgba(255,255,255,.55),rgba(255,255,255,0) 70%),radial-gradient(circle at 50% 50%,rgba(255,255,255,0) 62%,rgba(255,255,255,.18) 86%,rgba(255,255,255,0) 100%)}.r .pill{position:absolute;left:-40px;bottom:80px}</style><div class="l"><div style="display:flex;align-items:center;gap:12.32px"><svg width="56" height="56" viewBox="1 -2 41 41"><rect x="8" y="1" width="30" height="30" rx="9" fill="#ffc7c0" transform="rotate(14 23 16)"/><rect x="6" y="2.5" width="31" height="31" rx="9" fill="#ff6f61" transform="rotate(7 21.5 18)"/><rect x="2" y="6" width="32" height="32" rx="9" fill="#313e58"/><clipPath id="mrsz2n"><rect x="2" y="6" width="32" height="32" rx="9"/></clipPath><g clip-path="url(#mrsz2n)"><circle cx="18" cy="38" r="13.4" fill="#ff6f61"/><circle cx="13.5" cy="31.9" r="2.4" fill="#313e58"/><circle cx="22.5" cy="31.9" r="2.4" fill="#313e58"/><circle cx="14.34" cy="31.06" r=".82" fill="#fff"/><circle cx="23.34" cy="31.06" r=".82" fill="#fff"/></g></svg><span style="font:800 45.919999999999995px/1 'Baloo 2';letter-spacing:-.02em;color:#fff;margin-bottom:-3.36px">spottie</span></div><h1>Stop scrolling.<br><span class="c">Start spotting.</span></h1><p>2,000 photos. One selfie. All of you.</p></div>
+<div class="r"><canvas class="ph" width="1100" height="1100"></canvas><div class="ring"></div><div class="pill"><svg width="26" height="26" viewBox="1 -2 41 41"><rect x="8" y="1" width="30" height="30" rx="9" fill="#ffc7c0" transform="rotate(14 23 16)"/><rect x="6" y="2.5" width="31" height="31" rx="9" fill="#ff6f61" transform="rotate(7 21.5 18)"/><rect x="2" y="6" width="32" height="32" rx="9" fill="#313e58"/><clipPath id="msx3hq"><rect x="2" y="6" width="32" height="32" rx="9"/></clipPath><g clip-path="url(#msx3hq)"><circle cx="18" cy="38" r="13.4" fill="#ff6f61"/><circle cx="13.5" cy="31.9" r="2.4" fill="#313e58"/><circle cx="22.5" cy="31.9" r="2.4" fill="#313e58"/><circle cx="14.34" cy="31.06" r=".82" fill="#fff"/><circle cx="23.34" cy="31.06" r=".82" fill="#fff"/></g></svg><div><b>Found you in 14 photos</b><small>out of 1,847 · 0.8s</small></div></div></div>
+<script>
+// Fish-eye lens: draw the photo (object-fit cover, 58% 40%), then remap a disc so its centre bulges like glass.
+const img = new Image();
+img.onload = () => {
+  const cv = document.querySelector(".ph"), g = cv.getContext("2d"), S = 2, W = 550 * S;
+  const k = Math.max(W / img.width, W / img.height), w = img.width * k, h = img.height * k;
+  g.save(); g.beginPath(); g.roundRect(0, 0, W, W, 32 * S); g.clip();
+  g.drawImage(img, (W - w) * 0.58, (W - h) * 0.4, w, h); g.restore();
+  const cx = 255 * S, cy = 285 * S, R = 92 * S;
+  const src = g.getImageData(0, 0, W, W), out = g.getImageData(cx - R, cy - R, 2 * R, 2 * R);
+  for (let y = 0; y < 2 * R; y++) for (let x = 0; x < 2 * R; x++) {
+    const dx = x - R, dy = y - R, d = Math.hypot(dx, dy); if (d >= R) continue;
+    const t = d / R, f = d ? (Math.pow(t, 1.75) * 0.82 * R) / d : 0; // barrel: magnify centre, squeeze the rim
+    const sx = Math.round(cx + dx * f), sy = Math.round(cy + dy * f), si = (sy * W + sx) * 4, oi = (y * 2 * R + x) * 4;
+    for (let c = 0; c < 4; c++) out.data[oi + c] = src.data[si + c];
+  }
+  g.putImageData(out, cx - R, cy - R);
+  document.title = "ready";
+};
+img.src = "file:///Users/dima/Documents/personal/spotme/apps/web/public/landing/hero-dance-floor.jpg";
+</script>

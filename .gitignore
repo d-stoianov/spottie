@@ -10,3 +10,6 @@ __pycache__
 .venv
 *.pyc
 .pytest_cache
+
+# Design-tool session cache (local paths)
+.impeccable/hook.cache.json

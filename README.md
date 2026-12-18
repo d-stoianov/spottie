@@ -1,20 +1,20 @@
-# spot.me
+# spottie
 
 **Stop scrolling. Start spotting.** Photographers upload an event, share one link or QR code, and every guest takes a selfie to get only the photos they're in.
 
 - Product, capabilities, roadmap: [`docs/PRODUCT.md`](docs/PRODUCT.md)
-- Brand (logo, lowercase spot.me, photography, slogans): [`docs/BRAND.md`](docs/BRAND.md)
+- Brand (logo, lowercase spottie, photography, slogans): [`docs/BRAND.md`](docs/BRAND.md)
 - UI direction and references: [`docs/design/DESIGN.md`](docs/design/DESIGN.md)
 - Railway deployment: [`DEPLOY.md`](DEPLOY.md)
 
 ## Layout
 
 ```
-apps/api         Hono API: Better Auth, albums, uploads, imports, matching; serves apps/web in prod
+apps/api         Hono API: Better Auth, albums, uploads, imports (Drive, Photos, Dropbox, iCloud, zip, links), matching; serves apps/web
 apps/web         React + Vite + Tailwind v4 + TanStack Query
 packages/db      Prisma 7 schema + migrations (Postgres + pgvector), shared client
 packages/shared  zod schemas, DTO types, plan limits
-workers/face     Python worker: InsightFace (buffalo_l) face detection + embeddings, /embed for selfies
+workers/face     Python worker: NudeNet content filter, InsightFace (buffalo_l) faces + embeddings, /embed for selfies
 docker/          runtime helpers for the API image (migrations, entrypoint)
 scripts/         Railway setup / deploy / env push
 ```

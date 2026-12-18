@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { UploadCloud } from "lucide-react";
 import { useImperativeHandle, useRef, useState, type DragEvent, type Ref } from "react";
 import { formatBytes, usePhotoUpload } from "@/lib/upload";
@@ -29,6 +30,7 @@ async function filesFromDrop(e: DragEvent): Promise<File[]> {
 }
 
 export function Uploader({ albumId, remaining, ref }: { albumId: string; remaining: number; ref?: Ref<UploaderHandle> }) {
+  const { t } = useTranslation();
   const { state, upload } = usePhotoUpload(albumId);
   const [over, setOver] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -39,7 +41,7 @@ export function Uploader({ albumId, remaining, ref }: { albumId: string; remaini
 
   return (
     <Card className="p-6">
-      <CardHeader title="Upload photos" action={<span className="text-[13px] text-muted">{remaining.toLocaleString()} left on plan</span>} />
+      <CardHeader title={t("upload.title")} action={<span className="text-[13px] text-muted">{t("upload.leftOnPlan", { count: remaining })}</span>} />
       <input ref={input} type="file" multiple accept="image/*,.heic,.heif" hidden onChange={(e) => upload([...(e.target.files ?? [])])} />
       <input ref={folder} type="file" hidden {...{ webkitdirectory: "" }} onChange={(e) => upload([...(e.target.files ?? [])])} />
       <div
@@ -59,7 +61,7 @@ export function Uploader({ albumId, remaining, ref }: { albumId: string; remaini
           <div className="space-y-3">
             <div className="flex items-baseline justify-between text-sm">
               <span className="font-medium">
-                Uploading {state.done} of {state.total}
+                {t("upload.uploading", { done: state.done, total: state.total })}
               </span>
               <span className="tabular-nums text-muted">
                 {formatBytes(state.bytesDone)} / {formatBytes(state.bytesTotal)}
@@ -68,30 +70,30 @@ export function Uploader({ albumId, remaining, ref }: { albumId: string; remaini
             <div className="h-1.5 overflow-hidden rounded-full bg-white">
               <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${pct}%` }} />
             </div>
-            <p className="text-[13px] text-muted">Keep this tab open until the upload finishes. Face scanning continues in the background.</p>
+            <p className="text-[13px] text-muted">{t("upload.keepOpen")}</p>
           </div>
         ) : (
           <div className="flex flex-col items-center gap-3 text-center">
-            <span className="grid size-12 place-items-center rounded-2xl bg-white text-primary shadow-sm">
+            <span className="grid size-12 place-items-center rounded-2xl bg-white text-coral shadow-sm">
               <UploadCloud className="size-6" strokeWidth={1.75} />
             </span>
             <div>
-              <p className="font-medium">Drag photos or folders here</p>
-              <p className="text-[13px] text-muted">JPEG, PNG, WebP, HEIC · up to 40 MB each</p>
+              <p className="font-medium">{t("upload.dropHere")}</p>
+              <p className="text-[13px] text-muted">{t("upload.formats")}</p>
             </div>
             <div className="flex gap-2">
               <Button variant="secondary" onClick={() => folder.current?.click()}>
-                Folder
+                {t("upload.folder")}
               </Button>
-              <Button onClick={() => input.current?.click()}>Add photos</Button>
+              <Button onClick={() => input.current?.click()}>{t("upload.addPhotos")}</Button>
             </div>
           </div>
         )}
       </div>
       {!state.active && state.total > 0 && (
         <p className="mt-3 text-[13px] text-muted">
-          Uploaded {state.done} photo{state.done === 1 ? "" : "s"}
-          {state.failed ? `, ${state.failed} skipped` : ""}.
+          {t("upload.uploaded", { count: state.done })}
+          {state.failed ? ` ${t("upload.skipped", { count: state.failed })}` : ""}
         </p>
       )}
       {state.error && (

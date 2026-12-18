@@ -17,6 +17,7 @@ dependencies = [
     "uvicorn>=0.32",
     "python-multipart>=0.0.12",
     "pydantic-settings>=2.6",
+    "nudenet>=3.4",
 ]
 
 [project.scripts]

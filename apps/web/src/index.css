@@ -2,72 +2,83 @@
 
 /* Tokens follow docs/design/DESIGN.md (references 01 light dashboard, 02 dark library). */
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  /* Body/UI: Plus Jakarta Sans. Headings + wordmark: Baloo 2, rounded and friendly (docs/BRAND.md). */
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Baloo 2", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 
-  --color-ink: #1f1d2b;
-  --color-muted: #6b6880;
-  --color-subtle: #9a97ab;
-  --color-line: #ebe9f3;
-  --color-canvas: #f8f7fc;
-  --color-primary: #5b4fe0;
-  --color-primary-hover: #4c40cf;
-  --color-primary-soft: #efedff;
-  --color-link: #2f6fe4;
-  --color-link-soft: #eaf2ff;
-  --color-ok: #22a66e;
-  --color-danger: #e5484d;
+  /* Navy · coral (docs/BRAND.md). Navy is the ink and the logo tile; coral is the face and every action. */
+  --color-ink: #0f1f3d;
+  --color-muted: #5b6580;
+  --color-subtle: #98a0b4;
+  --color-line: #f0e8e4;
+  --color-canvas: #fbf8f6;
+  --color-primary: #ff6f61;
+  --color-primary-hover: #f0584a;
+  --color-primary-soft: #fff0ee;
+  /* Coral text on white: a deeper coral so small text stays readable. */
+  --color-coral: #e04a3c;
+  --color-blush: #ffc7c0;
+  --color-link: #1f3b73;
+  --color-link-soft: #edf1f9;
+  --color-ok: #1f9e72;
+  --color-danger: #d93636;
   --color-warn: #d9822b;
 
-  /* Dark gallery (reference 02) */
-  --color-night: #1c1c1e;
-  --color-night-2: #2c2c2e;
-  --color-night-3: #3a3a3c;
-  --color-night-line: #3d3d40;
-  --color-night-text: #f2f2f7;
-  --color-night-muted: #a1a1aa;
+  /* Navy gallery (dark photo surfaces) */
+  --color-night: #0d1526;
+  --color-night-2: #172137;
+  --color-night-3: #222e48;
+  --color-night-line: #26314b;
+  --color-night-text: #f4f4f5;
+  --color-night-muted: #9aa3b8;
 
-  --radius-card: 20px;
+  --radius-card: 22px;
   --radius-window: 28px;
 }
 
 html {
   color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
-  background: #f3edfb;
+  background: var(--color-canvas);
+}
+
+/* Baloo 2 reads best heavy: every heading is bold, whatever weight utility it carries. */
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.015em;
 }
 
 body {
   font-family: var(--font-sans);
   min-height: 100dvh;
-  font-feature-settings: "cv11", "ss01";
 }
 
-/* The soft pink → violet backdrop from reference 01. */
+/* Warm page backdrop around guest and auth cards: soft coral, as in the brand sheet. */
 .backdrop {
   background:
-    radial-gradient(1200px 700px at 0% 0%, #ffd9ec 0%, transparent 60%),
-    radial-gradient(900px 700px at 100% 0%, #b98cff 0%, transparent 55%),
-    radial-gradient(900px 900px at 100% 100%, #9c6bff 0%, transparent 55%),
-    linear-gradient(135deg, #f7d6ef 0%, #d9b8f5 45%, #b48af2 100%);
+    radial-gradient(900px 520px at 0% 0%, #ffffff 0%, transparent 60%),
+    radial-gradient(700px 500px at 100% 100%, #ffe3de 0%, transparent 65%),
+    linear-gradient(180deg, #fff6f3 0%, #fdeeea 100%);
 }
 
 .window {
   border-radius: var(--radius-window);
-  background: rgba(255, 255, 255, 0.92);
+  background: #ffffff;
   box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.7),
-    0 0 0 12px rgba(255, 255, 255, 0.18),
-    0 30px 80px -20px rgba(76, 46, 140, 0.35);
+    0 0 0 1px rgba(15, 31, 61, 0.06),
+    0 24px 60px -24px rgba(15, 31, 61, 0.18);
 }
 
 .focus-ring {
   @apply outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2;
 }
 
-.tile-sky { background: linear-gradient(160deg, #e3f0ff 0%, #d4e8ff 100%); }
-.tile-cyan { background: linear-gradient(160deg, #dff6fb 0%, #c8eef8 100%); }
-.tile-pink { background: linear-gradient(160deg, #fde8f6 0%, #fbd9f0 100%); }
-.tile-violet { background: linear-gradient(160deg, #efeaff 0%, #e2dbff 100%); }
+/* Pastel tiles, all drawn from the brand: coral, navy mist, peach, sand. */
+.tile-coral { background: linear-gradient(160deg, #ffece8 0%, #ffd9d3 100%); }
+.tile-navy { background: linear-gradient(160deg, #eaeff8 0%, #dbe3f2 100%); }
+.tile-peach { background: linear-gradient(160deg, #fff1e3 0%, #ffe1c8 100%); }
+.tile-sand { background: linear-gradient(160deg, #f8f2ec 0%, #efe4da 100%); }
 
 @keyframes fade-up {
   from { opacity: 0; transform: translateY(6px); }
@@ -83,10 +94,184 @@ body {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, transparent, rgba(91, 79, 224, 0.35), transparent);
+  background: linear-gradient(to bottom, transparent, rgba(255, 111, 97, 0.38), transparent);
   animation: scan 1.6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .fade-up, .scan::after { animation: none; }
 }
+
+/* Landing: endless photo scroll and slogan marquee */
+@keyframes scroll-up {
+  from { transform: translateY(0); }
+  to { transform: translateY(-50%); }
+}
+.scroll-up { animation: scroll-up 38s linear infinite; }
+.scroll-up-slow { animation: scroll-up 52s linear infinite; }
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee { animation: marquee 40s linear infinite; }
+@keyframes lens-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 111, 97, 0.6), 0 18px 50px rgba(5, 12, 28, 0.5); }
+  50% { box-shadow: 0 0 0 14px rgba(255, 111, 97, 0), 0 18px 50px rgba(5, 12, 28, 0.5); }
+}
+.lens-pulse { animation: lens-pulse 2.4s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .scroll-up, .scroll-up-slow, .marquee, .lens-pulse { animation: none; }
+}
+
+/* ── Motion, glass and buttons ──────────────────────────────────────────────
+   One easing everywhere: quick out, soft landing. Everything respects
+   prefers-reduced-motion (see the end of this file). */
+:root {
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+html { scroll-behavior: smooth; }
+
+@layer components {
+  /* Buttons: slim and layered. Hover only shifts color/shadow (no movement); click presses in slightly. */
+  .btn {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    white-space: nowrap;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    border-radius: 12px;
+    user-select: none;
+    transition:
+      transform 0.12s var(--ease-out),
+      box-shadow 0.2s ease,
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+  .btn:active:not(:disabled) { transform: scale(0.98); transition-duration: 0.08s; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn:focus-visible { outline: 2px solid color-mix(in srgb, var(--color-primary) 60%, transparent); outline-offset: 2px; }
+
+  .btn-sm { height: 30px; padding: 0 11px; font-size: 12.5px; border-radius: 9px; }
+  .btn-md { height: 36px; padding: 0 14px; font-size: 13.5px; }
+  .btn-lg { height: 46px; padding: 0 20px; font-size: 15px; border-radius: 14px; }
+
+  .btn-primary {
+    color: #fff;
+    overflow: hidden;
+    background-color: var(--color-primary);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.28),
+      0 1px 2px rgb(180 50 38 / 0.28),
+      0 4px 12px -4px rgb(255 111 97 / 0.6);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--color-primary-hover);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.28),
+      0 1px 2px rgb(180 50 38 / 0.3),
+      0 6px 16px -6px rgb(255 111 97 / 0.65);
+  }
+
+  .btn-secondary {
+    color: var(--color-ink);
+    background: rgb(255 255 255 / 0.8);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 0 0 1px rgb(15 31 61 / 0.1), 0 1px 2px rgb(15 31 61 / 0.06);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background: #fff;
+    box-shadow: 0 0 0 1px rgb(15 31 61 / 0.15), 0 8px 18px -10px rgb(15 31 61 / 0.3);
+  }
+
+  .btn-ghost { color: var(--color-muted); }
+  .btn-ghost:hover:not(:disabled) { color: var(--color-ink); background: rgb(15 31 61 / 0.05); }
+
+  .btn-danger {
+    color: var(--color-danger);
+    background: #fff;
+    box-shadow: 0 0 0 1px rgb(217 54 54 / 0.25);
+  }
+  .btn-danger:hover:not(:disabled) { background: rgb(217 54 54 / 0.06); box-shadow: 0 0 0 1px rgb(217 54 54 / 0.4), 0 8px 18px -10px rgb(217 54 54 / 0.5); }
+
+  /* On photos and dark surfaces. */
+  .btn-white {
+    color: var(--color-night);
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 6px 20px -8px rgb(0 0 0 / 0.45);
+  }
+  .btn-white:hover:not(:disabled) { background: #fff3f1; }
+
+  .btn-night {
+    color: var(--color-night-text);
+    background: rgb(255 255 255 / 0.08);
+    backdrop-filter: blur(12px);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 0 0 1px rgb(255 255 255 / 0.1);
+  }
+  .btn-night:hover:not(:disabled) { background: rgb(255 255 255 / 0.14); }
+
+  /* Frosted glass, for surfaces that float over photos or scrolling content. */
+  .glass {
+    background: rgb(255 255 255 / 0.66);
+    backdrop-filter: blur(18px) saturate(170%);
+    -webkit-backdrop-filter: blur(18px) saturate(170%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.75),
+      0 0 0 1px rgb(255 255 255 / 0.5),
+      0 10px 30px -14px rgb(15 31 61 / 0.3);
+  }
+  .glass-dark {
+    background: rgb(13 21 38 / 0.6);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.09),
+      0 0 0 1px rgb(255 255 255 / 0.08),
+      0 14px 40px -14px rgb(0 0 0 / 0.65);
+  }
+
+  /* Interactive cards lift a little on hover. */
+  .lift { transition: transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out); }
+  .lift:hover { transform: translateY(-2px); box-shadow: 0 14px 34px -18px rgb(15 31 61 / 0.35); }
+}
+
+/* Page transition: a short opacity fade only (no movement). */
+@keyframes page-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.page-in { animation: page-in 0.18s ease-out both; }
+
+/* Lists fade in, a beat apart; opacity only, nothing moves. */
+.stagger > * { animation: page-in 0.3s ease-out both; }
+.stagger > *:nth-child(2) { animation-delay: 30ms; }
+.stagger > *:nth-child(3) { animation-delay: 60ms; }
+.stagger > *:nth-child(4) { animation-delay: 90ms; }
+.stagger > *:nth-child(n + 5) { animation-delay: 120ms; }
+
+/* Images fade in once loaded (add onLoad → .is-loaded, see components/FadeImg). */
+.fade-img { opacity: 0; transform: scale(1.02); transition: opacity 0.5s var(--ease-out), transform 0.7s var(--ease-out); }
+.fade-img.is-loaded { opacity: 1; transform: none; }
+
+@keyframes overlay-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes modal-in { from { opacity: 0; transform: translateY(8px) scale(0.97); } to { opacity: 1; transform: none; } }
+.overlay-in { animation: overlay-in 0.2s ease-out both; }
+.modal-in { animation: modal-in 0.32s var(--ease-spring) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .page-in, .stagger > *, .overlay-in, .modal-in { animation: none; }
+  .btn, .lift, .fade-img { transition: none; }
+  .btn:active, .lift:hover { transform: none; }
+  .fade-img { opacity: 1; transform: none; }
+  html { scroll-behavior: auto; }
+}
+
+/* The mascot peeks: the logo face bobs up from the bottom of its tile on hover. */
+.peek-face { transition: transform 0.45s var(--ease-spring); }
+.peek:hover .peek-face { transform: translateY(-2.2px); }
+@media (prefers-reduced-motion: reduce) { .peek-face { transition: none; } }

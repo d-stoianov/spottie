@@ -1,6 +1,5 @@
 import pLimit from "p-limit";
-import { prisma } from "@spotme/db";
-import { auth } from "../auth";
+import { googleToken } from "../lib/google";
 import { ingestPhoto } from "../lib/ingest";
 import { MAX_PHOTO_BYTES } from "@spotme/shared";
 import type { ImportContext } from "./runner";
@@ -23,14 +22,7 @@ export function parseFolderId(input: string): string | null {
   return /^[\w-]{10,}$/.test(s) ? s : null;
 }
 
-async function token(userId: string) {
-  // Better Auth refreshes the Google access token when it has expired.
-  const account = await prisma.account.findFirst({ where: { userId, providerId: "google" }, select: { id: true } });
-  if (!account) throw new Error("Google Drive is not connected");
-  const res = await auth.api.getAccessToken({ body: { accountId: account.id, userId } });
-  if (!res?.accessToken) throw new Error("Google Drive is not connected");
-  return res.accessToken;
-}
+const token = googleToken;
 
 async function drive<T>(userId: string, path: string): Promise<T> {
   const res = await fetch(`${API}${path}`, { headers: { Authorization: `Bearer ${await token(userId)}` } });

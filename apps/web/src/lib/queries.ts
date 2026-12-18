@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import type { AlbumDto, ImportDto, MeDto, PhotoDto } from "@spotme/shared";
+import type { AlbumDto, ImportDto, MeDto, PhotoDto, PhotoSort } from "@spotme/shared";
 import { api, ApiError } from "./api";
 
 export function useMe() {
@@ -36,11 +36,11 @@ export function useAlbum(id: string) {
 export type PhotoFilter = "all" | "issues";
 
 /** `version` changes whenever the album's stats do, so the grid refetches after processing. */
-export function usePhotos(albumId: string, filter: PhotoFilter, limit: number, processing: boolean, version: string) {
+export function usePhotos(albumId: string, filter: PhotoFilter, sort: PhotoSort, limit: number, processing: boolean, version: string) {
   return useQuery({
-    queryKey: ["photos", albumId, filter, limit, version],
+    queryKey: ["photos", albumId, filter, sort, limit, version],
     queryFn: () =>
-      api<{ total: number; photos: PhotoDto[] }>(`/albums/${albumId}/photos?limit=${limit}${filter === "issues" ? "&status=issues" : ""}`),
+      api<{ total: number; photos: PhotoDto[] }>(`/albums/${albumId}/photos?limit=${limit}&sort=${sort}${filter === "issues" ? "&status=issues" : ""}`),
     refetchInterval: processing ? 3000 : false,
     placeholderData: (prev) => prev,
   });

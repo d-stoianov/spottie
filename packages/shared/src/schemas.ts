@@ -7,6 +7,9 @@ export const createAlbumSchema = z.object({
   eventDate: z.coerce.date().optional(),
 });
 
+/** Creating an album may ask for the sample photos (the "Try it free" demo album). */
+export const createAlbumRequestSchema = createAlbumSchema.extend({ sample: z.boolean().optional() });
+
 export const updateAlbumSchema = createAlbumSchema.partial().extend({
   isPublic: z.boolean().optional(),
   matchThreshold: z.number().min(0.2).max(0.8).optional(),
@@ -39,6 +42,9 @@ export const createImportSchema = z.discriminatedUnion("source", [
   z.object({ source: z.literal("ZIP"), key: z.string().min(1), name: z.string().optional() }),
   z.object({ source: z.literal("URLS"), urls: z.array(z.string().url()).min(1).max(2000) }),
   z.object({ source: z.literal("GOOGLE_DRIVE"), folderUrl: z.string().min(1) }),
+  z.object({ source: z.literal("GOOGLE_PHOTOS"), sessionId: z.string().min(1).max(200) }),
+  z.object({ source: z.literal("DROPBOX"), url: z.string().url() }),
+  z.object({ source: z.literal("ICLOUD"), url: z.string().url() }),
 ]);
 
 export type CreateAlbumInput = z.infer<typeof createAlbumSchema>;

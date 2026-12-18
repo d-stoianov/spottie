@@ -39,6 +39,15 @@ class Settings(BaseSettings):
     min_det_score: float = 0.5
     min_face_px: int = 32
     max_side: int = 2560
+
+    # Content filter (NudeNet). A photo is hidden when any of these labels is
+    # detected with at least this confidence.
+    nsfw_filter: bool = True
+    nsfw_threshold: float = 0.65
+    nsfw_labels: str = (
+        "FEMALE_GENITALIA_EXPOSED,MALE_GENITALIA_EXPOSED,FEMALE_BREAST_EXPOSED,"
+        "ANUS_EXPOSED,BUTTOCKS_EXPOSED"
+    )
     thumb_side: int = 800
 
 

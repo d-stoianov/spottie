@@ -1,12 +1,15 @@
+import { useTranslation } from "react-i18next";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router";
 import type { PublicAlbumDto } from "@spotme/shared";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { SelfieCapture } from "@/components/SelfieCapture";
-import { Chip, ErrorNote, Logo, PageSpinner, shortDate } from "@/components/ui";
+import { Chip, ErrorNote, Logo, Mark, PageSpinner, shortDate } from "@/components/ui";
 import { api } from "@/lib/api";
 import { NotFound } from "./NotFound";
 
 export function GuestAlbum() {
+  const { t } = useTranslation();
   const { slug = "" } = useParams();
   const navigate = useNavigate();
   const { data: album, isLoading } = useQuery({ queryKey: ["public-album", slug], queryFn: () => api<PublicAlbumDto>(`/public/albums/${slug}`) });
@@ -25,10 +28,19 @@ export function GuestAlbum() {
 
   return (
     <div className="backdrop flex min-h-dvh items-start justify-center p-4 sm:items-center sm:p-8">
-      <div className="window fade-up w-full max-w-md overflow-hidden">
-        <div className="relative h-40 bg-night">
-          {album.coverUrl && <img src={album.coverUrl} alt="" className="size-full object-cover" />}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+      <div className="window modal-in w-full max-w-md overflow-hidden">
+        <div className="relative h-44 bg-night">
+          {album.coverUrl ? (
+            <img src={album.coverUrl} alt="" className="size-full object-cover" />
+          ) : (
+            <div className="peek grid size-full place-items-center">
+              <Mark dark className="size-24" />
+            </div>
+          )}
+          {album.coverUrl && <div className="absolute inset-0 bg-gradient-to-t from-night/70 to-transparent" />}
+          <div className="absolute right-3 top-3">
+            <LanguageSwitcher dark />
+          </div>
           <div className="absolute bottom-3 left-4 flex -space-x-2">
             {album.previews.slice(0, 4).map((src, i) => (
               <img key={i} src={src} alt="" className="size-9 rounded-full object-cover ring-2 ring-white" />
@@ -38,12 +50,12 @@ export function GuestAlbum() {
         <div className="p-6">
           <div className="flex flex-wrap items-center gap-2">
             {album.eventDate && <Chip tone="muted">{shortDate(album.eventDate)}</Chip>}
-            <Chip>{album.photoCount.toLocaleString()} photos</Chip>
+            <Chip>{t("guest.photos", { count: album.photoCount })}</Chip>
           </div>
-          <h1 className="mt-3 text-2xl font-semibold">{album.name}</h1>
-          <p className="mt-1 mb-6 text-[15px] text-muted">{album.description ?? "Take a selfie to find every photo you're in."}</p>
+          <h1 className="mt-3 text-[28px] leading-[1.05] text-ink">{album.name}</h1>
+          <p className="mt-1 mb-6 text-[15px] text-muted">{album.description ?? t("guest.defaultIntro")}</p>
           <SelfieCapture busy={match.isPending} onCapture={(blob) => match.mutate(blob)} />
-          {match.isPending && <p className="mt-3 text-center text-sm text-muted">Looking through {album.photoCount.toLocaleString()} photos…</p>}
+          {match.isPending && <p className="mt-3 text-center text-sm text-muted">{t("guest.looking", { count: album.photoCount })}</p>}
           <div className="mt-3">
             <ErrorNote error={match.error} />
           </div>

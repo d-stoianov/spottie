@@ -8,6 +8,7 @@ import { resolve } from "node:path";
 import { prisma } from "@spotme/db";
 import { auth } from "./auth";
 import { env } from "./env";
+import { AppError } from "./lib/errors";
 import { QUEUES, runLoop } from "./lib/jobs";
 import { configureCors, deleteKeys } from "./lib/storage";
 import { markImportFailed, runImport } from "./imports/runner";
@@ -41,6 +42,7 @@ if (existsSync(resolve(webDist, "index.html"))) {
 }
 
 app.onError((err, c) => {
+  if (err instanceof AppError) return c.json({ error: err.message, code: err.code, params: err.params }, err.status);
   if (err instanceof HTTPException) return c.json({ error: err.message }, err.status);
   console.error(err);
   return c.json({ error: "Something went wrong" }, 500);

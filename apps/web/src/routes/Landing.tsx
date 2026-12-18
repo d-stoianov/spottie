@@ -1,80 +1,101 @@
+import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, CheckCircle2, Download, FolderInput, QrCode, ScanFace, Search } from "lucide-react";
-import { useState } from "react";
+import { ArrowRight, Check, CheckCircle2, HardDrive, Download, FileArchive, FolderInput, FolderUp, Link2, QrCode, ScanFace } from "lucide-react";
+import { siDropbox, siGoogledrive, siGooglephotos, siIcloud, siWhatsapp, siInstagram, type SimpleIcon } from "simple-icons";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import type { AlbumDto } from "@spotme/shared";
-import { Button, Chip, ErrorNote, Logo, Mark } from "@/components/ui";
+import { PLAN_LIMITS, PLAN_PRICING, type AlbumDto } from "@spotme/shared";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { Button, ErrorNote, Logo, Mark } from "@/components/ui";
+import { fmt } from "@/i18n";
 import { api } from "@/lib/api";
 import { authClient } from "@/lib/auth";
 import { useMe } from "@/lib/queries";
 
-/**
- * Event photography for the landing page: real people at parties, weddings and
- * events (licensed stock, see docs/BRAND.md). Files live in public/landing/;
- * a missing file falls back to a gradient tile, so the layout never breaks.
- */
-const PHOTOS = {
-  hero: { src: "/landing/hero-party.jpg", alt: "Friends dancing at a party" },
-  wall: [
-    { src: "/landing/party-1.jpg", alt: "Guests raising glasses at a party" },
-    { src: "/landing/wedding-1.jpg", alt: "Wedding guests celebrating" },
-    { src: "/landing/party-2.jpg", alt: "Friends laughing on the dance floor" },
-    { src: "/landing/event-1.jpg", alt: "People at an evening event" },
-    { src: "/landing/party-3.jpg", alt: "Birthday party with confetti" },
-    { src: "/landing/wedding-2.jpg", alt: "Bride and guests dancing" },
-    { src: "/landing/party-4.jpg", alt: "Group selfie at a celebration" },
-    { src: "/landing/party-5.jpg", alt: "Crowd at a festival" },
-    { src: "/landing/party-6.jpg", alt: "Friends toasting at dinner" },
-    { src: "/landing/party-7.jpg", alt: "Dance floor under party lights" },
-    { src: "/landing/party-8.jpg", alt: "Guests at a rooftop party" },
-    { src: "/landing/party-9.jpg", alt: "Friends hugging at an event" },
-  ],
+/** Photos: public/landing (Unsplash License, see README there). Boxes are % [x1, y1, x2, y2], measured by the face worker. */
+type Box = readonly [number, number, number, number];
+interface Hero {
+  src: string;
+  alt: string;
+  aspect: number;
+  /** Vertical anchor of the cover crop, 0 = top, 1 = bottom. */
+  focusY: number;
+  you: Box;
+  others: Box[];
+}
+
+/** Hero candidates; pick one with ?hero=<key> while choosing, then set DEFAULT_HERO. */
+const HEROES: Record<string, Hero> = {
+  crowd: {
+    src: "/landing/hero-crowd.jpg",
+    alt: "Guests at an evening event",
+    aspect: 1.5,
+    focusY: 0.62,
+    you: [84.1, 64.0, 89.8, 75.4],
+    others: [[46.5, 61.4, 51.9, 71.2], [62.2, 54.2, 67.2, 64.0], [34.1, 58.0, 38.9, 67.6], [95.5, 52.3, 99.4, 61.0], [17.9, 59.1, 22.2, 66.4]],
+  },
+  selfie: {
+    src: "/landing/hero-selfie-group.jpg",
+    alt: "Friends taking a group selfie at a party",
+    aspect: 1.776,
+    focusY: 0.5,
+    you: [66.1, 41.0, 77.5, 60.5],
+    others: [[45.0, 41.7, 58.1, 74.6], [19.3, 32.7, 32.1, 59.2], [33.1, 49.9, 41.2, 68.1], [53.8, 29.0, 60.1, 43.4], [39.3, 31.8, 44.5, 44.1]],
+  },
+  birthday: {
+    src: "/landing/hero-birthday-cake.jpg",
+    alt: "Friends in party hats around a birthday cake",
+    aspect: 1.776,
+    focusY: 0.5,
+    you: [71.6, 53.9, 79.4, 75.5],
+    others: [[40.2, 35.6, 49.2, 57.7], [27.4, 19.0, 36.8, 39.4], [53.3, 27.6, 62.2, 46.1], [25.4, 49.0, 33.5, 67.8], [62.7, 44.6, 70.4, 63.5]],
+  },
+  picnic: {
+    src: "/landing/hero-birthday-picnic.jpg",
+    alt: "Friends celebrating a birthday outdoors",
+    aspect: 1.776,
+    focusY: 0.4,
+    you: [63.4, 26.4, 68.3, 43.1],
+    others: [[31.2, 22.3, 36.9, 34.7], [52.7, 24.1, 57.0, 37.3], [10.9, 33.0, 15.0, 45.2]],
+  },
+  dance: {
+    src: "/landing/hero-dance-floor.jpg",
+    alt: "Friends dancing at a house party",
+    aspect: 1.453,
+    focusY: 0.35,
+    you: [57.4, 23.1, 60.6, 30.1],
+    others: [[47.6, 46.6, 54.3, 58.0], [9.4, 32.9, 14.0, 44.7], [34.7, 36.6, 38.5, 45.6], [29.5, 26.5, 33.6, 34.3], [13.5, 37.8, 16.9, 45.6]],
+  },
 };
+const DEFAULT_HERO = "dance";
 
-const FALLBACKS = [
-  "from-[#f6b8a8] via-[#e07a9f] to-[#6d5fa6]",
-  "from-[#ffd6a5] via-[#f4978e] to-[#b5179e]",
-  "from-[#a0c4ff] via-[#9b8cff] to-[#5b4fe0]",
-  "from-[#fbc2eb] via-[#c9a7f5] to-[#7d6bf5]",
-  "from-[#ffe29f] via-[#ffa99f] to-[#ff719a]",
-  "from-[#84fab0] via-[#8fd3f4] to-[#7d6bf5]",
-];
-
-function EventPhoto({ src, alt, i, className = "" }: { src: string; alt: string; i: number; className?: string }) {
-  const [failed, setFailed] = useState(false);
-  return (
-    <div className={`relative overflow-hidden bg-gradient-to-br ${FALLBACKS[i % FALLBACKS.length]} ${className}`}>
-      {failed ? (
-        <Crowd i={i} />
-      ) : (
-        <img src={src} alt={alt} loading="lazy" onError={() => setFailed(true)} className="absolute inset-0 size-full object-cover" />
-      )}
-    </div>
-  );
+function useHero(): Hero {
+  const key = new URLSearchParams(window.location.search).get("hero") ?? DEFAULT_HERO;
+  return HEROES[key] ?? HEROES[DEFAULT_HERO]!;
 }
 
-/** Placeholder silhouettes so a missing photo still reads as "people at an event". */
-function Crowd({ i }: { i: number }) {
-  const people = [
-    [18, 62, 11],
-    [42, 55, 13],
-    [68, 60, 12],
-    [86, 66, 10],
-  ];
-  return (
-    <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 size-full opacity-40" aria-hidden>
-      {people.map(([x, y, r], k) => (
-        <g key={k} fill="#fff" opacity={k === i % 4 ? 0.95 : 0.55}>
-          <circle cx={x} cy={y! - r! * 1.4} r={r! * 0.62} />
-          <path d={`M${x! - r! * 1.25} 100 C${x! - r! * 1.2} ${y! - r! * 0.3} ${x! + r! * 1.2} ${y! - r! * 0.3} ${x! + r! * 1.25} 100Z`} />
-        </g>
-      ))}
-    </svg>
-  );
-}
+const WALL = [
+  "dance-floor",
+  "toast-bar",
+  "wedding-group",
+  "birthday-cake",
+  "club-night",
+  "party-tent",
+  "selfie-group",
+  "toast-champagne",
+  "concert",
+  "wedding-dance",
+  "friends-laughing",
+  "birthday-picnic",
+  "dance-couple",
+].map((n) => `/landing/${n}.jpg`);
+
+
 
 export function Landing() {
   const { data: me } = useMe();
+  const { t } = useTranslation();
+  const SLOGANS = t("landing.slogans", { returnObjects: true }) as string[];
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
@@ -86,8 +107,8 @@ export function Landing() {
     setError(null);
     try {
       const res = await authClient.signIn.anonymous();
-      if (res.error) throw new Error(res.error.message ?? "Could not start the demo");
-      const album = await api<AlbumDto>("/albums", { method: "POST", json: { name: "My first event" } });
+      if (res.error) throw new Error(res.error.message ?? t("landing.demoError"));
+      const album = await api<AlbumDto>("/albums", { method: "POST", json: { name: t("landing.demoAlbumName"), sample: true } });
       await qc.invalidateQueries({ queryKey: ["me"] });
       navigate(`/app/albums/${album.id}`);
     } catch (e) {
@@ -97,193 +118,510 @@ export function Landing() {
   };
 
   return (
-    <div className="backdrop min-h-dvh p-3 sm:p-6 lg:p-10">
-      <div className="window mx-auto max-w-[1480px] overflow-hidden">
-        <header className="flex items-center justify-between border-b border-line px-6 py-5 sm:px-10">
+    <div className="min-h-dvh bg-white">
+      <div>
+        <header className="glass sticky top-0 z-40 flex items-center justify-between rounded-none px-6 py-3 shadow-none sm:px-10">
           <Logo />
           <nav className="flex items-center gap-2">
+            <a href="#pricing" className="btn btn-md btn-ghost hidden sm:inline-flex">
+              {t("landing.pricing.navLink")}
+            </a>
             {me && !me.isAnonymous ? (
-              <Link to="/app" className="focus-ring inline-flex h-10 items-center rounded-xl bg-primary px-4 text-sm font-medium text-white hover:bg-primary-hover">
-                Open dashboard
+              <Link to="/app" className="btn btn-md btn-primary">
+                {t("landing.openDashboard")}
               </Link>
             ) : (
               <>
-                <Link to="/sign-in" className="focus-ring inline-flex h-10 items-center rounded-xl px-4 text-sm font-medium text-ink hover:bg-canvas">
-                  Sign in
+                <Link to="/sign-in" className="btn btn-md btn-ghost">
+                  {t("common.signIn")}
                 </Link>
-                <Link to="/sign-up" className="focus-ring inline-flex h-10 items-center rounded-xl bg-primary px-4 text-sm font-medium text-white hover:bg-primary-hover">
-                  Sign up free
+                <Link to="/sign-up" className="btn btn-md btn-primary">
+                  {t("common.signUp")}
                 </Link>
+                <LanguageSwitcher />
               </>
             )}
           </nav>
         </header>
 
-        {/* Hero */}
-        <section className="grid items-center gap-12 px-6 py-14 sm:px-10 lg:grid-cols-[0.95fr_1.05fr] lg:py-20">
-          <div className="fade-up max-w-xl">
-            <Chip>For weddings, parties & events</Chip>
-            <h1 className="mt-5 text-5xl font-semibold leading-[1.05] tracking-[-0.03em] text-ink sm:text-6xl">
-              Stop scrolling.
-              <br />
-              <span className="bg-gradient-to-r from-[#ff6fb5] via-[#7d6bf5] to-[#3fb6f0] bg-clip-text text-transparent">Start spotting.</span>
-            </h1>
-            <p className="mt-6 text-lg leading-relaxed text-muted">
-              2,000 photos. One selfie. All of you. spot.me finds every photo you're in at the party, the wedding or the conference, so nobody has to
-              scroll through the whole album again.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <Button size="lg" onClick={tryDemo} loading={busy}>
-                Try it free, no signup <ArrowRight className="size-4" />
-              </Button>
-              <span className="text-sm text-muted">Demo album · up to 50 photos</span>
-            </div>
-            <div className="mt-4">
-              <ErrorNote error={error} />
-            </div>
-            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
-              {["Guests need no app or account", "Selfies are never stored", "Matches in under a second"].map((t) => (
-                <li key={t} className="flex items-center gap-1.5">
-                  <CheckCircle2 className="size-4 fill-ok text-white" /> {t}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <HeroWall />
-        </section>
-
-        {/* Scroll vs spot */}
-        <section className="border-t border-line bg-canvas/60 px-6 py-16 sm:px-10">
-          <div className="mx-auto max-w-3xl text-center">
-            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">You were there. We'll find you.</h2>
-            <p className="mt-3 text-lg text-muted">Nobody wants to scroll through 1,847 photos to find the three they're in.</p>
-          </div>
-          <div className="mx-auto mt-10 grid max-w-5xl gap-5 md:grid-cols-2">
-            <div className="rounded-[var(--radius-card)] border border-line bg-white p-6">
-              <p className="text-sm font-medium text-muted">The old way</p>
-              <p className="mt-1 text-xl font-semibold">Scroll, squint, repeat</p>
-              <div className="relative mt-5 h-56 overflow-hidden rounded-xl">
-                <div className="grid grid-cols-4 gap-1.5">
-                  {PHOTOS.wall.concat(PHOTOS.wall).map((p, i) => (
-                    <EventPhoto key={i} {...p} i={i} className="aspect-square rounded-md opacity-70 grayscale-[35%]" />
-                  ))}
-                </div>
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-white to-transparent" />
-                <span className="absolute right-3 top-3 rounded-md bg-night/80 px-2 py-1 text-xs font-medium text-white">Photo 412 of 1,847</span>
+        {/* ── Hero: the crowd, with spottie finding one guest ──────────────── */}
+        <section>
+          <div className="relative overflow-hidden bg-night">
+            <HeroPhoto />
+            <div className="pointer-events-none relative flex min-h-[600px] flex-col justify-center px-6 py-20 sm:px-10 lg:min-h-[min(82dvh,820px)] lg:max-w-[58%]">
+              <span className="glass-dark fade-up inline-flex w-fit items-center gap-2 rounded-full px-3 py-1 text-[13px] font-medium text-white">
+                <span className="size-1.5 rounded-full bg-primary" /> {t("landing.badge")}
+              </span>
+              <h1 className="fade-up mt-5 text-5xl font-extrabold leading-[0.98] tracking-[-0.02em] text-white sm:text-[80px]">
+                {t("landing.h1a")}
+                <br />
+                <span className="text-primary">{t("landing.h1b")}</span>
+              </h1>
+              <p className="fade-up mt-6 max-w-lg text-lg leading-relaxed text-white/80">
+                {t("landing.lead")}
+              </p>
+              <div className="pointer-events-auto fade-up mt-8 flex flex-wrap items-center gap-4">
+                <Button size="lg" onClick={tryDemo} loading={busy}>
+                  {t("landing.cta")} <ArrowRight className="size-4" />
+                </Button>
+                <a href="#how" className="btn btn-lg btn-night pointer-events-auto">
+                  {t("landing.howLink")}
+                </a>
               </div>
-            </div>
-            <div className="rounded-[var(--radius-card)] border border-line bg-white p-6">
-              <p className="text-sm font-medium text-primary">With spot.me</p>
-              <p className="mt-1 text-xl font-semibold">One selfie in, all your photos out</p>
-              <div className="mt-5 h-56 rounded-xl bg-night p-4">
-                <div className="flex items-center justify-between text-night-text">
-                  <span className="text-sm font-semibold">You're in 3 photos</span>
-                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1 text-xs font-medium text-night">
-                    <Download className="size-3.5" /> Download all
-                  </span>
-                </div>
-                <div className="mt-4 grid grid-cols-3 gap-2">
-                  {PHOTOS.wall.slice(1, 4).map((p, i) => (
-                    <EventPhoto key={i} {...p} i={i + 1} className="aspect-[4/5] rounded-md" />
-                  ))}
-                </div>
-                <p className="mt-3 flex items-center gap-1.5 text-xs text-night-muted">
-                  <CheckCircle2 className="size-3.5 text-ok" /> Found in 0.8 seconds
-                </p>
+              <p className="fade-up mt-3 text-sm text-white/65">{t("landing.demoNote")}</p>
+              <div className="mt-4 max-w-md">
+                <ErrorNote error={error} />
               </div>
+              <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/75">
+                {(t("landing.trust", { returnObjects: true }) as string[]).map((item) => (
+                  <li key={item} className="flex items-center gap-1.5">
+                    <CheckCircle2 className="size-4 text-primary" /> {item}
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </section>
 
-        {/* How it works */}
-        <section className="px-6 py-16 sm:px-10">
-          <div className="mx-auto max-w-3xl text-center">
-            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Your face is the search bar</h2>
-            <p className="mt-3 text-lg text-muted">From dance floor to download in three steps.</p>
-          </div>
-          <div className="mx-auto mt-10 grid max-w-5xl gap-5 md:grid-cols-3">
-            {[
-              [FolderInput, "1. Bring the photos", "Drag in the whole event, upload a zip, or import a Google Drive folder. Thousands at a time."],
-              [QrCode, "2. Share one link", "Put the QR code on the tables or the big screen, or drop the link in the group chat."],
-              [ScanFace, "3. Guests take a selfie", "Everyone gets only the photos they're in, ready to download. No app, no account."],
-            ].map(([Icon, title, body]) => {
-              const I = Icon as typeof ScanFace;
-              return (
-                <div key={title as string} className="rounded-[var(--radius-card)] border border-line bg-white p-6">
-                  <span className="grid size-10 place-items-center rounded-xl bg-primary-soft text-primary">
-                    <I className="size-5" strokeWidth={1.75} />
-                  </span>
-                  <h3 className="mt-4 font-semibold">{title as string}</h3>
-                  <p className="mt-1 text-[15px] text-muted">{body as string}</p>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Closing CTA over photos */}
-        <section className="relative overflow-hidden">
-          <div className="absolute inset-0 grid grid-cols-6 gap-1 opacity-90">
-            {PHOTOS.wall.map((p, i) => (
-              <EventPhoto key={i} {...p} i={i} className="h-full min-h-40" />
+        {/* ── Slogan marquee ───────────────────────────────────────────────── */}
+        <div className="overflow-hidden border-b border-line bg-white py-4" aria-hidden>
+          <div className="marquee flex w-max gap-10 whitespace-nowrap text-lg font-medium text-ink/70">
+            {[...SLOGANS, ...SLOGANS].map((s, i) => (
+              <span key={i} className="flex items-center gap-10">
+                {s}
+                <Mark className="size-5 opacity-80" />
+              </span>
             ))}
           </div>
-          <div className="absolute inset-0 bg-gradient-to-r from-[#2a1f5c]/90 via-[#4b3aa8]/80 to-[#2a1f5c]/90" />
-          <div className="relative mx-auto max-w-2xl px-6 py-20 text-center text-white">
-            <h2 className="text-3xl font-semibold tracking-tight sm:text-5xl">Party's over. Your photos aren't lost in the pile.</h2>
-            <p className="mt-4 text-lg text-white/80">Every guest. Every photo. Found.</p>
-            <Button size="lg" variant="white" className="mt-8" onClick={tryDemo} loading={busy}>
-              Try it free, no signup <ArrowRight className="size-4" />
-            </Button>
+        </div>
+
+        {/* ── Scroll vs spot ───────────────────────────────────────────────── */}
+        <section className="grid items-center gap-10 px-6 py-20 sm:px-10 lg:grid-cols-[1fr_1.15fr]">
+          <div className="max-w-lg">
+            <p className="text-sm font-semibold text-coral">{t("landing.scrollKicker")}</p>
+            <h2 className="mt-3 text-[44px] leading-[1.02]">
+              {t("landing.scrollTitle")}
+            </h2>
+            <p className="mt-5 text-lg text-muted">
+              {t("landing.scrollBody")}
+            </p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-[1fr_1fr]">
+            <EndlessScroll />
+            <FoundPanel />
+          </div>
+        </section>
+
+        {/* ── Events ───────────────────────────────────────────────────────── */}
+        <section className="bg-canvas/70 px-6 py-20 sm:px-10">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="text-[44px] leading-[1.02]">{t("landing.eventsTitle")}</h2>
+            <p className="mt-3 text-lg text-muted">{t("landing.eventsLead")}</p>
+          </div>
+          <div className="stagger mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              ["wedding-dance", "weddings"],
+              ["dance-floor", "parties"],
+              ["birthday-cake", "birthdays"],
+              ["concert", "festivals"],
+            ].map(([img, key]) => [img, t(`landing.events.${key}.title`), t(`landing.events.${key}.body`)]).map(([img, title, body]) => (
+              <article key={title} className="lift group relative aspect-[3/4] overflow-hidden rounded-[var(--radius-card)] bg-night">
+                <img src={`/landing/${img}.jpg`} alt="" loading="lazy" className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                <div className="absolute inset-0 bg-gradient-to-t from-night/85 via-night/10 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 p-5 text-white">
+                  <h3 className="text-2xl leading-tight">{title}</h3>
+                  <p className="mt-1 text-sm text-white/80">{body}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <Integrations />
+
+        {/* ── How it works ─────────────────────────────────────────────────── */}
+        <section id="how" className="scroll-mt-20 px-6 py-20 sm:px-10">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="text-[44px] leading-[1.02]">{t("landing.howTitle")}</h2>
+            <p className="mt-3 text-lg text-muted">{t("landing.howLead")}</p>
+          </div>
+          <div className="stagger mx-auto mt-12 grid max-w-6xl gap-5 md:grid-cols-3">
+            <Step n={1} icon={FolderInput} title={t("landing.steps.bring.title")} body={t("landing.steps.bring.body")}>
+              <div className="grid h-full grid-cols-3 grid-rows-2 gap-1.5">
+                {WALL.slice(0, 6).map((src) => (
+                  <img key={src} src={src} alt="" loading="lazy" className="size-full rounded-md object-cover" />
+                ))}
+              </div>
+            </Step>
+            <Step n={2} icon={QrCode} title={t("landing.steps.share.title")} body={t("landing.steps.share.body")}>
+              <div className="relative h-full overflow-hidden rounded-xl">
+                <img src="/landing/toast-champagne.jpg" alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
+                <div className="absolute inset-0 bg-night/35" />
+                <div className="absolute left-1/2 top-1/2 grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-2xl bg-white p-3 shadow-xl">
+                  <QrCode className="size-16 text-ink" strokeWidth={1.25} />
+                  <span className="mt-1 whitespace-nowrap text-[11px] font-semibold text-ink">spottie.app/a/emma-liam</span>
+                </div>
+              </div>
+            </Step>
+            <Step n={3} icon={ScanFace} title={t("landing.steps.selfie.title")} body={t("landing.steps.selfie.body")}>
+              <div className="h-full overflow-hidden rounded-xl">
+                <BoxedPhoto
+                  src="/landing/selfie-group.jpg"
+                  aspect={16 / 9}
+                  boxes={[{ box: [44.9, 41.7, 58.1, 74.7], label: t("landing.you") }, { box: [19.3, 32.8, 32.0, 59.3], muted: true }, { box: [66.1, 41.1, 77.3, 60.4], muted: true }]}
+                />
+              </div>
+            </Step>
+          </div>
+        </section>
+
+        <Pricing />
+
+        {/* ── Closing CTA ──────────────────────────────────────────────────── */}
+        <section className="bg-primary-soft px-6 py-20 sm:px-10">
+          <div className="mx-auto max-w-xl rounded-[32px] bg-white px-6 py-14 text-center shadow-[0_30px_80px_-40px_rgb(224_74_60/0.45)] sm:px-12">
+            <Mark className="mx-auto size-24" />
+            <div className="mt-6">
+              <h2 className="text-[40px] leading-[1.02] text-ink sm:text-5xl">{t("landing.closingTitle")}</h2>
+              <p className="mt-4 text-lg text-muted">{t("landing.closingLead")}</p>
+              <Button size="lg" className="mt-8" onClick={tryDemo} loading={busy}>
+                {t("landing.closingCta")} <ArrowRight className="size-4" />
+              </Button>
+            </div>
           </div>
         </section>
 
         <footer className="flex flex-wrap items-center justify-between gap-4 px-6 py-6 text-sm text-muted sm:px-10">
           <Logo className="scale-90" />
-          <span>Find yourself in every photo. Selfies are never stored.</span>
+          <span>{t("landing.footer")}</span>
         </footer>
       </div>
     </div>
   );
 }
 
-/** Photo wall with a magnifier "spotting" one guest (brand idea: search the crowd, find you). */
-function HeroWall() {
-  const tiles = PHOTOS.wall.slice(0, 9);
+/** Hero photo with detected-face boxes and a magnifier zoomed onto "you". */
+function HeroPhoto() {
+  const { t } = useTranslation();
+  const HERO = useHero();
+  const ref = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setSize({ w: e!.contentRect.width, h: e!.contentRect.height }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const [x1, y1, x2, y2] = HERO.you;
+  const cx = (x1 + x2) / 2;
+  const cy = (y1 + y2) / 2;
+  const lens = 184;
+  // Size the zoom so the face fills ~60% of the lens, whatever its size in the photo.
+  const faceW = size ? ((x2 - x1) / 100) * size.w : 1;
+  const zoom = Math.min(3.2, Math.max(1.3, (0.55 * lens) / faceW));
+
   return (
-    <div className="fade-up relative" style={{ animationDelay: "100ms" }}>
-      <div className="grid grid-cols-3 gap-3">
-        {tiles.map((p, i) => (
-          <EventPhoto
-            key={p.src}
-            {...p}
-            i={i}
-            className={`rounded-2xl ${i === 4 ? "aspect-[4/5] ring-4 ring-white shadow-xl shadow-[#4c2e8c]/30" : "aspect-[4/5] opacity-55 saturate-50"} ${i % 3 === 1 ? "translate-y-6" : ""}`}
+    // The image keeps its 3:2 ratio and is anchored so the lower crowd stays in view; overlays share its box.
+    <div
+      ref={ref}
+      className="absolute inset-x-0 top-1/2"
+      style={{ aspectRatio: String(HERO.aspect), transform: `translateY(-${Math.round(HERO.focusY * 100)}%)` }}
+    >
+      <img src={HERO.src} alt={t("landing.heroAlt")} className="absolute inset-0 size-full object-cover" />
+      {/* Darken under the headline; overlays below stay bright. */}
+      <div className="absolute inset-0 bg-gradient-to-r from-[#0d1526]/92 via-[#0d1526]/55 to-transparent" />
+      {HERO.others
+        .filter((b) => (b[0] + b[2]) / 2 > 50)
+        .map((b, i) => (
+          <FaceBox key={i} box={b} muted />
+        ))}
+      <FaceBox box={HERO.you} />
+      {size && (
+        <div
+          className="lens-pulse absolute hidden rounded-full border-[5px] border-white sm:block"
+          style={{
+            width: lens,
+            height: lens,
+            left: `calc(${cx}% - ${lens / 2}px - 150px)`,
+            top: cy < 45 ? `calc(${cy}% - ${lens / 2}px + 110px)` : `calc(${cy}% - ${lens / 2}px - 120px)`,
+            backgroundImage: `url(${HERO.src})`,
+            backgroundSize: `${size.w * zoom}px ${size.h * zoom}px`,
+            backgroundPosition: `${-(cx / 100) * size.w * zoom + lens / 2}px ${-(cy / 100) * size.h * zoom + lens / 2}px`,
+          }}
+          aria-hidden
+        >
+          <span
+            className={`absolute h-4 w-24 origin-left rounded-full bg-gradient-to-r from-white to-[#ffc7c0] shadow-lg ${
+              cy < 45 ? "-right-16 -top-3 -rotate-[38deg]" : "-bottom-5 -right-16 rotate-[38deg]"
+            }`}
           />
+          <span className="glass absolute left-[calc(100%+18px)] top-1/2 flex w-max -translate-y-1/2 items-center gap-2.5 rounded-2xl px-3.5 py-2.5">
+            <Mark className="size-6" />
+            <span className="leading-tight">
+              <span className="block text-sm font-semibold text-ink">{t("landing.foundYou", { count: 14 })}</span>
+              <span className="block text-xs text-muted">{t("landing.outOf", { total: fmt.n(1847), seconds: fmt.n(0.8) })}</span>
+            </span>
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Cover-fits a photo of known aspect while keeping face boxes aligned with it. */
+function BoxedPhoto({ src, aspect, boxes }: { src: string; aspect: number; boxes: { box: readonly number[]; label?: string; muted?: boolean }[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [wide, setWide] = useState(true);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setWide(e!.contentRect.width / e!.contentRect.height < aspect));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [aspect]);
+  return (
+    <div ref={ref} className="relative size-full overflow-hidden">
+      <div
+        className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 ${wide ? "h-full" : "w-full"}`}
+        style={{ aspectRatio: String(aspect) }}
+      >
+        <img src={src} alt="" loading="lazy" className="absolute inset-0 size-full" />
+        {boxes.map((b, i) => (
+          <FaceBox key={i} {...b} />
         ))}
       </div>
-
-      {/* Magnifier over the spotted photo */}
-      <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[38%]" aria-hidden>
-        <div className="relative">
-          <div className="size-40 rounded-full border-[6px] border-white/95 shadow-[0_10px_40px_rgba(76,46,140,0.45)] ring-2 ring-[#7d6bf5]/60 backdrop-brightness-110 sm:size-48" />
-          <div className="absolute -bottom-10 -right-10 h-5 w-20 origin-left rotate-45 rounded-full bg-gradient-to-r from-white to-[#e9e5ff] shadow-lg" />
-          <div className="absolute inset-[30%] rounded-lg border-2 border-white shadow-[0_0_0_9999px_rgba(0,0,0,0)]" />
-        </div>
-      </div>
-
-      <div className="absolute -bottom-6 left-2 flex items-center gap-3 rounded-2xl border border-line bg-white p-3 pr-5 shadow-xl shadow-[#4c2e8c]/15 sm:left-6">
-        <span className="grid size-11 place-items-center rounded-full bg-primary-soft">
-          <Mark className="size-7" />
-        </span>
-        <div>
-          <p className="text-[15px] font-semibold">Found you in 14 photos</p>
-          <p className="text-[13px] text-muted">out of 1,847 · 0.8s</p>
-        </div>
-      </div>
-      <div className="absolute -top-4 right-2 hidden items-center gap-2 rounded-xl border border-line bg-white px-3 py-2 text-[13px] text-muted shadow-lg sm:flex">
-        <Search className="size-4 text-primary" /> Scanning 1,847 faces…
-      </div>
     </div>
+  );
+}
+
+function FaceBox({ box, muted, label }: { box: readonly number[]; muted?: boolean; label?: string }) {
+  const [x1, y1, x2, y2] = box as [number, number, number, number];
+  return (
+    <span
+      className={`absolute rounded-md border-2 ${muted ? "border-white/45" : "border-primary shadow-[0_0_0_3px_rgba(255,111,97,0.3)]"}`}
+      style={{ left: `${x1}%`, top: `${y1}%`, width: `${x2 - x1}%`, height: `${y2 - y1}%` }}
+      aria-hidden
+    >
+      {label && <span className="absolute -top-6 left-0 rounded-md bg-primary px-1.5 py-0.5 text-[11px] font-bold text-white">{label}</span>}
+    </span>
+  );
+}
+
+function EndlessScroll() {
+  const { t } = useTranslation();
+  const cols = [WALL.slice(0, 7), WALL.slice(6).concat(WALL.slice(0, 1))];
+  return (
+    <div className="relative h-[460px] overflow-hidden rounded-[var(--radius-card)] border border-line bg-white p-3">
+      <div className="grid h-full grid-cols-2 gap-2">
+        {cols.map((col, c) => (
+          <div key={c} className="overflow-hidden">
+            <div className={`${c ? "scroll-up-slow" : "scroll-up"} space-y-2`}>
+              {[...col, ...col].map((src, i) => (
+                <img key={i} src={src} alt="" loading="lazy" className="aspect-[4/5] w-full rounded-lg object-cover opacity-80 saturate-[0.7]" />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-white to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-white to-transparent" />
+      <span className="absolute left-1/2 top-4 -translate-x-1/2 rounded-lg bg-night/85 px-2.5 py-1 text-xs font-medium text-white backdrop-blur">
+        {t("landing.photoOf", { n: fmt.n(412), total: fmt.n(1847) })}
+      </span>
+      <p className="absolute inset-x-0 bottom-4 text-center text-sm font-medium text-muted">{t("landing.scrollSquint")}</p>
+    </div>
+  );
+}
+
+function FoundPanel() {
+  const { t } = useTranslation();
+  const found = [
+    ["/landing/selfie-group.jpg", 16 / 9, [44.9, 41.7, 58.1, 74.7]],
+    ["/landing/birthday-cake.jpg", 16 / 9, [40.1, 35.6, 49.1, 57.8]],
+    ["/landing/friends-laughing.jpg", 3 / 2, [52.5, 39.6, 61.0, 53.8]],
+    ["/landing/dance-floor.jpg", 1600 / 1100, [47.6, 46.6, 54.2, 58.0]],
+  ] as const;
+  return (
+    <div className="flex h-[460px] flex-col rounded-[var(--radius-card)] bg-night p-4 text-night-text">
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="font-[family-name:var(--font-display)] text-[19px] font-bold leading-tight">{t("landing.youreIn", { count: 4 })}</p>
+          <p className="text-xs text-night-muted">{t("landing.foundByOne")}</p>
+        </div>
+        <span className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-2.5 py-1.5 text-xs font-semibold text-white">
+          <Download className="size-3.5" /> {t("landing.downloadAll")}
+        </span>
+      </div>
+      <div className="mt-4 grid flex-1 grid-cols-2 gap-2">
+        {found.map(([src, aspect, box]) => (
+          <div key={src} className="overflow-hidden rounded-lg">
+            <BoxedPhoto src={src} aspect={aspect} boxes={[{ box }]} />
+          </div>
+        ))}
+      </div>
+      <p className="mt-3 flex items-center gap-1.5 text-xs text-night-muted">
+        <CheckCircle2 className="size-3.5 text-ok" /> {t("landing.matchedIn", { seconds: fmt.n(0.8) })}
+      </p>
+    </div>
+  );
+}
+
+function Step({ n, icon: Icon, title, body, children }: { n: number; icon: typeof ScanFace; title: string; body: string; children: React.ReactNode }) {
+  const { t } = useTranslation();
+  return (
+    <div className="lift flex flex-col rounded-[var(--radius-card)] border border-line bg-white p-5">
+      <div className="h-48">{children}</div>
+      <div className="mt-5 flex items-center gap-2.5">
+        <span className="grid size-8 place-items-center rounded-xl bg-primary-soft text-coral">
+          <Icon className="size-4" strokeWidth={2} />
+        </span>
+        <span className="text-[13px] font-semibold text-coral">{t("landing.step", { n })}</span>
+      </div>
+      <h3 className="mt-2 text-[22px] leading-tight">{title}</h3>
+      <p className="mt-1 text-[15px] text-muted">{body}</p>
+    </div>
+  );
+}
+
+/**
+ * Where photos come from: every source here is implemented (apps/api/src/imports).
+ * Brand marks: Simple Icons (CC0), used to say "works with", which is not an endorsement.
+ */
+type Source = { key: string; icon: SimpleIcon | typeof FolderUp };
+
+const SOURCES: Source[] = [
+  { key: "drive", icon: siGoogledrive },
+  { key: "gphotos", icon: siGooglephotos },
+  { key: "dropbox", icon: siDropbox },
+  { key: "icloud", icon: siIcloud },
+  { key: "computer", icon: FolderUp },
+  { key: "zip", icon: FileArchive },
+];
+
+function SourceIcon({ icon }: { icon: Source["icon"] }) {
+  if ("path" in icon) {
+    return (
+      <svg viewBox="0 0 24 24" className="size-6" aria-hidden>
+        <path d={icon.path} fill={`#${icon.hex}`} />
+      </svg>
+    );
+  }
+  const I = icon;
+  return <I className="size-6 text-coral" strokeWidth={1.75} />;
+}
+
+function Integrations() {
+  const { t } = useTranslation();
+  return (
+    <section className="px-6 py-20 sm:px-10">
+      <div className="mx-auto grid max-w-6xl items-start gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+        <div>
+          <p className="text-sm font-semibold text-coral">{t("landing.integrations.kicker")}</p>
+          <h2 className="mt-3 text-[44px] leading-[1.02]">{t("landing.integrations.title")}</h2>
+          <p className="mt-4 text-lg text-muted">
+            {t("landing.integrations.body")}
+          </p>
+          <div className="mt-8 rounded-[var(--radius-card)] border border-line bg-white p-5">
+            <p className="text-sm font-medium text-ink">{t("landing.integrations.shareAnywhere")}</p>
+            <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-muted">
+              {[siWhatsapp, siInstagram].map((ic) => (
+                <span key={ic.slug} className="inline-flex items-center gap-2 rounded-lg bg-canvas px-3 py-1.5">
+                  <svg viewBox="0 0 24 24" className="size-4" aria-hidden>
+                    <path d={ic.path} fill={`#${ic.hex}`} />
+                  </svg>
+                  {ic.title}
+                </span>
+              ))}
+              <span className="inline-flex items-center gap-2 rounded-lg bg-canvas px-3 py-1.5">
+                <QrCode className="size-4 text-ink" /> {t("landing.integrations.qr")}
+              </span>
+            </div>
+          </div>
+        </div>
+        <div className="stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {SOURCES.map((src) => (
+            <div key={src.key} className="lift rounded-2xl border border-line bg-white p-4">
+              <span className="grid size-11 place-items-center rounded-xl bg-canvas">
+                <SourceIcon icon={src.icon} />
+              </span>
+              <p className="mt-4 font-semibold text-ink">{t(`landing.integrations.sources.${src.key}.name`)}</p>
+              <p className="mt-0.5 text-[13px] text-muted">{t(`landing.integrations.sources.${src.key}.note`)}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Free with limits, or Pro for full access with storage you can grow (packages/shared/src/plans.ts). */
+function Pricing() {
+  const { t } = useTranslation();
+  const free = PLAN_LIMITS.FREE;
+  const pro = PLAN_LIMITS.PRO;
+  const storage = fmt.n(PLAN_PRICING.PRO.storageGb);
+  const freeFeatures = t("landing.pricing.free.features", { returnObjects: true, albums: fmt.n(free.albums), photos: fmt.n(free.photosPerAlbum) }) as string[];
+  const proFeatures = t("landing.pricing.pro.features", { returnObjects: true, photos: fmt.n(pro.photosPerAlbum), storage }) as string[];
+  const Price = ({ eur, dark }: { eur: number; dark?: boolean }) => (
+    <p className="mt-5 flex items-baseline gap-1.5">
+      <span className="font-[family-name:var(--font-display)] text-5xl font-extrabold leading-none tracking-[-0.02em]">{fmt.eur(eur)}</span>
+      <span className={`text-[15px] ${dark ? "text-white/60" : "text-muted"}`}>{t("landing.pricing.perMonth")}</span>
+    </p>
+  );
+  return (
+    <section id="pricing" className="scroll-mt-20 bg-canvas/70 px-6 py-20 sm:px-10">
+      <div className="mx-auto max-w-2xl text-center">
+        <p className="text-sm font-semibold text-coral">{t("landing.pricing.kicker")}</p>
+        <h2 className="mt-3 text-[44px] leading-[1.02]">{t("landing.pricing.title")}</h2>
+        <p className="mt-3 text-lg text-muted">{t("landing.pricing.lead")}</p>
+      </div>
+      <div className="mx-auto mt-12 grid max-w-4xl gap-5 md:grid-cols-2">
+        <div className="flex flex-col rounded-[28px] border border-line bg-white p-7">
+          <h3 className="text-2xl leading-tight">{t("landing.pricing.free.name")}</h3>
+          <p className="mt-1 text-[15px] text-muted">{t("landing.pricing.free.note")}</p>
+          <Price eur={PLAN_PRICING.FREE.eurPerMonth} />
+          <ul className="mt-6 flex-1 space-y-3 text-[15px]">
+            {freeFeatures.map((f) => (
+              <li key={f} className="flex gap-2.5">
+                <Check className="mt-0.5 size-[18px] shrink-0 text-coral" strokeWidth={2.5} /> {f}
+              </li>
+            ))}
+          </ul>
+          <Link to="/sign-up" className="btn btn-lg btn-secondary mt-8 w-full">
+            {t("landing.pricing.free.cta")}
+          </Link>
+        </div>
+
+        <div className="peek relative flex flex-col overflow-hidden rounded-[28px] bg-ink p-7 pb-16 text-white">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-2xl leading-tight">{t("landing.pricing.pro.name")}</h3>
+            <span className="rounded-full bg-primary px-2.5 py-1 text-xs font-bold">{t("landing.pricing.pro.badge")}</span>
+          </div>
+          <p className="mt-1 text-[15px] text-white/65">{t("landing.pricing.pro.note")}</p>
+          <Price eur={PLAN_PRICING.PRO.eurPerMonth} dark />
+          <ul className="mt-6 flex-1 space-y-3 text-[15px]">
+            {proFeatures.map((f) => (
+              <li key={f} className="flex gap-2.5">
+                <Check className="mt-0.5 size-[18px] shrink-0 text-primary" strokeWidth={2.5} /> {f}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 flex items-start gap-2.5 rounded-2xl bg-white/[0.07] px-3.5 py-3 text-[14px] text-white/80">
+            <HardDrive className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={2} />
+            {t("landing.pricing.pro.moreSpace", { storage })}
+          </p>
+          <a href="mailto:hello@spotme.app?subject=spottie%20Pro" className="btn btn-lg btn-primary relative z-10 mt-6 w-full">
+            {t("landing.pricing.pro.cta")} <ArrowRight className="size-4" />
+          </a>
+          {/* The logo's face peeking up from the bottom of the Pro card. */}
+          <span className="peek-face pointer-events-none absolute -bottom-12 left-1/2 size-24 -translate-x-1/2 rounded-full bg-primary" aria-hidden>
+            <span className="absolute left-[28%] top-[15%] size-3 rounded-full bg-ink" />
+            <span className="absolute right-[28%] top-[15%] size-3 rounded-full bg-ink" />
+          </span>
+        </div>
+      </div>
+    </section>
   );
 }

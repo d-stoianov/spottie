@@ -8,7 +8,9 @@
     "build": "tsup",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
-    "storage:cors": "tsx --env-file=../../.env src/scripts/storage-cors.ts"
+    "storage:cors": "tsx --env-file=../../.env src/scripts/storage-cors.ts",
+    "samples:upload": "tsx --env-file=../../.env src/scripts/samples.ts",
+    "email:preview": "tsx src/scripts/email-preview.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1193.0",

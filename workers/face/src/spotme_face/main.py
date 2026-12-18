@@ -13,6 +13,7 @@ from fastapi.concurrency import run_in_threadpool
 from . import jobs, process
 from .db import pool
 from .engine import FaceEngine, UnreadableImage, decode
+from .moderation import ContentFilter
 from .settings import settings
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -26,11 +27,12 @@ stop = threading.Event()
 async def lifespan(_: FastAPI):
     pool.open()
     engine = await run_in_threadpool(FaceEngine)
+    content_filter = await run_in_threadpool(ContentFilter) if settings.nsfw_filter else None
     state["engine"] = engine
     threads = [
         threading.Thread(
             target=jobs.run_loop,
-            args=(process.QUEUE, lambda p: process.process_photo(engine, p), process.on_final_failure, stop),
+            args=(process.QUEUE, lambda p: process.process_photo(engine, p, content_filter), process.on_final_failure, stop),
             name=f"face-job-{i}",
             daemon=True,
         )

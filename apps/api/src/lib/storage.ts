@@ -1,4 +1,5 @@
 import {
+  CopyObjectCommand,
   DeleteObjectsCommand,
   GetObjectCommand,
   HeadObjectCommand,
@@ -32,6 +33,7 @@ const Bucket = env.S3_BUCKET;
 export const keys = {
   photo: (albumId: string, photoId: string, ext: string) => `albums/${albumId}/photos/${photoId}${ext}`,
   albumPrefix: (albumId: string) => `albums/${albumId}/`,
+  cover: (albumId: string, id: string, ext: string) => `albums/${albumId}/cover-${id}${ext}`,
   importUpload: (userId: string, id: string) => `imports/${userId}/${id}.zip`,
 };
 
@@ -79,6 +81,22 @@ export async function deleteKeys(list: string[]) {
     if (!chunk.length) continue;
     await s3.send(new DeleteObjectsCommand({ Bucket, Delete: { Objects: chunk.map((Key) => ({ Key })), Quiet: true } }));
   }
+}
+
+export async function listKeys(prefix: string) {
+  const out: { key: string; size: number }[] = [];
+  let token: string | undefined;
+  do {
+    const res = await s3.send(new ListObjectsV2Command({ Bucket, Prefix: prefix, ContinuationToken: token }));
+    for (const o of res.Contents ?? []) if (o.Key) out.push({ key: o.Key, size: o.Size ?? 0 });
+    token = res.IsTruncated ? res.NextContinuationToken : undefined;
+  } while (token);
+  return out;
+}
+
+/** Server-side copy inside the bucket (no download/upload round trip). */
+export async function copyObject(from: string, to: string) {
+  await s3.send(new CopyObjectCommand({ Bucket, CopySource: `${Bucket}/${from.split("/").map(encodeURIComponent).join("/")}`, Key: to }));
 }
 
 export async function deletePrefix(prefix: string) {

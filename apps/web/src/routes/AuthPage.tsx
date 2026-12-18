@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
@@ -6,6 +7,7 @@ import { authClient } from "@/lib/auth";
 import { useMe } from "@/lib/queries";
 
 export function AuthPage({ mode }: { mode: "sign-in" | "sign-up" }) {
+  const { t } = useTranslation();
   const { data: me } = useMe();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -25,7 +27,7 @@ export function AuthPage({ mode }: { mode: "sign-in" | "sign-up" }) {
       ? await authClient.signUp.email({ name: name || email.split("@")[0]!, email, password })
       : await authClient.signIn.email({ email, password });
     setBusy(false);
-    if (res.error) return setError(res.error.message ?? "Something went wrong");
+    if (res.error) return setError(res.error.message ?? t("common.somethingWrong"));
     await qc.invalidateQueries();
     navigate("/app");
   };
@@ -37,13 +39,13 @@ export function AuthPage({ mode }: { mode: "sign-in" | "sign-up" }) {
         <Link to="/" className="focus-ring mb-8 inline-flex rounded-lg">
           <Logo />
         </Link>
-        <h1 className="text-2xl font-semibold">{signUp ? "Create your account" : "Welcome back"}</h1>
+        <h1 className="text-2xl font-semibold">{signUp ? t("auth.createTitle") : t("auth.welcomeBack")}</h1>
         <p className="mb-6 mt-1 text-sm text-muted">
           {signUp
             ? me?.isAnonymous
-              ? "Your demo album will move to your new account."
-              : "Free: 3 albums, 500 photos each, bulk imports."
-            : "Sign in to manage your albums."}
+              ? t("auth.demoMoves")
+              : t("auth.freePitch")
+            : t("auth.signInHint")}
         </p>
         {me?.googleEnabled && (
           <>
@@ -52,36 +54,36 @@ export function AuthPage({ mode }: { mode: "sign-in" | "sign-up" }) {
               className="w-full"
               onClick={() => authClient.signIn.social({ provider: "google", callbackURL: "/app" })}
             >
-              <GoogleIcon /> Continue with Google
+              <GoogleIcon /> {t("auth.google")}
             </Button>
             <div className="my-5 flex items-center gap-3 text-xs text-muted">
-              <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
+              <span className="h-px flex-1 bg-line" /> {t("auth.or")} <span className="h-px flex-1 bg-line" />
             </div>
           </>
         )}
         <form onSubmit={submit} className="space-y-4">
-          {signUp && <Input label="Name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />}
-          <Input label="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+          {signUp && <Input label={t("auth.name")} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />}
+          <Input label={t("auth.email")} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
           <Input
-            label="Password"
+            label={t("auth.password")}
             type="password"
             required
             minLength={8}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             autoComplete={signUp ? "new-password" : "current-password"}
-            hint={signUp ? "At least 8 characters" : undefined}
+            hint={signUp ? t("auth.passwordHint") : undefined}
           />
           <ErrorNote error={error} />
           <Button type="submit" className="w-full" loading={busy}>
-            {signUp ? "Create account" : "Sign in"}
+            {signUp ? t("auth.createAccount") : t("common.signIn")}
           </Button>
         </form>
       </div>
       <p className="mt-6 text-center text-sm text-ink/70">
-        {signUp ? "Already have an account? " : "New to spot.me? "}
+        {signUp ? t("auth.haveAccount") : t("auth.newHere")}{" "}
         <Link to={signUp ? "/sign-in" : "/sign-up"} className="focus-ring rounded font-medium text-ink underline underline-offset-4">
-          {signUp ? "Sign in" : "Create one"}
+          {signUp ? t("common.signIn") : t("auth.createOne")}
         </Link>
       </p>
       </div>

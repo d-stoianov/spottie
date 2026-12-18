@@ -1,5 +1,6 @@
 import type { Album, Import, Photo } from "@spotme/db";
 import type { AlbumDto, AlbumStats, ImportDto, PhotoDto } from "@spotme/shared";
+import type { ResolvedCover } from "./albums";
 import { presignGet } from "./storage";
 
 export async function photoDto(p: Photo): Promise<PhotoDto> {
@@ -20,10 +21,11 @@ export async function photoDto(p: Photo): Promise<PhotoDto> {
     thumbUrl: thumbUrl ?? url,
     error: p.error,
     createdAt: p.createdAt.toISOString(),
+    takenAt: p.takenAt?.toISOString() ?? null,
   };
 }
 
-export async function albumDto(a: Album, stats: AlbumStats, cover: Photo | null): Promise<AlbumDto> {
+export async function albumDto(a: Album, stats: AlbumStats, cover: ResolvedCover | null): Promise<AlbumDto> {
   return {
     id: a.id,
     slug: a.slug,
@@ -33,7 +35,10 @@ export async function albumDto(a: Album, stats: AlbumStats, cover: Photo | null)
     isPublic: a.isPublic,
     matchThreshold: a.matchThreshold,
     matchCount: a.matchCount,
-    coverUrl: cover ? await presignGet(cover.thumbKey ?? cover.storageKey) : null,
+    coverUrl: cover ? await presignGet(cover.key) : null,
+    coverSource: cover?.source ?? null,
+    bannerUrl: cover ? await presignGet(cover.fullKey) : null,
+    coverPhotoId: a.coverPhotoId,
     createdAt: a.createdAt.toISOString(),
     stats,
   };

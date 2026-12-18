@@ -1,0 +1,540 @@
+{
+  "meta": {
+    "title": "spottie: encuéntrate en cada foto del evento",
+    "description": "Deja el scroll. Encuéntrate. Los invitados se hacen un selfie y reciben todas las fotos del evento en las que salen."
+  },
+  "common": {
+    "seeAll": "Ver todo",
+    "language": "Idioma",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "signIn": "Iniciar sesión",
+    "signUp": "Regístrate gratis",
+    "signOut": "Cerrar sesión",
+    "support": "Ayuda",
+    "createFreeAccount": "Crear cuenta gratis",
+    "upgradeNow": "Mejorar ahora",
+    "connected": "Conectado",
+    "connect": "Conectar",
+    "back": "Atrás",
+    "close": "Cerrar",
+    "download": "Descargar",
+    "tryAgain": "Reintentar",
+    "somethingWrong": "Algo salió mal"
+  },
+  "time": {
+    "today": "Hoy",
+    "daysLeft_one": "Queda {{count, number}} día",
+    "daysLeft_many": "Quedan {{count, number}} días",
+    "daysLeft_other": "Quedan {{count, number}} días",
+    "daysAgo_one": "Hace {{count, number}} día",
+    "daysAgo_many": "Hace {{count, number}} días",
+    "daysAgo_other": "Hace {{count, number}} días"
+  },
+  "nav": {
+    "dashboard": "Panel",
+    "albums": "Álbumes",
+    "settings": "Ajustes"
+  },
+  "shell": {
+    "keepAlbum": "Conserva tu álbum",
+    "demoLimited": "La demo tiene un límite de {{count, number}} fotos",
+    "upgradeToPro": "Pásate a Pro",
+    "proPitch": "Acceso completo, {{storage}} GB, {{price}}/mes",
+    "searchAlbums": "Buscar álbumes",
+    "newAlbum": "Nuevo álbum",
+    "guest": "Invitado",
+    "demoAccount": "Cuenta demo",
+    "proPlan": "Plan Pro",
+    "freePlan": "Plan gratis",
+    "notSaved": "Aún sin guardar"
+  },
+  "status": {
+    "PENDING_UPLOAD": "Subiendo",
+    "QUEUED": "En cola",
+    "PROCESSING": "Analizando",
+    "NO_FACES": "Sin caras",
+    "DUPLICATE": "Duplicada",
+    "NSFW": "Oculta · NSFW",
+    "FAILED": "Error",
+    "faces_one": "{{count, number}} cara",
+    "faces_many": "{{count, number}} caras",
+    "faces_other": "{{count, number}} caras"
+  },
+  "albumTile": {
+    "searches_one": "{{count, number}} búsqueda",
+    "searches_many": "{{count, number}} búsquedas",
+    "searches_other": "{{count, number}} búsquedas",
+    "scanning": "Analizando",
+    "photos_one": "{{count, number}} foto",
+    "photos_many": "{{count, number}} fotos",
+    "photos_other": "{{count, number}} fotos",
+    "empty": "Vacío"
+  },
+  "upload": {
+    "title": "Subir fotos",
+    "leftOnPlan": "Te quedan {{count, number}} en tu plan",
+    "uploading": "Subiendo {{done}} de {{total}}",
+    "keepOpen": "Mantén esta pestaña abierta hasta que termine la subida. El análisis de caras sigue en segundo plano.",
+    "dropHere": "Arrastra fotos o carpetas aquí",
+    "formats": "JPEG, PNG, WebP, HEIC · hasta 40 MB cada una",
+    "folder": "Carpeta",
+    "addPhotos": "Añadir fotos",
+    "uploaded_one": "{{count, number}} foto subida.",
+    "uploaded_many": "{{count, number}} fotos subidas.",
+    "uploaded_other": "{{count, number}} fotos subidas.",
+    "skipped": "{{count, number}} omitidas",
+    "unsupported": "Solo se admiten fotos JPEG, PNG, WebP y HEIC de menos de 40 MB.",
+    "failed": "Error al subir",
+    "corsError": "Error al subir: problema de red o de CORS del almacenamiento"
+  },
+  "share": {
+    "title": "Enlace para invitados",
+    "hint": "Los invitados lo abren, se hacen un selfie y reciben sus fotos.",
+    "off": "El enlace está desactivado en los ajustes.",
+    "copied": "Copiado",
+    "copy": "Copiar enlace",
+    "open": "Abrir",
+    "qr": "QR",
+    "qrAlt": "Código QR del enlace para invitados",
+    "changeBanner": "Cambiar banner",
+    "poster": "Descargar póster QR",
+    "posterTagline": "Hazte un selfie. Llévate cada foto en la que sales.",
+    "posterSteps": "Escanea · Hazte un selfie · Descarga tus fotos"
+  },
+  "selfie": {
+    "alt": "Tu selfie",
+    "cameraUnavailable": "Cámara no disponible. Sube un selfie.",
+    "lookStraight": "Mira de frente a la cámara con buena luz.",
+    "take": "Hacer selfie",
+    "retake": "Repetir",
+    "useCamera": "Usar cámara",
+    "upload": "Subir",
+    "privacy": "Tu selfie se usa una sola vez para encontrarte y luego se borra."
+  },
+  "imports": {
+    "title": "Importar",
+    "locked": "Trae fotos de Google Drive, Google Photos, Dropbox, iCloud, un archivo zip o una lista de enlaces. Las importaciones masivas vienen con la cuenta gratis, y tu álbum demo se pasa a ella al registrarte.",
+    "tabs": {
+      "drive": "Google Drive",
+      "gphotos": "Google Photos",
+      "dropbox": "Dropbox",
+      "icloud": "iCloud",
+      "zip": "Zip",
+      "links": "Enlaces"
+    },
+    "dropboxHelp": "Pega el enlace de una carpeta o foto compartida de Dropbox. Se incluyen las subcarpetas.",
+    "icloudHelp": "Pega el enlace de un Álbum compartido de iCloud (activa “Sitio web público” en los ajustes del álbum).",
+    "waiting": "Esperando para empezar…",
+    "imported": "{{count, number}} importadas",
+    "importedOf": "{{count, number}} importadas de {{total}}",
+    "skipped": "{{count, number}} omitidas",
+    "failed": "{{count, number}} con error",
+    "googleNotConfigured": "El inicio de sesión con Google no está configurado en este servidor (GOOGLE_CLIENT_ID).",
+    "driveConnectHint": "Conecta Google Drive una vez y pega el enlace de cualquier carpeta. Se incluyen las subcarpetas.",
+    "connectDrive": "Conectar Google Drive",
+    "importFolder": "Importar carpeta",
+    "zipHelp": "Sube un .zip de fotos (hasta 5 GB). Lo descomprimimos en el servidor, carpetas incluidas.",
+    "uploadingPct": "Subiendo {{pct}} %",
+    "chooseZip": "Elegir archivo zip",
+    "linksPlaceholder": "Una URL de imagen por línea",
+    "importLinks_one": "Importar {{count, number}} enlace",
+    "importLinks_many": "Importar {{count, number}} enlaces",
+    "importLinks_other": "Importar {{count, number}} enlaces",
+    "importLinksEmpty": "Importar enlaces",
+    "import": "Importar",
+    "photosConnectHint": "Conecta Google Photos y elige las fotos o álbumes que quieres importar en el selector de Google.",
+    "connectPhotos": "Conectar Google Photos",
+    "photosTimeout": "El selector de Google Photos caducó. Inténtalo de nuevo.",
+    "photosHelp": "Elige fotos o álbumes completos en Google Photos (hasta 2000 a la vez). La importación empieza en cuanto pulses Listo.",
+    "photosWaiting": "Esperando tu selección…",
+    "photosChoose": "Elegir de Google Photos"
+  },
+  "library": {
+    "all": "Todas las fotos",
+    "issues": "Requiere atención",
+    "title": "Biblioteca",
+    "summary": "{{photos}} fotos, {{faces}} caras",
+    "retryTitle": "Reintentar fotos con error",
+    "retry": "Reintentar {{count, number}}",
+    "addPhotos": "Añadir fotos",
+    "uploadPhotos": "Subir fotos",
+    "uploadFolder": "Subir carpeta",
+    "empty": "Aún no hay fotos. Sube o importa para empezar.",
+    "noIssues": "Nada requiere atención.",
+    "showMore": "Ver más (quedan {{count, number}})",
+    "hiddenTitle": "Ocultada por el filtro de contenido",
+    "hiddenBody": "Parece que esta foto contiene desnudos. Los invitados no pueden verla ni aparecer en ella.",
+    "showOriginal": "Ver original",
+    "uploadDate": "Fecha de subida",
+    "faces": "Caras",
+    "formatSize": "Formato y tamaño",
+    "error": "Error",
+    "useAsCover": "Usar como portada",
+    "deletePhoto": "Eliminar foto",
+    "counter": "{{n}} de {{total}}",
+    "info": "Información",
+    "prev": "Foto anterior",
+    "next": "Foto siguiente",
+    "size": "Tamaño de las fotos",
+    "sizes": {
+      "0": "Pequeño",
+      "1": "Mediano",
+      "2": "Grande"
+    },
+    "sort": {
+      "label": "Ordenar fotos",
+      "taken": {
+        "label": "Más antiguas primero",
+        "hint": "Por hora de captura, como pasó el evento"
+      },
+      "taken-desc": {
+        "label": "Más recientes primero",
+        "hint": "Por hora de captura"
+      },
+      "uploaded": {
+        "label": "Añadidas recientemente",
+        "hint": "Por hora de subida"
+      }
+    },
+    "captureTime": "Hora de captura",
+    "noCaptureTime": "Sin hora de captura",
+    "cover": "Portada",
+    "select": "Seleccionar",
+    "emptyTitle": "Aún no hay fotos",
+    "loadingMore": "Cargando más…",
+    "clearSelection": "Quitar selección",
+    "open": "Abrir biblioteca",
+    "selected_one": "{{count, number}} seleccionada",
+    "selected_many": "{{count, number}} seleccionadas",
+    "selected_other": "{{count, number}} seleccionadas",
+    "deleteConfirm_one": "Eliminar {{count, number}} foto",
+    "deleteConfirm_many": "Eliminar {{count, number}} fotos",
+    "deleteConfirm_other": "Eliminar {{count, number}} fotos"
+  },
+  "dashboard": {
+    "firstTitle": "Crea tu primer álbum",
+    "firstBody": "Añade las fotos del evento, comparte un enlace y cada invitado encuentra sus fotos con un selfie.",
+    "yourAlbums": "Tus álbumes",
+    "guestSearches": "Búsquedas de invitados",
+    "library": "Biblioteca",
+    "searches": "búsquedas",
+    "stat": {
+      "photos": "Fotos",
+      "faces": "Caras indexadas",
+      "scanning": "Analizando ahora",
+      "albums": "Álbumes"
+    },
+    "planUsage": "Álbum más grande vs. plan",
+    "recentImports": "Importaciones recientes",
+    "noImports": "Importa desde Google Drive, Google Photos, Dropbox, iCloud, un zip o enlaces desde cualquier álbum.",
+    "alerts": "Alertas",
+    "noAlerts": "Nada requiere tu atención.",
+    "alert": {
+      "failed_one": "{{count, number}} foto no se pudo procesar",
+      "failed_many": "{{count, number}} fotos no se pudieron procesar",
+      "failed_other": "{{count, number}} fotos no se pudieron procesar",
+      "flagged_one": "El filtro de contenido ocultó {{count, number}} foto",
+      "flagged_many": "El filtro de contenido ocultó {{count, number}} fotos",
+      "flagged_other": "El filtro de contenido ocultó {{count, number}} fotos",
+      "duplicates_one": "{{count, number}} duplicada omitida",
+      "duplicates_many": "{{count, number}} duplicadas omitidas",
+      "duplicates_other": "{{count, number}} duplicadas omitidas",
+      "linkOff": "El enlace para invitados está desactivado",
+      "ready": "Listo para los invitados"
+    }
+  },
+  "albums": {
+    "title": "Álbumes",
+    "quota": "{{used}} de {{limit}} en tu plan",
+    "unlimited": "ilimitados",
+    "matching": "que coinciden con “{{q}}”",
+    "limitReached": "Has alcanzado el límite de álbumes de tu plan",
+    "noneFound": "No se encontraron álbumes.",
+    "demoLimit": "La demo incluye un álbum. Crea una cuenta gratis para tener hasta 3.",
+    "planLimit": "Tu plan incluye {{count, number}} álbumes. Pásate a Pro para tener álbumes ilimitados.",
+    "newAlbum": "Nuevo álbum",
+    "name": "Nombre",
+    "namePlaceholder": "Boda de Lucía y Mateo",
+    "eventDate": "Fecha del evento",
+    "create": "Crear álbum"
+  },
+  "album": {
+    "notFound": "Álbum no encontrado",
+    "settings": "Ajustes del álbum",
+    "overview": "Resumen",
+    "scanningPhotos": "Analizando {{count, number}} fotos",
+    "faceScan": "Análisis de caras",
+    "stat": {
+      "photos": "Fotos",
+      "ofLimit": "de {{limit}}",
+      "faces": "Caras",
+      "inPhotos": "en {{count, number}} fotos",
+      "searches": "Búsquedas de invitados",
+      "linkActive": "enlace activo",
+      "linkOff": "enlace desactivado",
+      "issues": "Incidencias",
+      "hiddenNsfw": "{{count, number}} ocultas por NSFW",
+      "withoutFaces": "{{count, number}} sin caras"
+    },
+    "name": "Nombre",
+    "linkActive": "Enlace para invitados activo",
+    "linkActiveHint": "Desactívalo para detener nuevas búsquedas.",
+    "strictness": "Exigencia de coincidencia",
+    "moreResults": "Más resultados",
+    "fewerFalse": "Menos falsos positivos",
+    "deleteAll": "Eliminar el álbum y todas las fotos",
+    "deleteAsk": "Eliminar álbum…",
+    "saveChanges": "Guardar cambios"
+  },
+  "settings": {
+    "title": "Ajustes",
+    "account": "Cuenta",
+    "notSavedHint": "Sin guardar. Crea una cuenta para conservar tu álbum.",
+    "plan": "Plan",
+    "tier": {
+      "DEMO": "Demo",
+      "FREE": "Gratis",
+      "PRO": "Pro"
+    },
+    "albums_one": "{{count, number}} álbum",
+    "albums_many": "{{count, number}} álbumes",
+    "albums_other": "{{count, number}} álbumes",
+    "unlimitedAlbums": "Álbumes ilimitados",
+    "photosPerAlbum": "{{count, number}} fotos por álbum",
+    "importsAll": "Importación desde Google Drive, Google Photos, Dropbox, iCloud, zip y enlaces",
+    "browserOnly": "Solo subidas desde el navegador",
+    "unlimitedSearches": "Búsquedas con selfie ilimitadas para invitados",
+    "pro": "Pro",
+    "proPitch": "{{price}}/mes: acceso completo con {{storage}} GB de almacenamiento. ¿Necesitas más? Amplía el espacio cuando quieras.",
+    "sources": "Fuentes conectadas",
+    "notConfigured": "No configurado en este servidor.",
+    "photosConnected": "Conectado: elige fotos de cualquier álbum.",
+    "photosConnect": "Conéctalo para importar las fotos que elijas.",
+    "driveConnected": "Conectado: importa cualquier carpeta a la que tengas acceso.",
+    "driveConnect": "Conéctalo para importar carpetas."
+  },
+  "auth": {
+    "createTitle": "Crea tu cuenta",
+    "welcomeBack": "Hola de nuevo",
+    "demoMoves": "Tu álbum demo pasará a tu nueva cuenta.",
+    "freePitch": "Gratis: 3 álbumes, 500 fotos cada uno, importaciones masivas.",
+    "signInHint": "Inicia sesión para gestionar tus álbumes.",
+    "google": "Continuar con Google",
+    "or": "o",
+    "name": "Nombre",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "passwordHint": "Al menos 8 caracteres",
+    "createAccount": "Crear cuenta",
+    "haveAccount": "¿Ya tienes cuenta?",
+    "newHere": "¿Nuevo en spottie?",
+    "createOne": "Crea una"
+  },
+  "notFound": {
+    "title": "Aquí no hay nada",
+    "body": "Puede que este enlace haya caducado o que se haya desactivado el enlace para invitados del álbum.",
+    "home": "Ir al inicio"
+  },
+  "guest": {
+    "photos_one": "{{count, number}} foto",
+    "photos_many": "{{count, number}} fotos",
+    "photos_other": "{{count, number}} fotos",
+    "defaultIntro": "Hazte un selfie para encontrar todas las fotos en las que sales.",
+    "looking": "Buscando entre {{count, number}} fotos…",
+    "found_one": "Sales en {{count, number}} foto",
+    "found_many": "Sales en {{count, number}} fotos",
+    "found_other": "Sales en {{count, number}} fotos",
+    "noMatches": "Sin coincidencias",
+    "foundBy": "Encontradas con tu selfie",
+    "downloadAll": "Descargar todo",
+    "notFoundTitle": "Todavía no te hemos encontrado",
+    "notFoundBody": "Prueba con un selfie de frente a la cámara y con buena luz. Puede que aún se estén subiendo fotos, así que vuelve más tarde.",
+    "sort": {
+      "label": "Ordenar",
+      "bestMatch": "Mejor coincidencia",
+      "inOrder": "En orden"
+    }
+  },
+  "errors": {
+    "WORKER_STARTING": "El reconocimiento facial se está iniciando. Inténtalo de nuevo en un minuto.",
+    "BAD_IMAGE": "No se pudo leer esa imagen.",
+    "MATCH_FAILED": "Falló el reconocimiento facial. Inténtalo de nuevo.",
+    "NO_FACE": "No encontramos ninguna cara en tu selfie. Inténtalo de nuevo con mejor luz.",
+    "ALBUM_NOT_FOUND": "Álbum no encontrado",
+    "SELFIE_MISSING": "Adjunta un selfie",
+    "SELFIE_TOO_LARGE": "El selfie es demasiado grande",
+    "DEMO_PHOTO_LIMIT": "La demo tiene un límite de {{limit}} fotos. Crea una cuenta gratis para añadir más.",
+    "PLAN_PHOTO_LIMIT": "Tu plan permite {{limit}} fotos por álbum ({{used}} usadas).",
+    "DEMO_ALBUM_LIMIT": "La demo incluye un álbum. Crea una cuenta gratis para tener más.",
+    "PLAN_ALBUM_LIMIT": "Tu plan permite {{limit}} álbumes.",
+    "IMPORTS_NEED_ACCOUNT": "Las importaciones están disponibles cuando creas una cuenta gratis.",
+    "COVER_MISSING": "Elige una imagen.",
+    "COVER_TYPE": "Usa una imagen JPEG, PNG o WebP.",
+    "COVER_TOO_LARGE": "La imagen es demasiado grande (máx. 15 MB)."
+  },
+  "landing": {
+    "slogans": [
+      "Deja el scroll. Encuéntrate.",
+      "2000 fotos. Un selfie. Todas las tuyas.",
+      "Encuéntrate en cada foto.",
+      "Tu cara es el buscador.",
+      "Sáltate el scroll. Llévate tus fotos.",
+      "Estuviste ahí. Te encontraremos."
+    ],
+    "demoError": "No se pudo iniciar la demo",
+    "demoAlbumName": "Mi primer evento",
+    "openDashboard": "Abrir panel",
+    "badge": "Para bodas, fiestas y eventos",
+    "h1a": "Deja el scroll.",
+    "h1b": "Encuéntrate.",
+    "lead": "2000 fotos. Un selfie. Todas las tuyas. spottie encuentra cada foto en la que sales, de la fiesta, la boda o el congreso, en menos de un segundo.",
+    "cta": "Pruébalo gratis, sin registro",
+    "demoNote": "Álbum demo · hasta 50 fotos",
+    "trust": [
+      "Sin app ni cuenta para los invitados",
+      "Nunca guardamos los selfies",
+      "Miles de fotos por álbum"
+    ],
+    "heroAlt": "Invitados en una fiesta",
+    "foundYou_one": "Te encontramos en {{count, number}} foto",
+    "foundYou_many": "Te encontramos en {{count, number}} fotos",
+    "foundYou_other": "Te encontramos en {{count, number}} fotos",
+    "outOf": "de {{total}} · {{seconds}} s",
+    "scrollKicker": "Se acabó el scroll infinito",
+    "scrollTitle": "Nadie quiere pasar 1847 fotos para encontrar las tres en las que sale.",
+    "scrollBody": "Después de cada evento alguien comparte una carpeta enorme, y cada invitado la repasa entera forzando la vista. La mayoría se rinde en la página tres. Con spottie se hacen un selfie y van directos a sus fotos.",
+    "photoOf": "Foto {{n}} de {{total}}",
+    "scrollSquint": "Scroll, lupa, repetir…",
+    "youreIn_one": "Sales en {{count, number}} foto",
+    "youreIn_many": "Sales en {{count, number}} fotos",
+    "youreIn_other": "Sales en {{count, number}} fotos",
+    "foundByOne": "Encontradas con un selfie",
+    "downloadAll": "Descargar todo",
+    "matchedIn": "Encontradas en {{seconds}} segundos",
+    "eventsTitle": "Estuviste ahí. Te encontraremos.",
+    "eventsLead": "Para cada evento en el que se hacen cientos de fotos y nadie encuentra las suyas.",
+    "events": {
+      "weddings": {
+        "title": "Bodas",
+        "body": "Cada invitado recibe sus momentos en la pista de baile, no 900 fotos de desconocidos."
+      },
+      "parties": {
+        "title": "Fiestas",
+        "body": "Del primer brindis a la última canción, todos se encuentran."
+      },
+      "birthdays": {
+        "title": "Cumpleaños",
+        "body": "Velas, tarta, caos. Envía a cada amigo justo sus fotos."
+      },
+      "festivals": {
+        "title": "Festivales y congresos",
+        "body": "Un código QR, miles de asistentes felices."
+      }
+    },
+    "howTitle": "Tu cara es el buscador",
+    "howLead": "De la pista de baile a la descarga en tres pasos.",
+    "step": "Paso {{n}}",
+    "steps": {
+      "bring": {
+        "title": "Trae las fotos",
+        "body": "Arrastra el evento entero, sube un zip o importa desde Google Drive, Google Photos, Dropbox o iCloud."
+      },
+      "share": {
+        "title": "Comparte un enlace",
+        "body": "Muestra un código QR o suelta el enlace en el chat del grupo."
+      },
+      "selfie": {
+        "title": "Los invitados se hacen un selfie",
+        "body": "Cada uno recibe solo las fotos en las que sale, listas para descargar. Sin app ni cuenta."
+      }
+    },
+    "you": "Tú",
+    "closingTitle": "Se acabó la fiesta. Tus fotos no se pierden en el montón.",
+    "closingLead": "Cada invitado. Cada foto. Encontrados.",
+    "closingCta": "Crea tu primer álbum gratis",
+    "footer": "Encuéntrate en cada foto. Nunca guardamos los selfies.",
+    "integrations": {
+      "kicker": "Integraciones",
+      "title": "Trae las fotos desde donde ya estén.",
+      "body": "¿Tienes fotos en Google Drive, Google Photos, Dropbox o un Álbum compartido de iCloud? Pega el enlace o elige las fotos. spottie lo importa todo en segundo plano, encuentra cada cara y tú compartes un solo enlace con tus invitados.",
+      "shareAnywhere": "Comparte el enlace para invitados donde quieras",
+      "qr": "Código QR",
+      "sources": {
+        "drive": {
+          "name": "Google Drive",
+          "note": "Pega el enlace de una carpeta, subcarpetas incluidas"
+        },
+        "gphotos": {
+          "name": "Google Photos",
+          "note": "Elige fotos y álbumes en el selector de Google"
+        },
+        "dropbox": {
+          "name": "Dropbox",
+          "note": "Pega el enlace de una carpeta compartida"
+        },
+        "icloud": {
+          "name": "iCloud",
+          "note": "Pega el enlace de un Álbum compartido"
+        },
+        "computer": {
+          "name": "Tu ordenador",
+          "note": "Arrastra miles de fotos o carpetas enteras"
+        },
+        "zip": {
+          "name": "Archivo zip",
+          "note": "Hasta 5 GB, lo descomprimimos por ti"
+        }
+      }
+    },
+    "howLink": "Cómo funciona",
+    "pricing": {
+      "kicker": "Precios",
+      "navLink": "Precios",
+      "title": "Empieza gratis. Un plan sencillo cuando vas en serio.",
+      "lead": "Pruébalo gratis en tu próxima fiesta. Pásate a Pro para tener acceso completo y amplía el almacenamiento a medida que crece tu archivo.",
+      "perMonth": "/ mes",
+      "free": {
+        "name": "Gratis",
+        "note": "Para una o dos fiestas",
+        "features": [
+          "{{albums}} álbumes de {{photos}} fotos cada uno",
+          "Importa desde Google Drive, Google Photos, Dropbox, iCloud y zip",
+          "Búsquedas por selfie ilimitadas para invitados",
+          "Código QR y enlace para invitados"
+        ],
+        "cta": "Crear cuenta gratis"
+      },
+      "pro": {
+        "name": "Pro",
+        "badge": "Acceso completo",
+        "note": "Para fotógrafos y anfitriones muy activos",
+        "features": [
+          "Álbumes ilimitados",
+          "Hasta {{photos}} fotos por álbum",
+          "{{storage}} GB de almacenamiento para fotos",
+          "Todas las importaciones, búsquedas ilimitadas"
+        ],
+        "cta": "Hazte Pro",
+        "moreSpace": "¿Necesitas más de {{storage}} GB? Amplía el espacio cuando quieras."
+      }
+    }
+  },
+  "cover": {
+    "title": "Portada del álbum",
+    "hint": "Se muestra en tu álbum, en la página de invitados y en el póster QR.",
+    "upload": "Subir imagen",
+    "uploadHint": "JPEG, PNG o WebP, hasta 15 MB. Las fotos anchas quedan mejor.",
+    "reset": "Usar la primera foto",
+    "fromAlbum": "O elige una foto del álbum",
+    "noPhotos": "Las fotos aparecen aquí cuando se procesan.",
+    "change": "Cambiar portada",
+    "add": "Añadir portada",
+    "source": {
+      "upload": "Imagen subida",
+      "photo": "Foto del álbum",
+      "auto": "Primera foto (automática)",
+      "none": "Aún sin portada"
+    }
+  }
+}

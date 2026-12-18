@@ -14,6 +14,16 @@ export const PLAN_LIMITS: Record<PlanTier, PlanLimits> = {
   PRO: { albums: 1000, photosPerAlbum: 20_000, imports: true },
 };
 
+/**
+ * What we charge (docs/PRODUCT.md). Free has the limits above; Pro is full access
+ * for EUR 25/month with 100 GB of photo storage, and more space can be bought on top.
+ * Storage is advertised only: it is not metered or enforced yet, and billing is manual.
+ */
+export const PLAN_PRICING = {
+  FREE: { eurPerMonth: 0 },
+  PRO: { eurPerMonth: 25, storageGb: 100 },
+} as const;
+
 export function planTier(user: { isAnonymous?: boolean | null; plan?: string | null }): PlanTier {
   if (user.isAnonymous) return "DEMO";
   return user.plan === "PRO" ? "PRO" : "FREE";
@@ -26,6 +36,10 @@ export const ACCEPTED_IMAGE_TYPES = [
   "image/heic",
   "image/heif",
 ] as const;
+
+/** Album cover/banner uploads: browser-renderable formats only. */
+export const COVER_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
+export const MAX_COVER_BYTES = 15 * 1024 * 1024;
 
 export const MAX_PHOTO_BYTES = 40 * 1024 * 1024;
 export const MAX_ZIP_BYTES = 5 * 1024 * 1024 * 1024;

@@ -3,16 +3,21 @@ import { HTTPException } from "hono/http-exception";
 import { customAlphabet } from "nanoid";
 import { prisma } from "@spotme/db";
 import {
+  COVER_IMAGE_TYPES,
+  MAX_COVER_BYTES,
   completePhotosSchema,
-  createAlbumSchema,
+  createAlbumRequestSchema,
   presignPhotosSchema,
   updateAlbumSchema,
+  type PhotoSort,
   type PresignedUpload,
 } from "@spotme/shared";
 import { assertPhotoCapacity, coversFor, limitsFor, ownedAlbum, statsFor } from "../lib/albums";
 import { QUEUES, enqueue } from "../lib/jobs";
+import { seedSampleAlbum } from "../lib/samples";
+import { AppError } from "../lib/errors";
 import { albumDto, photoDto } from "../lib/serialize";
-import { deleteKeys, deletePrefix, extFor, head, keys, presignPut } from "../lib/storage";
+import { deleteKeys, deletePrefix, extFor, head, keys, presignPut, putObject } from "../lib/storage";
 import { requireUser, type AppEnv } from "./context";
 import { parse } from "./validate";
 
@@ -28,18 +33,17 @@ export const albums = new Hono<AppEnv>()
 
   .post("/", async (c) => {
     const user = requireUser(c);
-    const input = parse(createAlbumSchema, await c.req.json());
+    const { sample, ...input } = parse(createAlbumRequestSchema, await c.req.json());
     const limit = limitsFor(user).albums;
     if ((await prisma.album.count({ where: { ownerId: user.id } })) >= limit) {
-      throw new HTTPException(402, {
-        message: user.isAnonymous
-          ? "The demo includes one album. Create a free account for more."
-          : `Your plan allows ${limit} albums.`,
-      });
+      throw user.isAnonymous
+        ? new AppError(402, "DEMO_ALBUM_LIMIT", "The demo includes one album. Create a free account for more.")
+        : new AppError(402, "PLAN_ALBUM_LIMIT", `Your plan allows ${limit} albums.`, { limit });
     }
-    const album = await prisma.album.create({ data: { ...input, ownerId: user.id, slug: slugId() } });
-    const stats = await statsFor([album.id]);
-    return c.json(await albumDto(album, stats.get(album.id)!, null), 201);
+    let album = await prisma.album.create({ data: { ...input, ownerId: user.id, slug: slugId() } });
+    if (sample) album = (await seedSampleAlbum(album.id)) ?? album;
+    const [stats, covers] = await Promise.all([statsFor([album.id]), coversFor([album])]);
+    return c.json(await albumDto(album, stats.get(album.id)!, covers.get(album.id) ?? null), 201);
   })
 
   .get("/:id", async (c) => {
@@ -51,7 +55,38 @@ export const albums = new Hono<AppEnv>()
   .patch("/:id", async (c) => {
     const album = await ownedAlbum(requireUser(c), c.req.param("id"));
     const input = parse(updateAlbumSchema, await c.req.json());
-    const updated = await prisma.album.update({ where: { id: album.id }, data: input });
+    if (input.coverPhotoId) {
+      const cover = await prisma.photo.findFirst({ where: { id: input.coverPhotoId, albumId: album.id } });
+      if (!cover || cover.status !== "READY") throw new HTTPException(400, { message: "Only processed photos can be the cover" });
+    }
+    // Picking a photo replaces an uploaded cover.
+    const data = input.coverPhotoId ? { ...input, coverKey: null } : input;
+    const updated = await prisma.album.update({ where: { id: album.id }, data });
+    if (input.coverPhotoId && album.coverKey) await deleteKeys([album.coverKey]);
+    const [stats, covers] = await Promise.all([statsFor([album.id]), coversFor([updated])]);
+    return c.json(await albumDto(updated, stats.get(album.id)!, covers.get(album.id) ?? null));
+  })
+
+  // Upload a cover/banner image (multipart field "image"). Replaces any earlier cover.
+  .post("/:id/cover", async (c) => {
+    const album = await ownedAlbum(requireUser(c), c.req.param("id"));
+    const image = (await c.req.formData()).get("image");
+    if (!(image instanceof Blob) || image.size === 0) throw new AppError(400, "COVER_MISSING", "Choose an image");
+    if (!COVER_IMAGE_TYPES.includes(image.type as never)) throw new AppError(415, "COVER_TYPE", "Use a JPEG, PNG or WebP image");
+    if (image.size > MAX_COVER_BYTES) throw new AppError(413, "COVER_TOO_LARGE", "The image is too large");
+    const key = keys.cover(album.id, crypto.randomUUID().slice(0, 8), extFor(image.type));
+    await putObject(key, Buffer.from(await image.arrayBuffer()), image.type);
+    const updated = await prisma.album.update({ where: { id: album.id }, data: { coverKey: key, coverPhotoId: null } });
+    if (album.coverKey) await deleteKeys([album.coverKey]);
+    const [stats, covers] = await Promise.all([statsFor([album.id]), coversFor([updated])]);
+    return c.json(await albumDto(updated, stats.get(album.id)!, covers.get(album.id) ?? null));
+  })
+
+  // Back to the automatic cover (the album's first photo).
+  .delete("/:id/cover", async (c) => {
+    const album = await ownedAlbum(requireUser(c), c.req.param("id"));
+    const updated = await prisma.album.update({ where: { id: album.id }, data: { coverKey: null, coverPhotoId: null } });
+    if (album.coverKey) await deleteKeys([album.coverKey]);
     const [stats, covers] = await Promise.all([statsFor([album.id]), coversFor([updated])]);
     return c.json(await albumDto(updated, stats.get(album.id)!, covers.get(album.id) ?? null));
   })
@@ -70,13 +105,19 @@ export const albums = new Hono<AppEnv>()
     const offset = Math.max(0, Number(c.req.query("offset") ?? 0));
     const limit = Math.min(200, Math.max(1, Number(c.req.query("limit") ?? 60)));
     const status = c.req.query("status");
+    const sort = c.req.query("sort") as PhotoSort | undefined;
+    // Capture time first (photos without EXIF dates last), then upload order as a stable tie-break.
+    const orderBy =
+      sort === "taken" || sort === "taken-desc"
+        ? [{ takenAt: { sort: sort === "taken" ? ("asc" as const) : ("desc" as const), nulls: "last" as const } }, { createdAt: "asc" as const }, { id: "asc" as const }]
+        : [{ createdAt: "desc" as const }, { id: "desc" as const }];
     const where = {
       albumId: album.id,
-      status: status === "issues" ? { in: ["NO_FACES", "FAILED", "DUPLICATE"] as const } : { not: "PENDING_UPLOAD" as const },
+      status: status === "issues" ? { in: ["NO_FACES", "FAILED", "DUPLICATE", "NSFW"] as const } : { not: "PENDING_UPLOAD" as const },
     };
     const [total, photos] = await Promise.all([
       prisma.photo.count({ where: where as never }),
-      prisma.photo.findMany({ where: where as never, orderBy: { createdAt: "desc" }, skip: offset, take: limit }),
+      prisma.photo.findMany({ where: where as never, orderBy, skip: offset, take: limit }),
     ]);
     return c.json({ total, photos: await Promise.all(photos.map(photoDto)) });
   })

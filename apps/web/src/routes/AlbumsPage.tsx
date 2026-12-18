@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { useState } from "react";
@@ -9,6 +10,7 @@ import { api } from "@/lib/api";
 import { useAlbums, useMe } from "@/lib/queries";
 
 export function AlbumsPage() {
+  const { t } = useTranslation();
   const { data: albums, isLoading } = useAlbums();
   const { data: me } = useMe();
   const [params, setParams] = useSearchParams();
@@ -29,38 +31,40 @@ export function AlbumsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold">Albums</h1>
+          <h1 className="text-2xl font-semibold">{t("albums.title")}</h1>
           <p className="mt-1 text-[15px] text-muted">
-            {albums.length} of {me.limits.albums >= 1000 ? "unlimited" : me.limits.albums} on your plan
-            {q && ` · matching “${q}”`}
+            {t("albums.quota", { used: albums.length, limit: me.limits.albums >= 1000 ? t("albums.unlimited") : me.limits.albums })}
+            {q && ` · ${t("albums.matching", { q })}`}
           </p>
         </div>
         {!creating && (
-          <Button onClick={() => setCreating(true)} disabled={atLimit} title={atLimit ? "Album limit reached for your plan" : undefined}>
-            <Plus className="size-4" /> New Album
+          <Button onClick={() => setCreating(true)} disabled={atLimit} title={atLimit ? t("albums.limitReached") : undefined}>
+            <Plus className="size-4" /> {t("shell.newAlbum")}
           </Button>
         )}
       </div>
       {creating && (atLimit ? <LimitNote isDemo={me.isAnonymous} limit={me.limits.albums} /> : <CreateAlbum onCancel={() => setCreating(false)} />)}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+      <div className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         {shown.map((a, i) => (
           <AlbumTile key={a.id} album={a} index={i} />
         ))}
       </div>
-      {shown.length === 0 && !creating && <p className="py-10 text-center text-muted">No albums found.</p>}
+      {shown.length === 0 && !creating && <p className="py-10 text-center text-muted">{t("albums.noneFound")}</p>}
     </div>
   );
 }
 
 function LimitNote({ isDemo, limit }: { isDemo: boolean; limit: number }) {
+  const { t } = useTranslation();
   return (
     <Card className="p-5 text-[15px] text-muted">
-      {isDemo ? "The demo includes one album. Create a free account for up to 3." : `Your plan includes ${limit} albums. Upgrade to Pro for unlimited albums.`}
+      {isDemo ? t("albums.demoLimit") : t("albums.planLimit", { count: limit })}
     </Card>
   );
 }
 
 function CreateAlbum({ onCancel }: { onCancel: () => void }) {
+  const { t } = useTranslation();
   const [name, setName] = useState("");
   const [eventDate, setEventDate] = useState("");
   const qc = useQueryClient();
@@ -74,7 +78,7 @@ function CreateAlbum({ onCancel }: { onCancel: () => void }) {
   });
   return (
     <Card className="fade-up p-6">
-      <h2 className="mb-4 text-[17px] font-semibold">New album</h2>
+      <h2 className="mb-4 text-[17px] font-semibold">{t("albums.newAlbum")}</h2>
       <form
         className="grid gap-4 sm:grid-cols-[1fr_220px_auto] sm:items-end"
         onSubmit={(e) => {
@@ -82,14 +86,14 @@ function CreateAlbum({ onCancel }: { onCancel: () => void }) {
           create.mutate();
         }}
       >
-        <Input label="Name" placeholder="Emma & Liam's Wedding" value={name} onChange={(e) => setName(e.target.value)} autoFocus required />
-        <Input label="Event date" type="date" value={eventDate} onChange={(e) => setEventDate(e.target.value)} />
+        <Input label={t("albums.name")} placeholder={t("albums.namePlaceholder")} value={name} onChange={(e) => setName(e.target.value)} autoFocus required />
+        <Input label={t("albums.eventDate")} type="date" value={eventDate} onChange={(e) => setEventDate(e.target.value)} />
         <div className="flex gap-2">
           <Button type="button" variant="ghost" onClick={onCancel}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button type="submit" loading={create.isPending}>
-            Create album
+            {t("albums.create")}
           </Button>
         </div>
       </form>

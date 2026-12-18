@@ -1,7 +1,12 @@
+import i18n from "@/i18n";
+
 export class ApiError extends Error {
   constructor(
     public status: number,
     message: string,
+    /** Stable error code from the API, translated via `errors.<code>`. */
+    public code?: string,
+    public params: Record<string, string | number> = {},
   ) {
     super(message);
   }
@@ -17,7 +22,10 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown 
   });
   if (res.status === 204) return undefined as T;
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(res.status, (body as { error?: string }).error ?? `Request failed (${res.status})`);
+  if (!res.ok) {
+    const b = body as { error?: string; code?: string; params?: Record<string, string | number> };
+    throw new ApiError(res.status, b.error ?? `Request failed (${res.status})`, b.code, b.params);
+  }
   return body as T;
 }
 
@@ -28,8 +36,8 @@ export function putWithProgress(url: string, file: Blob, headers: Record<string,
     xhr.open("PUT", url);
     for (const [k, v] of Object.entries(headers)) xhr.setRequestHeader(k, v);
     xhr.upload.onprogress = (e) => onProgress?.(e.loaded);
-    xhr.onload = () => (xhr.status < 300 ? resolve() : reject(new Error(`Upload failed (${xhr.status})`)));
-    xhr.onerror = () => reject(new Error("Upload failed: network or storage CORS error"));
+    xhr.onload = () => (xhr.status < 300 ? resolve() : reject(new Error(`${i18n.t("upload.failed")} (${xhr.status})`)));
+    xhr.onerror = () => reject(new Error(i18n.t("upload.corsError")));
     xhr.send(file);
   });
 }

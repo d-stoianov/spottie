@@ -23,11 +23,14 @@ scripts/railway-deploy.sh                # only when not deploying from GitHub
 The API talks to the worker over the private network (`http://face.railway.internal:8800`). The worker binds a dual-stack socket for this.
 
 ### Bucket CORS
+After the first deploy, upload the demo sample photos once (otherwise "Try it free" albums start empty): `railway run pnpm --filter @spotme/api samples:upload`.
+
 Browsers upload straight to the bucket. With `S3_CONFIGURE_CORS=true` (set by the script), the API applies a CORS rule for `APP_URL` on boot. Alternatives: bucket → Settings → **Browser access (CORS)**, or `pnpm --filter @spotme/api storage:cors` with production variables (`railway run …`).
 
-### Google sign-in + Drive import (optional)
+### Google sign-in, Drive and Photos import (optional)
 1. Google Cloud console → OAuth client (Web). Redirect URI: `https://<APP_URL>/api/auth/callback/google`.
-2. Enable the Google Drive API. The app asks for `drive.readonly` only when a user connects Drive. Public launch needs Google's OAuth verification for that scope.
+2. Enable the **Google Drive API** and the **Google Photos Picker API**. The app asks for `drive.readonly` or `photospicker.mediaitems.readonly` only when a user connects that source. Public launch needs Google's OAuth verification for these scopes.
+Dropbox and iCloud imports need no keys: they read public shared links.
 3. Put `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` in `.env.prod` (see `.env.prod.example`) → `scripts/railway-env-push.sh` → redeploy `api`.
 
 ### Custom domain
@@ -47,6 +50,7 @@ Browsers upload straight to the bucket. With `S3_CONFIGURE_CORS=true` (set by th
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | ✓ | | optional |
 | `PORT` | 3300 | 8800 | |
 | `WORKER_CONCURRENCY` | | ✓ | job threads per worker (default 1) |
+| `NSFW_FILTER`, `NSFW_THRESHOLD`, `NSFW_LABELS` | | ✓ | content filter (on, 0.65, explicit NudeNet labels) |
 
 ## Scaling
 - Face throughput: raise the `face` service's CPU, `WORKER_CONCURRENCY`, or replicas. Jobs are claimed with `FOR UPDATE SKIP LOCKED`, so replicas never double-process.

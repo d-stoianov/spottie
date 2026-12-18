@@ -5,13 +5,15 @@ import archiver from "archiver";
 import { once } from "node:events";
 import { prisma } from "@spotme/db";
 import type { MatchDto, PublicAlbumDto } from "@spotme/shared";
+import { coversFor } from "../lib/albums";
+import { AppError } from "../lib/errors";
 import { embedSelfie, findMatches } from "../lib/match";
 import { getStream, presignGet } from "../lib/storage";
 import type { AppEnv } from "./context";
 
 async function publicAlbum(slug: string) {
   const album = await prisma.album.findUnique({ where: { slug } });
-  if (!album || !album.isPublic) throw new HTTPException(404, { message: "Album not found" });
+  if (!album || !album.isPublic) throw new AppError(404, "ALBUM_NOT_FOUND", "Album not found");
   return album;
 }
 
@@ -19,7 +21,7 @@ async function loadMatch(id: string) {
   const match = await prisma.matchSession.findUnique({ where: { id }, include: { album: true } });
   if (!match || !match.album.isPublic) throw new HTTPException(404, { message: "Match not found" });
   const results = match.results as { photoId: string; score: number }[];
-  const photos = await prisma.photo.findMany({ where: { id: { in: results.map((r) => r.photoId) } } });
+  const photos = await prisma.photo.findMany({ where: { id: { in: results.map((r) => r.photoId) }, status: "READY" } });
   const byId = new Map(photos.map((p) => [p.id, p]));
   return { match, ranked: results.flatMap((r) => (byId.has(r.photoId) ? [{ ...r, photo: byId.get(r.photoId)! }] : [])) };
 }
@@ -32,16 +34,14 @@ export const publicRoutes = new Hono<AppEnv>()
       prisma.$queryRaw<{ storage_key: string; thumb_key: string | null }[]>`
         SELECT storage_key, thumb_key FROM photos
         WHERE album_id = ${album.id} AND status = 'READY' ORDER BY random() LIMIT 12`,
-      album.coverPhotoId
-        ? prisma.photo.findUnique({ where: { id: album.coverPhotoId } })
-        : prisma.photo.findFirst({ where: { albumId: album.id, status: "READY" }, orderBy: { createdAt: "asc" } }),
+      coversFor([album]).then((m) => m.get(album.id) ?? null),
     ]);
     const body: PublicAlbumDto = {
       slug: album.slug,
       name: album.name,
       description: album.description,
       eventDate: album.eventDate?.toISOString() ?? null,
-      coverUrl: cover ? await presignGet(cover.storageKey) : null,
+      coverUrl: cover ? await presignGet(cover.fullKey) : null,
       photoCount,
       previews: await Promise.all(previews.map((p) => presignGet(p.thumb_key ?? p.storage_key))),
     };
@@ -53,8 +53,8 @@ export const publicRoutes = new Hono<AppEnv>()
     const album = await publicAlbum(c.req.param("slug"));
     const form = await c.req.formData();
     const selfie = form.get("selfie");
-    if (!(selfie instanceof Blob) || selfie.size === 0) throw new HTTPException(400, { message: "Attach a selfie" });
-    if (selfie.size > 15 * 1024 * 1024) throw new HTTPException(413, { message: "Selfie is too large" });
+    if (!(selfie instanceof Blob) || selfie.size === 0) throw new AppError(400, "SELFIE_MISSING", "Attach a selfie");
+    if (selfie.size > 15 * 1024 * 1024) throw new AppError(413, "SELFIE_TOO_LARGE", "Selfie is too large");
 
     const embedding = await embedSelfie(selfie);
     const results = await findMatches(album.id, embedding, album.matchThreshold);
@@ -80,6 +80,7 @@ export const publicRoutes = new Hono<AppEnv>()
           width: photo.width,
           height: photo.height,
           score,
+          takenAt: photo.takenAt?.toISOString() ?? null,
         })),
       ),
     };
@@ -89,7 +90,7 @@ export const publicRoutes = new Hono<AppEnv>()
   .get("/matches/:id/download", async (c) => {
     const { match, ranked } = await loadMatch(c.req.param("id"));
     if (!ranked.length) throw new HTTPException(404, { message: "No photos to download" });
-    const filename = `${match.album.name.replace(/[^\w\- ]+/g, "").trim() || "photos"} - spot.me.zip`;
+    const filename = `${match.album.name.replace(/[^\w\- ]+/g, "").trim() || "photos"} - spottie.zip`;
     c.header("Content-Type", "application/zip");
     c.header("Content-Disposition", `attachment; filename="${filename}"`);
     return stream(c, async (out) => {

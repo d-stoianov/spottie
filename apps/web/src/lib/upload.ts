@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
 import { ACCEPTED_IMAGE_TYPES, MAX_PHOTO_BYTES, type PresignedUpload } from "@spotme/shared";
+import i18n from "@/i18n";
 import { api, putWithProgress } from "./api";
 
 const BATCH = 50;
@@ -36,7 +37,7 @@ export function usePhotoUpload(albumId: string) {
       const files = input.filter((f) => mimeOf(f) && f.size <= MAX_PHOTO_BYTES);
       const rejected = input.length - files.length;
       if (!files.length) {
-        setState({ ...idle, error: rejected ? "Only JPEG, PNG, WebP and HEIC photos under 40 MB are supported." : null });
+        setState({ ...idle, error: rejected ? i18n.t("upload.unsupported") : null });
         return;
       }
       busy.current = true;
@@ -79,7 +80,7 @@ export function usePhotoUpload(albumId: string) {
         }
         setState((s) => ({ ...s, active: false }));
       } catch (e) {
-        setState((s) => ({ ...s, active: false, error: e instanceof Error ? e.message : "Upload failed" }));
+        setState((s) => ({ ...s, active: false, error: e instanceof Error ? e.message : i18n.t("upload.failed") }));
       } finally {
         busy.current = false;
         qc.invalidateQueries({ queryKey: ["album", albumId] });

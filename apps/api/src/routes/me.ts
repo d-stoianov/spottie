@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { prisma } from "@spotme/db";
 import { planTier, PLAN_LIMITS, type MeDto } from "@spotme/shared";
-import { DRIVE_SCOPE } from "../auth";
+import { DRIVE_SCOPE, PHOTOS_PICKER_SCOPE } from "../lib/google";
 import { googleEnabled } from "../env";
 import { requireUser, type AppEnv } from "./context";
 
@@ -20,6 +20,7 @@ export const me = new Hono<AppEnv>().get("/", async (c) => {
     tier,
     limits: PLAN_LIMITS[tier],
     googleDriveConnected: Boolean(google?.scope?.includes(DRIVE_SCOPE)),
+    googlePhotosConnected: Boolean(google?.scope?.includes(PHOTOS_PICKER_SCOPE)),
     googleEnabled,
   };
   return c.json(body);

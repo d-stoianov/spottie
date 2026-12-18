@@ -1,18 +1,44 @@
+import { useTranslation } from "react-i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, FileArchive, FolderOpen, Link2, Loader2, XCircle } from "lucide-react";
-import { useRef, useState } from "react";
+import { CheckCircle2, FileArchive, Link2, Loader2, XCircle } from "lucide-react";
+import { siDropbox, siGoogledrive, siGooglephotos, siIcloud, type SimpleIcon } from "simple-icons";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { ImportDto, MeDto } from "@spotme/shared";
 import { api, putWithProgress } from "@/lib/api";
-import { authClient, DRIVE_SCOPE } from "@/lib/auth";
+import { connectGoogle, DRIVE_SCOPE, PHOTOS_PICKER_SCOPE } from "@/lib/auth";
 import { useImports } from "@/lib/queries";
 import { ButtonLink, Button, Card, CardHeader, ErrorNote, Input } from "./ui";
 
-type Tab = "drive" | "zip" | "links";
+type Tab = "drive" | "gphotos" | "dropbox" | "icloud" | "zip" | "links";
+
+function Brand({ icon }: { icon: SimpleIcon }) {
+  return (
+    <svg viewBox="0 0 24 24" className="size-4" aria-hidden>
+      <path d={icon.path} fill={`#${icon.hex}`} />
+    </svg>
+  );
+}
 
 export function ImportPanel({ albumId, me }: { albumId: string; me: MeDto }) {
   const [tab, setTab] = useState<Tab>("drive");
   const { data: imports } = useImports(albumId);
   const qc = useQueryClient();
+  const { t } = useTranslation();
+  // Sliding highlight behind the active tab.
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const [indicator, setIndicator] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+  useLayoutEffect(() => {
+    const box = tabsRef.current;
+    if (!box) return;
+    const measure = () => {
+      const el = box.querySelector<HTMLElement>(`[data-tab="${tab}"]`);
+      if (el) setIndicator({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, [tab, me.limits.imports]);
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ["imports", albumId] });
     qc.invalidateQueries({ queryKey: ["album", albumId] });
@@ -21,40 +47,72 @@ export function ImportPanel({ albumId, me }: { albumId: string; me: MeDto }) {
   if (!me.limits.imports) {
     return (
       <Card className="p-6">
-        <CardHeader title="Import" />
-        <p className="text-[15px] text-muted">Bring photos from Google Drive, a zip archive, or a list of links. Bulk imports come with a free account, and your demo album moves over when you sign up.</p>
+        <CardHeader title={t("imports.title")} />
+        <p className="text-[15px] text-muted">{t("imports.locked")}</p>
         <ButtonLink to="/sign-up" className="mt-5">
-          Create free account
+          {t("common.createFreeAccount")}
         </ButtonLink>
       </Card>
     );
   }
 
-  const tabs: [Tab, string, typeof FolderOpen][] = [
-    ["drive", "Google Drive", FolderOpen],
-    ["zip", "Zip archive", FileArchive],
-    ["links", "Links", Link2],
+  const tabs: [Tab, React.ReactNode][] = [
+    ["drive", <Brand icon={siGoogledrive} />],
+    ["gphotos", <Brand icon={siGooglephotos} />],
+    ["dropbox", <Brand icon={siDropbox} />],
+    ["icloud", <Brand icon={siIcloud} />],
+    ["zip", <FileArchive className="size-4" />],
+    ["links", <Link2 className="size-4" />],
   ];
 
   return (
     <Card className="p-6">
-      <CardHeader title="Import" />
-      <div className="mb-5 flex gap-1 rounded-xl bg-canvas p-1 text-sm">
-        {tabs.map(([key, label, Icon]) => (
+      <CardHeader title={t("imports.title")} />
+      <div ref={tabsRef} className="relative mb-5 grid grid-cols-3 gap-1 rounded-xl bg-canvas p-1 text-[13px] lg:grid-cols-6">
+        {indicator && (
+          <span
+            aria-hidden
+            className="absolute left-0 top-0 rounded-lg bg-white shadow-[0_1px_2px_rgb(15_31_61/0.08),0_0_0_1px_rgb(15_31_61/0.04)] transition-[transform,width,height] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
+            style={{ width: indicator.w, height: indicator.h, transform: `translate(${indicator.x}px, ${indicator.y}px)` }}
+          />
+        )}
+        {tabs.map(([key, icon]) => (
           <button
             key={key}
+            data-tab={key}
             onClick={() => setTab(key)}
-            className={`focus-ring flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 font-medium transition-colors ${
-              tab === key ? "bg-white text-primary shadow-sm" : "text-muted hover:text-ink"
+            className={`focus-ring relative z-10 flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 font-medium transition-colors duration-200 ${
+              tab === key ? "text-ink" : "text-muted hover:text-ink"
             }`}
           >
-            <Icon className="size-4" /> {label}
+            {icon} {t(`imports.tabs.${key}`)}
           </button>
         ))}
       </div>
+      <div key={tab} className="page-in">
       {tab === "drive" && <DriveImport albumId={albumId} me={me} onDone={refresh} />}
+      {tab === "gphotos" && <GooglePhotosImport albumId={albumId} me={me} onDone={refresh} />}
+      {tab === "dropbox" && (
+        <LinkImport
+          albumId={albumId}
+          source="DROPBOX"
+          onDone={refresh}
+          help={t("imports.dropboxHelp")}
+          placeholder="https://www.dropbox.com/scl/fo/…"
+        />
+      )}
+      {tab === "icloud" && (
+        <LinkImport
+          albumId={albumId}
+          source="ICLOUD"
+          onDone={refresh}
+          help={t("imports.icloudHelp")}
+          placeholder="https://www.icloud.com/sharedalbum/#…"
+        />
+      )}
       {tab === "zip" && <ZipImport albumId={albumId} onDone={refresh} />}
       {tab === "links" && <LinksImport albumId={albumId} onDone={refresh} />}
+      </div>
       {imports && imports.length > 0 && (
         <ul className="mt-5 divide-y divide-line border-t border-line">
           {imports.slice(0, 5).map((i) => (
@@ -67,12 +125,13 @@ export function ImportPanel({ albumId, me }: { albumId: string; me: MeDto }) {
 }
 
 function ImportRow({ imp }: { imp: ImportDto }) {
+  const { t } = useTranslation();
   const running = imp.status === "QUEUED" || imp.status === "RUNNING";
   const done = imp.imported + imp.skipped + imp.failed;
   return (
     <li className="flex items-center gap-3 py-2.5 text-sm">
       {running ? (
-        <Loader2 className="size-4 shrink-0 animate-spin text-primary" />
+        <Loader2 className="size-4 shrink-0 animate-spin text-coral" />
       ) : imp.status === "FAILED" ? (
         <XCircle className="size-4 shrink-0 text-red-600" />
       ) : (
@@ -82,8 +141,14 @@ function ImportRow({ imp }: { imp: ImportDto }) {
         <p className="truncate font-medium">{imp.label ?? imp.source}</p>
         <p className="truncate text-xs text-muted">
           {imp.status === "QUEUED"
-            ? "Waiting to start…"
-            : `${imp.imported} imported${imp.total ? ` of ${imp.total}` : ""}${imp.skipped ? ` · ${imp.skipped} skipped` : ""}${imp.failed ? ` · ${imp.failed} failed` : ""}`}
+            ? t("imports.waiting")
+            : [
+                imp.total ? t("imports.importedOf", { count: imp.imported, total: imp.total }) : t("imports.imported", { count: imp.imported }),
+                imp.skipped ? t("imports.skipped", { count: imp.skipped }) : null,
+                imp.failed ? t("imports.failed", { count: imp.failed }) : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
           {imp.error ? ` · ${imp.error}` : ""}
         </p>
       </div>
@@ -93,6 +158,7 @@ function ImportRow({ imp }: { imp: ImportDto }) {
 }
 
 function DriveImport({ albumId, me, onDone }: { albumId: string; me: MeDto; onDone: () => void }) {
+  const { t } = useTranslation();
   const [url, setUrl] = useState("");
   const start = useMutation({
     mutationFn: () => api(`/albums/${albumId}/imports`, { method: "POST", json: { source: "GOOGLE_DRIVE", folderUrl: url } }),
@@ -102,16 +168,13 @@ function DriveImport({ albumId, me, onDone }: { albumId: string; me: MeDto; onDo
     },
   });
 
-  if (!me.googleEnabled) return <p className="text-sm text-muted">Google sign-in isn't configured on this server (GOOGLE_CLIENT_ID).</p>;
+  if (!me.googleEnabled) return <p className="text-sm text-muted">{t("imports.googleNotConfigured")}</p>;
   if (!me.googleDriveConnected) {
     return (
       <div className="space-y-3">
-        <p className="text-sm text-muted">Connect Google Drive once, then paste any folder link. Subfolders are included.</p>
-        <Button
-          variant="secondary"
-          onClick={() => authClient.linkSocial({ provider: "google", scopes: [DRIVE_SCOPE], callbackURL: window.location.pathname })}
-        >
-          Connect Google Drive
+        <p className="text-sm text-muted">{t("imports.driveConnectHint")}</p>
+        <Button variant="secondary" onClick={() => connectGoogle(DRIVE_SCOPE, { drive: me.googleDriveConnected, photos: me.googlePhotosConnected })}>
+          {t("imports.connectDrive")}
         </Button>
       </div>
     );
@@ -127,13 +190,14 @@ function DriveImport({ albumId, me, onDone }: { albumId: string; me: MeDto; onDo
       <Input placeholder="https://drive.google.com/drive/folders/…" value={url} onChange={(e) => setUrl(e.target.value)} />
       <ErrorNote error={start.error} />
       <Button type="submit" loading={start.isPending} disabled={!url.trim()}>
-        Import folder
+        {t("imports.importFolder")}
       </Button>
     </form>
   );
 }
 
 function ZipImport({ albumId, onDone }: { albumId: string; onDone: () => void }) {
+  const { t } = useTranslation();
   const input = useRef<HTMLInputElement>(null);
   const [pct, setPct] = useState<number | null>(null);
   const run = useMutation({
@@ -151,17 +215,18 @@ function ZipImport({ albumId, onDone }: { albumId: string; onDone: () => void })
   });
   return (
     <div className="space-y-3">
-      <p className="text-sm text-muted">Upload a .zip of photos (up to 5 GB). We unpack it on the server, folders included.</p>
+      <p className="text-sm text-muted">{t("imports.zipHelp")}</p>
       <input ref={input} type="file" accept=".zip,application/zip" hidden onChange={(e) => e.target.files?.[0] && run.mutate(e.target.files[0])} />
       <ErrorNote error={run.error} />
       <Button variant="secondary" loading={run.isPending} onClick={() => input.current?.click()}>
-        {pct !== null ? `Uploading ${pct}%` : "Choose zip file"}
+        {pct !== null ? t("imports.uploadingPct", { pct }) : t("imports.chooseZip")}
       </Button>
     </div>
   );
 }
 
 function LinksImport({ albumId, onDone }: { albumId: string; onDone: () => void }) {
+  const { t } = useTranslation();
   const [text, setText] = useState("");
   const urls = text.split(/\s+/).filter((u) => /^https?:\/\//.test(u));
   const run = useMutation({
@@ -183,13 +248,109 @@ function LinksImport({ albumId, onDone }: { albumId: string; onDone: () => void 
         value={text}
         onChange={(e) => setText(e.target.value)}
         rows={4}
-        placeholder={"One image URL per line\nhttps://example.com/photo-001.jpg"}
+        placeholder={`${t("imports.linksPlaceholder")}\nhttps://example.com/photo-001.jpg`}
         className="focus-ring w-full rounded-xl border border-line bg-white p-3 font-mono text-[13px] placeholder:text-muted/70"
       />
       <ErrorNote error={run.error} />
       <Button type="submit" loading={run.isPending} disabled={!urls.length}>
-        Import {urls.length || ""} link{urls.length === 1 ? "" : "s"}
+        {urls.length ? t("imports.importLinks", { count: urls.length }) : t("imports.importLinksEmpty")}
       </Button>
     </form>
+  );
+}
+
+function LinkImport({
+  albumId,
+  source,
+  help,
+  placeholder,
+  onDone,
+}: {
+  albumId: string;
+  source: "DROPBOX" | "ICLOUD";
+  help: string;
+  placeholder: string;
+  onDone: () => void;
+}) {
+  const { t } = useTranslation();
+  const [url, setUrl] = useState("");
+  const start = useMutation({
+    mutationFn: () => api(`/albums/${albumId}/imports`, { method: "POST", json: { source, url: url.trim() } }),
+    onSuccess: () => {
+      setUrl("");
+      onDone();
+    },
+  });
+  return (
+    <form
+      className="space-y-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        start.mutate();
+      }}
+    >
+      <p className="text-sm text-muted">{help}</p>
+      <Input placeholder={placeholder} value={url} onChange={(e) => setUrl(e.target.value)} />
+      <ErrorNote error={start.error} />
+      <Button type="submit" loading={start.isPending} disabled={!url.trim()}>
+        {t("imports.import")}
+      </Button>
+    </form>
+  );
+}
+
+function GooglePhotosImport({ albumId, me, onDone }: { albumId: string; me: MeDto; onDone: () => void }) {
+  const { t } = useTranslation();
+  const [waiting, setWaiting] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+
+  if (!me.googleEnabled) return <p className="text-sm text-muted">{t("imports.googleNotConfigured")}</p>;
+  if (!me.googlePhotosConnected) {
+    return (
+      <div className="space-y-3">
+        <p className="text-sm text-muted">{t("imports.photosConnectHint")}</p>
+        <Button variant="secondary" onClick={() => connectGoogle(PHOTOS_PICKER_SCOPE, { drive: me.googleDriveConnected, photos: false })}>
+          {t("imports.connectPhotos")}
+        </Button>
+      </div>
+    );
+  }
+
+  const pick = async () => {
+    setError(null);
+    // Open the window synchronously (popup blockers), then point it at the picker.
+    const win = window.open("about:blank", "spotme-gphotos", "width=1100,height=760");
+    try {
+      const { sessionId, pickerUri } = await api<{ sessionId: string; pickerUri: string }>(`/albums/${albumId}/imports/google-photos/session`, { method: "POST" });
+      if (win) win.location.href = `${pickerUri}/autoclose`;
+      else window.open(`${pickerUri}/autoclose`, "_blank");
+      setWaiting(true);
+      const deadline = Date.now() + 20 * 60_000;
+      while (Date.now() < deadline) {
+        await new Promise((r) => setTimeout(r, 3000));
+        const { ready } = await api<{ ready: boolean }>(`/albums/${albumId}/imports/google-photos/session/${sessionId}`);
+        if (ready) {
+          await api(`/albums/${albumId}/imports`, { method: "POST", json: { source: "GOOGLE_PHOTOS", sessionId } });
+          onDone();
+          return;
+        }
+      }
+      throw new Error(t("imports.photosTimeout"));
+    } catch (e) {
+      win?.close();
+      setError(e);
+    } finally {
+      setWaiting(false);
+    }
+  };
+
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-muted">{t("imports.photosHelp")}</p>
+      <ErrorNote error={error} />
+      <Button onClick={pick} loading={waiting}>
+        {waiting ? t("imports.photosWaiting") : t("imports.photosChoose")}
+      </Button>
+    </div>
   );
 }

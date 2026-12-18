@@ -4,8 +4,11 @@ import { createRoot } from "react-dom/client";
 import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import "./index.css";
+import "./i18n";
+
 import { AppLayout, PublicLayout } from "./components/Layout";
 import { AlbumPage } from "./routes/AlbumPage";
+import { LibraryPage } from "./routes/LibraryPage";
 import { AlbumsPage } from "./routes/AlbumsPage";
 import { SettingsPage } from "./routes/SettingsPage";
 import { AuthPage } from "./routes/AuthPage";
@@ -38,6 +41,7 @@ const router = createBrowserRouter([
       { index: true, element: <Dashboard /> },
       { path: "albums", element: <AlbumsPage /> },
       { path: "albums/:id", element: <AlbumPage /> },
+      { path: "albums/:id/photos", element: <LibraryPage /> },
       { path: "settings", element: <SettingsPage /> },
     ],
   },

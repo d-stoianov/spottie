@@ -1,9 +1,11 @@
+import { useTranslation } from "react-i18next";
 import { Camera, ImageUp, RotateCcw, ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "./ui";
 
 /** Front camera with a face guide; falls back to picking a photo. */
 export function SelfieCapture({ onCapture, busy }: { onCapture: (blob: Blob) => void; busy: boolean }) {
+  const { t } = useTranslation();
   const video = useRef<HTMLVideoElement>(null);
   const file = useRef<HTMLInputElement>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
@@ -59,7 +61,7 @@ export function SelfieCapture({ onCapture, busy }: { onCapture: (blob: Blob) => 
     <div className="space-y-4">
       <div className={`relative mx-auto aspect-[4/5] w-full overflow-hidden rounded-2xl bg-night ${busy ? "scan" : ""}`}>
         {preview ? (
-          <img src={preview} alt="Your selfie" className="size-full object-cover" />
+          <img src={preview} alt={t("selfie.alt")} className="size-full object-cover" />
         ) : stream ? (
           <video ref={video} autoPlay playsInline muted className="size-full -scale-x-100 object-cover" />
         ) : (
@@ -68,7 +70,7 @@ export function SelfieCapture({ onCapture, busy }: { onCapture: (blob: Blob) => 
               <span className="mx-auto grid size-14 place-items-center rounded-full bg-night-2 text-night-muted">
                 <Camera className="size-6" strokeWidth={1.75} />
               </span>
-              <p className="mt-4 text-sm text-night-muted">{camError ? "Camera unavailable. Upload a selfie instead." : "Look straight at the camera in good light."}</p>
+              <p className="mt-4 text-sm text-night-muted">{camError ? t("selfie.cameraUnavailable") : t("selfie.lookStraight")}</p>
             </div>
           </div>
         )}
@@ -78,25 +80,25 @@ export function SelfieCapture({ onCapture, busy }: { onCapture: (blob: Blob) => 
       <div className="grid grid-cols-2 gap-2">
         {stream ? (
           <Button size="lg" className="col-span-2" onClick={snap}>
-            <Camera className="size-5" /> Take selfie
+            <Camera className="size-5" /> {t("selfie.take")}
           </Button>
         ) : preview ? (
           <Button size="lg" variant="secondary" className="col-span-2" onClick={start} disabled={busy}>
-            <RotateCcw className="size-4" /> Retake
+            <RotateCcw className="size-4" /> {t("selfie.retake")}
           </Button>
         ) : (
           <>
             <Button size="lg" onClick={start}>
-              <Camera className="size-5" /> Use camera
+              <Camera className="size-5" /> {t("selfie.useCamera")}
             </Button>
             <Button size="lg" variant="secondary" onClick={() => file.current?.click()}>
-              <ImageUp className="size-5" /> Upload
+              <ImageUp className="size-5" /> {t("selfie.upload")}
             </Button>
           </>
         )}
       </div>
       <p className="flex items-center justify-center gap-1.5 text-[13px] text-muted">
-        <ShieldCheck className="size-4 text-ok" /> Your selfie is used once to find you, then discarded.
+        <ShieldCheck className="size-4 text-ok" /> {t("selfie.privacy")}
       </p>
     </div>
   );

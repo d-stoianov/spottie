@@ -108,9 +108,13 @@ class FaceEngine:
         return out
 
 
-def thumbnail(img: Image.Image) -> bytes:
+def thumbnail(img: Image.Image, blur: bool = False) -> bytes:
     thumb = img.copy()
     thumb.thumbnail((settings.thumb_side, settings.thumb_side), Image.Resampling.LANCZOS)
+    if blur:
+        from PIL import ImageFilter
+
+        thumb = thumb.filter(ImageFilter.GaussianBlur(radius=max(thumb.size) / 18))
     buf = io.BytesIO()
     thumb.save(buf, "WEBP", quality=80, method=4)
     return buf.getvalue()

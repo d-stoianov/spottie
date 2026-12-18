@@ -1,17 +1,31 @@
+import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft, Download, ScanFace, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ChevronLeft, Download } from "lucide-react";
+import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
-import type { MatchDto, MatchPhotoDto } from "@spotme/shared";
-import { Logo, Spinner } from "@/components/ui";
+import type { MatchDto } from "@spotme/shared";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { FadeImg } from "@/components/FadeImg";
+import { JustifiedGrid } from "@/components/JustifiedGrid";
+import { Lightbox } from "@/components/Lightbox";
+import { Logo, Mark, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
 import { NotFound } from "./NotFound";
 
 /** Guest results in the dark library style (reference 02). */
 export function GuestMatch() {
+  const { t } = useTranslation();
   const { slug = "", matchId = "" } = useParams();
   const { data: match, isLoading } = useQuery({ queryKey: ["match", matchId], queryFn: () => api<MatchDto>(`/public/matches/${matchId}`) });
-  const [open, setOpen] = useState<MatchPhotoDto | null>(null);
+  const [open, setOpen] = useState<number | null>(null);
+  const [byTime, setByTime] = useState(false);
+  // "In order" follows the event: capture time, photos without one last, best match breaking ties.
+  const photos = useMemo(() => {
+    const list = match?.photos ?? [];
+    if (!byTime) return list;
+    const at = (iso: string | null) => (iso ? Date.parse(iso) : Infinity);
+    return [...list].sort((a, b) => at(a.takenAt) - at(b.takenAt) || b.score - a.score);
+  }, [match, byTime]);
 
   if (isLoading)
     return (
@@ -23,20 +37,20 @@ export function GuestMatch() {
 
   return (
     <div className="min-h-dvh bg-night text-night-text">
-      <header className="sticky top-0 z-20 grid grid-cols-[1fr_auto_1fr] items-center gap-3 border-b border-night-line bg-night/95 px-4 py-3.5 backdrop-blur sm:px-6">
-        <Link to={`/a/${slug}`} className="focus-ring inline-flex h-9 items-center gap-1 justify-self-start rounded-lg bg-night-2 px-3 text-sm font-medium hover:bg-night-3">
-          <ChevronLeft className="size-4" /> Back
+      <header className="glass-dark sticky top-0 z-20 grid grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-none px-4 py-3 shadow-none sm:px-6">
+        <Link to={`/a/${slug}`} className="btn btn-md btn-night justify-self-start">
+          <ChevronLeft className="size-4" /> {t("common.back")}
         </Link>
         <div className="text-center">
-          <p className="text-[17px] font-semibold">{match.total ? `You're in ${match.total} photo${match.total === 1 ? "" : "s"}` : "No matches"}</p>
-          <p className="text-xs text-night-muted">Found by your selfie</p>
+          <p className="font-[family-name:var(--font-display)] text-[20px] font-bold leading-tight">{match.total ? t("guest.found", { count: match.total }) : t("guest.noMatches")}</p>
+          <p className="text-xs text-night-muted">{t("guest.foundBy")}</p>
         </div>
         {match.total > 0 ? (
           <a
             href={`/api/public/matches/${match.id}/download`}
-            className="focus-ring inline-flex h-9 items-center gap-2 justify-self-end rounded-lg bg-white px-3.5 text-sm font-medium text-night hover:bg-white/90"
+            className="btn btn-md btn-primary justify-self-end"
           >
-            <Download className="size-4" /> <span className="hidden sm:inline">Download all</span>
+            <Download className="size-4" /> <span className="hidden sm:inline">{t("guest.downloadAll")}</span>
           </a>
         ) : (
           <span />
@@ -45,58 +59,68 @@ export function GuestMatch() {
 
       {match.total === 0 ? (
         <div className="fade-up mx-auto max-w-md px-6 py-24 text-center">
-          <span className="mx-auto grid size-14 place-items-center rounded-full bg-night-2 text-night-muted">
-            <ScanFace className="size-7" strokeWidth={1.75} />
-          </span>
-          <h1 className="mt-5 text-xl font-semibold">We couldn't find you yet</h1>
-          <p className="mt-2 text-sm text-night-muted">Try a selfie facing the camera in good light. Photos may still be uploading, so check back later.</p>
-          <Link to={`/a/${slug}`} className="focus-ring mt-6 inline-flex h-10 items-center rounded-lg bg-white px-4 text-sm font-medium text-night">
-            Try again
+          <Mark dark className="mx-auto size-20" />
+          <h1 className="mt-5 text-xl font-semibold">{t("guest.notFoundTitle")}</h1>
+          <p className="mt-2 text-sm text-night-muted">{t("guest.notFoundBody")}</p>
+          <Link to={`/a/${slug}`} className="btn btn-md btn-white mt-6">
+            {t("common.tryAgain")}
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 sm:gap-4 sm:p-6 lg:grid-cols-4 2xl:grid-cols-5">
-          {match.photos.map((p, i) => (
-            <button
-              key={p.id}
-              onClick={() => setOpen(p)}
-              className="focus-ring fade-up aspect-square overflow-hidden rounded-lg bg-night-2"
-              style={{ animationDelay: `${Math.min(i, 15) * 30}ms` }}
-            >
-              <img src={p.thumbUrl} alt="" loading="lazy" className="size-full object-cover transition-opacity hover:opacity-90" />
-            </button>
-          ))}
+        <div className="p-3 sm:p-5">
+          {match.total > 1 && (
+            <div className="mb-3 flex justify-center">
+              <div className="flex items-center gap-1 rounded-[10px] bg-white/[0.06] p-0.5" role="group" aria-label={t("guest.sort.label")}>
+                {([false, true] as const).map((v) => (
+                  <button
+                    key={String(v)}
+                    onClick={() => setByTime(v)}
+                    aria-pressed={byTime === v}
+                    className={`btn btn-sm ${byTime === v ? "bg-white/15 text-night-text" : "text-night-muted hover:text-night-text"}`}
+                  >
+                    {v ? t("guest.sort.inOrder") : t("guest.sort.bestMatch")}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          <JustifiedGrid
+            items={photos}
+            rowHeight={240}
+            render={(p, i) => (
+              <button
+                onClick={() => setOpen(i)}
+                className="focus-ring group absolute inset-0 overflow-hidden rounded-md bg-night-2"
+                aria-label={t("library.counter", { n: i + 1, total: photos.length })}
+              >
+                <FadeImg src={p.thumbUrl} alt="" loading="lazy" className="size-full object-cover duration-500 group-hover:scale-[1.03]" />
+              </button>
+            )}
+          />
         </div>
       )}
 
-      <footer className="flex justify-center py-10">
+      <footer className="flex items-center justify-center py-10">
         <Logo dark className="opacity-60" />
+        <LanguageSwitcher dark className="ml-3" />
       </footer>
 
-      {open && <Viewer photo={open} onClose={() => setOpen(null)} />}
-    </div>
-  );
-}
-
-function Viewer({ photo, onClose }: { photo: MatchPhotoDto; onClose: () => void }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
-  return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-black/90 backdrop-blur-sm" onClick={onClose} role="dialog" aria-modal>
-      <div className="flex justify-end gap-2 p-4" onClick={(e) => e.stopPropagation()}>
-        <a href={photo.url} className="focus-ring inline-flex h-9 items-center gap-2 rounded-lg bg-white px-3.5 text-sm font-medium text-night">
-          <Download className="size-4" /> Download
-        </a>
-        <button onClick={onClose} className="focus-ring grid size-9 place-items-center rounded-lg bg-night-2 text-night-text" aria-label="Close">
-          <X className="size-4" />
-        </button>
-      </div>
-      <div className="flex min-h-0 flex-1 items-center justify-center p-4 pt-0">
-        <img src={photo.thumbUrl} srcSet={`${photo.url} 2x`} alt="" className="max-h-full max-w-full rounded-lg object-contain" onClick={(e) => e.stopPropagation()} />
-      </div>
+      {open !== null && (
+        <Lightbox
+          items={photos.map((p) => ({ ...p, src: p.url, thumb: p.thumbUrl }))}
+          index={open}
+          onIndex={setOpen}
+          onClose={() => setOpen(null)}
+          renderPhoto={(p) => (
+            <img src={p.thumbUrl} srcSet={`${p.url} 2x`} alt="" className="max-h-full max-w-full select-none object-contain" draggable={false} />
+          )}
+          actions={(p) => (
+            <a href={p.url} className="btn btn-sm btn-white">
+              <Download className="size-3.5" /> {t("common.download")}
+            </a>
+          )}
+        />
+      )}
     </div>
   );
 }

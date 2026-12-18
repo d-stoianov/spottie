@@ -1,11 +1,15 @@
+import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Crown } from "lucide-react";
 import { useNavigate } from "react-router";
 import { Avatar, Button, ButtonLink, Card, CardHeader, Chip, PageSpinner } from "@/components/ui";
-import { authClient, DRIVE_SCOPE } from "@/lib/auth";
+import { authClient, connectGoogle, DRIVE_SCOPE, PHOTOS_PICKER_SCOPE } from "@/lib/auth";
 import { useMe } from "@/lib/queries";
+import { fmt } from "@/i18n";
+import { PLAN_PRICING } from "@spotme/shared";
 
 export function SettingsPage() {
+  const { t } = useTranslation();
   const { data: me } = useMe();
   const qc = useQueryClient();
   const navigate = useNavigate();
@@ -13,17 +17,17 @@ export function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <h1 className="text-2xl font-semibold">Settings</h1>
+      <h1 className="text-2xl font-semibold">{t("settings.title")}</h1>
       <Card className="p-6">
-        <CardHeader title="Account" />
+        <CardHeader title={t("settings.account")} />
         <div className="flex items-center gap-4">
-          <Avatar name={me.isAnonymous ? "Guest" : me.name} className="size-14 text-base" />
+          <Avatar name={me.isAnonymous ? t("shell.guest") : me.name} className="size-14 text-base" />
           <div className="min-w-0 flex-1">
-            <p className="font-medium">{me.isAnonymous ? "Demo account" : me.name}</p>
-            <p className="text-[15px] text-muted">{me.isAnonymous ? "Not saved. Create an account to keep your album." : me.email}</p>
+            <p className="font-medium">{me.isAnonymous ? t("shell.demoAccount") : me.name}</p>
+            <p className="text-[15px] text-muted">{me.isAnonymous ? t("settings.notSavedHint") : me.email}</p>
           </div>
           {me.isAnonymous ? (
-            <ButtonLink to="/sign-up">Create free account</ButtonLink>
+            <ButtonLink to="/sign-up">{t("common.createFreeAccount")}</ButtonLink>
           ) : (
             <Button
               variant="secondary"
@@ -33,20 +37,20 @@ export function SettingsPage() {
                 navigate("/");
               }}
             >
-              Sign out
+              {t("common.signOut")}
             </Button>
           )}
         </div>
       </Card>
 
       <Card className="p-6">
-        <CardHeader title="Plan" action={<Chip>{me.tier === "DEMO" ? "Demo" : me.tier === "PRO" ? "Pro" : "Free"}</Chip>} />
+        <CardHeader title={t("settings.plan")} action={<Chip>{t(`settings.tier.${me.tier}`)}</Chip>} />
         <ul className="space-y-2 text-[15px]">
           {[
-            `${me.limits.albums >= 1000 ? "Unlimited" : me.limits.albums} album${me.limits.albums === 1 ? "" : "s"}`,
-            `${me.limits.photosPerAlbum.toLocaleString()} photos per album`,
-            me.limits.imports ? "Google Drive, zip and link imports" : "Browser uploads only",
-            "Unlimited guest selfie searches",
+            me.limits.albums >= 1000 ? t("settings.unlimitedAlbums") : t("settings.albums", { count: me.limits.albums }),
+            t("settings.photosPerAlbum", { count: me.limits.photosPerAlbum }),
+            me.limits.imports ? t("settings.importsAll") : t("settings.browserOnly"),
+            t("settings.unlimitedSearches"),
           ].map((t) => (
             <li key={t} className="flex items-center gap-2.5">
               <CheckCircle2 className="size-[18px] fill-ok text-white" /> {t}
@@ -54,18 +58,18 @@ export function SettingsPage() {
           ))}
         </ul>
         {me.tier !== "PRO" && (
-          <div className="mt-5 flex items-center justify-between gap-4 rounded-2xl bg-gradient-to-br from-[#ece8ff] to-[#fde8f6] p-4">
+          <div className="mt-5 flex items-center justify-between gap-4 rounded-2xl bg-ink p-4 text-white">
             <span className="flex items-center gap-3">
-              <span className="grid size-9 place-items-center rounded-lg bg-gradient-to-br from-[#a99bff] to-[#7d6bf5] text-white">
-                <Crown className="size-[18px]" />
+              <span className="grid size-9 place-items-center rounded-xl bg-white/10 text-primary">
+                <Crown className="size-[18px]" strokeWidth={2} />
               </span>
               <span>
-                <span className="block font-semibold">Pro</span>
-                <span className="text-[13px] text-muted">Unlimited albums, 20,000 photos each</span>
+                <span className="block font-semibold">{t("settings.pro")}</span>
+                <span className="text-[13px] text-white/70">{t("settings.proPitch", { price: fmt.eur(PLAN_PRICING.PRO.eurPerMonth), storage: fmt.n(PLAN_PRICING.PRO.storageGb) })}</span>
               </span>
             </span>
-            <a href="mailto:hello@spotme.app?subject=spot.me%20Pro" className="focus-ring rounded-xl bg-white px-4 py-2 text-sm font-semibold text-primary">
-              Upgrade Now
+            <a href="mailto:hello@spotme.app?subject=spottie%20Pro" className="btn btn-md btn-primary">
+              {t("common.upgradeNow")}
             </a>
           </div>
         )}
@@ -73,20 +77,34 @@ export function SettingsPage() {
 
       {!me.isAnonymous && (
         <Card className="p-6">
-          <CardHeader title="Connected sources" />
-          <div className="flex items-center justify-between gap-4">
+          <CardHeader title={t("settings.sources")} />
+          <div className="flex items-center justify-between gap-4 border-b border-line pb-4">
+            <div>
+              <p className="font-medium">Google Photos</p>
+              <p className="text-[13px] text-muted">
+                {!me.googleEnabled ? t("settings.notConfigured") : me.googlePhotosConnected ? t("settings.photosConnected") : t("settings.photosConnect")}
+              </p>
+            </div>
+            {me.googleEnabled && !me.googlePhotosConnected && (
+              <Button variant="secondary" onClick={() => connectGoogle(PHOTOS_PICKER_SCOPE, { drive: me.googleDriveConnected, photos: false }, "/app/settings")}>
+                {t("common.connect")}
+              </Button>
+            )}
+            {me.googlePhotosConnected && <Chip>{t("common.connected")}</Chip>}
+          </div>
+          <div className="flex items-center justify-between gap-4 pt-4">
             <div>
               <p className="font-medium">Google Drive</p>
               <p className="text-[13px] text-muted">
-                {!me.googleEnabled ? "Not configured on this server." : me.googleDriveConnected ? "Connected: import any folder you can open." : "Connect to import folders."}
+                {!me.googleEnabled ? t("settings.notConfigured") : me.googleDriveConnected ? t("settings.driveConnected") : t("settings.driveConnect")}
               </p>
             </div>
             {me.googleEnabled && !me.googleDriveConnected && (
-              <Button variant="secondary" onClick={() => authClient.linkSocial({ provider: "google", scopes: [DRIVE_SCOPE], callbackURL: "/app/settings" })}>
-                Connect
+              <Button variant="secondary" onClick={() => connectGoogle(DRIVE_SCOPE, { drive: false, photos: me.googlePhotosConnected }, "/app/settings")}>
+                {t("common.connect")}
               </Button>
             )}
-            {me.googleDriveConnected && <Chip>Connected</Chip>}
+            {me.googleDriveConnected && <Chip>{t("common.connected")}</Chip>}
           </div>
         </Card>
       )}

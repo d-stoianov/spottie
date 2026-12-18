@@ -2,6 +2,7 @@ import { prisma, type Album, type Photo } from "@spotme/db";
 import { PLAN_LIMITS, planTier, type AlbumStats } from "@spotme/shared";
 import { HTTPException } from "hono/http-exception";
 import type { SessionUser } from "../auth";
+import { AppError } from "./errors";
 
 export async function ownedAlbum(user: SessionUser, albumId: string): Promise<Album> {
   const album = await prisma.album.findUnique({ where: { id: albumId } });
@@ -23,17 +24,15 @@ export async function assertPhotoCapacity(albumId: string, ownerId: string, addi
   const limit = limitsFor(owner).photosPerAlbum;
   const used = await countedPhotos(albumId);
   if (used + adding > limit) {
-    throw new HTTPException(402, {
-      message: owner.isAnonymous
-        ? `The demo is limited to ${limit} photos. Create a free account to add more.`
-        : `Your plan allows ${limit} photos per album (${used} used).`,
-    });
+    throw owner.isAnonymous
+      ? new AppError(402, "DEMO_PHOTO_LIMIT", `The demo is limited to ${limit} photos. Create a free account to add more.`, { limit })
+      : new AppError(402, "PLAN_PHOTO_LIMIT", `Your plan allows ${limit} photos per album (${used} used).`, { limit, used });
   }
   return limit - used;
 }
 
 export async function statsFor(albumIds: string[]): Promise<Map<string, AlbumStats>> {
-  const empty = (): AlbumStats => ({ total: 0, ready: 0, processing: 0, noFaces: 0, failed: 0, duplicates: 0, faces: 0 });
+  const empty = (): AlbumStats => ({ total: 0, ready: 0, processing: 0, noFaces: 0, failed: 0, duplicates: 0, flagged: 0, faces: 0 });
   const map = new Map(albumIds.map((id) => [id, empty()]));
   if (!albumIds.length) return map;
   const groups = await prisma.photo.groupBy({
@@ -53,18 +52,31 @@ export async function statsFor(albumIds: string[]): Promise<Map<string, AlbumSta
     else if (g.status === "NO_FACES") s.noFaces += n;
     else if (g.status === "FAILED") s.failed += n;
     else if (g.status === "DUPLICATE") s.duplicates += n;
+    else if (g.status === "NSFW") s.flagged += n;
   }
   return map;
 }
 
-export async function coversFor(albums: Album[]): Promise<Map<string, Photo | null>> {
-  const map = new Map<string, Photo | null>();
+export interface ResolvedCover {
+  /** Storage key to show (thumbnail for album photos, the file itself for uploads). */
+  key: string;
+  /** Full-resolution key, for banners and the QR poster. */
+  fullKey: string;
+  source: "upload" | "photo" | "auto";
+}
+
+/** Cover order: uploaded image, then the chosen photo, then the album's first processed photo. */
+export async function coversFor(albums: Album[]): Promise<Map<string, ResolvedCover | null>> {
+  const map = new Map<string, ResolvedCover | null>();
   await Promise.all(
     albums.map(async (a) => {
-      const cover = a.coverPhotoId
-        ? await prisma.photo.findUnique({ where: { id: a.coverPhotoId } })
-        : await prisma.photo.findFirst({ where: { albumId: a.id, status: "READY" }, orderBy: { createdAt: "asc" } });
-      map.set(a.id, cover);
+      if (a.coverKey) return void map.set(a.id, { key: a.coverKey, fullKey: a.coverKey, source: "upload" });
+      const chosen = a.coverPhotoId ? await prisma.photo.findUnique({ where: { id: a.coverPhotoId } }) : null;
+      const photo =
+        chosen?.status === "READY"
+          ? chosen
+          : await prisma.photo.findFirst({ where: { albumId: a.id, status: "READY" }, orderBy: { createdAt: "asc" } });
+      map.set(a.id, photo ? { key: photo.thumbKey ?? photo.storageKey, fullKey: photo.storageKey, source: chosen?.status === "READY" ? "photo" : "auto" } : null);
     }),
   );
   return map;

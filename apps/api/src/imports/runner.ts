@@ -3,6 +3,9 @@ import { countedPhotos, limitsFor } from "../lib/albums";
 import { runZipImport } from "./zip";
 import { runUrlImport } from "./urls";
 import { runDriveImport } from "./gdrive";
+import { runDropboxImport } from "./dropbox";
+import { runGooglePhotosImport } from "./gphotos";
+import { runIcloudImport } from "./icloud";
 
 export interface ImportContext {
   imp: Import;
@@ -43,6 +46,9 @@ export async function runImport(payload: { importId: string }) {
   if (imp.source === "ZIP") await runZipImport(ctx);
   else if (imp.source === "URLS") await runUrlImport(ctx);
   else if (imp.source === "GOOGLE_DRIVE") await runDriveImport(ctx);
+  else if (imp.source === "GOOGLE_PHOTOS") await runGooglePhotosImport(ctx);
+  else if (imp.source === "DROPBOX") await runDropboxImport(ctx);
+  else if (imp.source === "ICLOUD") await runIcloudImport(ctx);
 
   const after = await prisma.import.findUniqueOrThrow({ where: { id: imp.id } });
   await prisma.import.update({

@@ -7,6 +7,7 @@ export type PhotoStatus =
   | "READY"
   | "NO_FACES"
   | "DUPLICATE"
+  | "NSFW"
   | "FAILED";
 
 export interface PhotoDto {
@@ -22,7 +23,13 @@ export interface PhotoDto {
   thumbUrl: string;
   error: string | null;
   createdAt: string;
+  /** Capture time: when the camera took the photo (EXIF DateTimeOriginal). Null when the file has no EXIF date. */
+  takenAt: string | null;
 }
+
+/** Library order. "taken" sorts by capture time; photos without one go last, in upload order. */
+export const PHOTO_SORTS = ["taken", "taken-desc", "uploaded"] as const;
+export type PhotoSort = (typeof PHOTO_SORTS)[number];
 
 export interface AlbumStats {
   total: number;
@@ -31,6 +38,8 @@ export interface AlbumStats {
   noFaces: number;
   failed: number;
   duplicates: number;
+  /** Hidden by the content filter. */
+  flagged: number;
   faces: number;
 }
 
@@ -44,6 +53,11 @@ export interface AlbumDto {
   matchThreshold: number;
   matchCount: number;
   coverUrl: string | null;
+  /** Where the cover comes from: an uploaded image, a chosen album photo, or the first photo. */
+  coverSource: "upload" | "photo" | "auto" | null;
+  /** Full-resolution cover, for the album banner and the QR poster. */
+  bannerUrl: string | null;
+  coverPhotoId: string | null;
   createdAt: string;
   stats: AlbumStats;
 }
@@ -60,7 +74,7 @@ export interface PublicAlbumDto {
 
 export interface ImportDto {
   id: string;
-  source: "ZIP" | "URLS" | "GOOGLE_DRIVE";
+  source: "ZIP" | "URLS" | "GOOGLE_DRIVE" | "GOOGLE_PHOTOS" | "DROPBOX" | "ICLOUD";
   status: "QUEUED" | "RUNNING" | "DONE" | "FAILED";
   label: string | null;
   total: number;
@@ -79,6 +93,7 @@ export interface MatchPhotoDto {
   width: number | null;
   height: number | null;
   score: number;
+  takenAt: string | null;
 }
 
 export interface MatchDto {
@@ -97,6 +112,7 @@ export interface MeDto {
   tier: PlanTier;
   limits: PlanLimits;
   googleDriveConnected: boolean;
+  googlePhotosConnected: boolean;
   googleEnabled: boolean;
 }
 

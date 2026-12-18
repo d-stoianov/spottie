@@ -4,7 +4,7 @@ import { anonymous } from "better-auth/plugins";
 import { prisma } from "@spotme/db";
 import { env, googleEnabled } from "./env";
 
-export const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.readonly";
+export { DRIVE_SCOPE } from "./lib/google";
 
 export const auth = betterAuth({
   baseURL: env.BETTER_AUTH_URL ?? env.APP_URL,

@@ -1,0 +1,523 @@
+{
+  "meta": {
+    "title": "spottie: vind jezelf op elke eventfoto",
+    "description": "Stop met scrollen, start met spotten. Gasten maken één selfie en krijgen elke eventfoto waar ze op staan."
+  },
+  "common": {
+    "seeAll": "Alles bekijken",
+    "language": "Taal",
+    "cancel": "Annuleren",
+    "save": "Opslaan",
+    "signIn": "Inloggen",
+    "signUp": "Gratis aanmelden",
+    "signOut": "Uitloggen",
+    "support": "Support",
+    "createFreeAccount": "Gratis account maken",
+    "upgradeNow": "Nu upgraden",
+    "connected": "Verbonden",
+    "connect": "Verbinden",
+    "back": "Terug",
+    "close": "Sluiten",
+    "download": "Downloaden",
+    "tryAgain": "Opnieuw proberen",
+    "somethingWrong": "Er ging iets mis"
+  },
+  "time": {
+    "today": "Vandaag",
+    "daysLeft_one": "Nog {{count, number}} dag",
+    "daysLeft_other": "Nog {{count, number}} dagen",
+    "daysAgo_one": "{{count, number}} dag geleden",
+    "daysAgo_other": "{{count, number}} dagen geleden"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "albums": "Albums",
+    "settings": "Instellingen"
+  },
+  "shell": {
+    "keepAlbum": "Bewaar je album",
+    "demoLimited": "De demo is beperkt tot {{count, number}} foto's",
+    "upgradeToPro": "Upgrade naar Pro",
+    "proPitch": "Volledige toegang, {{storage}} GB, {{price}}/maand",
+    "searchAlbums": "Albums zoeken",
+    "newAlbum": "Nieuw album",
+    "guest": "Gast",
+    "demoAccount": "Demo-account",
+    "proPlan": "Pro-abonnement",
+    "freePlan": "Gratis abonnement",
+    "notSaved": "Nog niet opgeslagen"
+  },
+  "status": {
+    "PENDING_UPLOAD": "Uploaden",
+    "QUEUED": "In de wachtrij",
+    "PROCESSING": "Scannen",
+    "NO_FACES": "Geen gezichten",
+    "DUPLICATE": "Duplicaat",
+    "NSFW": "Verborgen · NSFW",
+    "FAILED": "Mislukt",
+    "faces_one": "{{count, number}} gezicht",
+    "faces_other": "{{count, number}} gezichten"
+  },
+  "albumTile": {
+    "searches_one": "{{count, number}} zoekopdracht",
+    "searches_other": "{{count, number}} zoekopdrachten",
+    "scanning": "Scannen",
+    "photos_one": "{{count, number}} foto",
+    "photos_other": "{{count, number}} foto's",
+    "empty": "Leeg"
+  },
+  "upload": {
+    "title": "Foto's uploaden",
+    "leftOnPlan": "Nog {{count, number}} in je abonnement",
+    "uploading": "{{done}} van {{total}} uploaden",
+    "keepOpen": "Laat dit tabblad open tot de upload klaar is. Het scannen van gezichten gaat op de achtergrond door.",
+    "dropHere": "Sleep foto's of mappen hierheen",
+    "formats": "JPEG, PNG, WebP, HEIC · max. 40 MB per foto",
+    "folder": "Map",
+    "addPhotos": "Foto's toevoegen",
+    "uploaded_one": "{{count, number}} foto geüpload.",
+    "uploaded_other": "{{count, number}} foto's geüpload.",
+    "skipped": "{{count, number}} overgeslagen",
+    "unsupported": "Alleen JPEG-, PNG-, WebP- en HEIC-foto's kleiner dan 40 MB worden ondersteund.",
+    "failed": "Uploaden mislukt",
+    "corsError": "Uploaden mislukt: netwerk- of opslagfout (CORS)"
+  },
+  "share": {
+    "title": "Gastenlink",
+    "hint": "Gasten openen de link, maken een selfie en krijgen hun foto's.",
+    "off": "De link staat uit in de instellingen.",
+    "copied": "Gekopieerd",
+    "copy": "Link kopiëren",
+    "open": "Openen",
+    "qr": "QR",
+    "qrAlt": "QR-code voor de gastenlink",
+    "changeBanner": "Banner wijzigen",
+    "poster": "QR-poster downloaden",
+    "posterTagline": "Maak een selfie. Krijg elke foto waar jij op staat.",
+    "posterSteps": "Scan · Maak een selfie · Download je foto's"
+  },
+  "selfie": {
+    "alt": "Je selfie",
+    "cameraUnavailable": "Camera niet beschikbaar. Upload in plaats daarvan een selfie.",
+    "lookStraight": "Kijk recht in de camera, in goed licht.",
+    "take": "Selfie maken",
+    "retake": "Opnieuw",
+    "useCamera": "Camera gebruiken",
+    "upload": "Uploaden",
+    "privacy": "Je selfie wordt één keer gebruikt om je te vinden en daarna gewist."
+  },
+  "imports": {
+    "title": "Importeren",
+    "locked": "Haal foto's op uit Google Drive, Google Photos, Dropbox, iCloud, een zip-bestand of een lijst met links. Bulkimports krijg je met een gratis account, en je demo-album verhuist mee als je je aanmeldt.",
+    "tabs": {
+      "drive": "Google Drive",
+      "gphotos": "Google Photos",
+      "dropbox": "Dropbox",
+      "icloud": "iCloud",
+      "zip": "Zip",
+      "links": "Links"
+    },
+    "dropboxHelp": "Plak een link naar een gedeelde Dropbox-map of -foto. Submappen worden meegenomen.",
+    "icloudHelp": "Plak een link naar een iCloud Gedeeld album (zet “Openbare website” aan in de instellingen van het album).",
+    "waiting": "Wachten op start…",
+    "imported": "{{count, number}} geïmporteerd",
+    "importedOf": "{{count, number}} van {{total}} geïmporteerd",
+    "skipped": "{{count, number}} overgeslagen",
+    "failed": "{{count, number}} mislukt",
+    "googleNotConfigured": "Inloggen met Google is niet ingesteld op deze server (GOOGLE_CLIENT_ID).",
+    "driveConnectHint": "Verbind Google Drive één keer en plak daarna een willekeurige maplink. Submappen worden meegenomen.",
+    "connectDrive": "Google Drive verbinden",
+    "importFolder": "Map importeren",
+    "zipHelp": "Upload een .zip met foto's (max. 5 GB). Wij pakken het uit op de server, inclusief mappen.",
+    "uploadingPct": "Uploaden {{pct}}%",
+    "chooseZip": "Zip-bestand kiezen",
+    "linksPlaceholder": "Eén afbeeldings-URL per regel",
+    "importLinks_one": "{{count, number}} link importeren",
+    "importLinks_other": "{{count, number}} links importeren",
+    "importLinksEmpty": "Links importeren",
+    "import": "Importeren",
+    "photosConnectHint": "Verbind Google Photos en kies daarna in de eigen kiezer van Google welke foto's of albums je wilt importeren.",
+    "connectPhotos": "Google Photos verbinden",
+    "photosTimeout": "De kiezer van Google Photos is verlopen. Probeer het opnieuw.",
+    "photosHelp": "Kies foto's of hele albums in Google Photos (max. 2.000 tegelijk). De import start zodra je op Klaar klikt.",
+    "photosWaiting": "Wachten op je selectie…",
+    "photosChoose": "Kiezen uit Google Photos"
+  },
+  "library": {
+    "all": "Alle foto's",
+    "issues": "Aandacht nodig",
+    "title": "Bibliotheek",
+    "summary": "{{photos}} foto's, {{faces}} gezichten",
+    "retryTitle": "Mislukte foto's opnieuw proberen",
+    "retry": "{{count, number}} opnieuw",
+    "addPhotos": "Foto's toevoegen",
+    "uploadPhotos": "Foto's uploaden",
+    "uploadFolder": "Map uploaden",
+    "empty": "Nog geen foto's. Upload of importeer om te beginnen.",
+    "noIssues": "Niets vraagt om aandacht.",
+    "showMore": "Meer tonen (nog {{count, number}})",
+    "hiddenTitle": "Verborgen door het contentfilter",
+    "hiddenBody": "Deze foto lijkt naakt te bevatten. Gasten kunnen hem niet zien of erop gevonden worden.",
+    "showOriginal": "Origineel tonen",
+    "uploadDate": "Uploaddatum",
+    "faces": "Gezichten",
+    "formatSize": "Formaat en grootte",
+    "error": "Fout",
+    "useAsCover": "Als albumcover gebruiken",
+    "deletePhoto": "Foto verwijderen",
+    "counter": "{{n}} van {{total}}",
+    "info": "Info",
+    "prev": "Vorige foto",
+    "next": "Volgende foto",
+    "size": "Fotogrootte",
+    "sizes": {
+      "0": "Klein",
+      "1": "Middel",
+      "2": "Groot"
+    },
+    "sort": {
+      "label": "Foto's sorteren",
+      "taken": {
+        "label": "Oudste eerst",
+        "hint": "Op opnametijd, zoals het event verliep"
+      },
+      "taken-desc": {
+        "label": "Nieuwste eerst",
+        "hint": "Op opnametijd"
+      },
+      "uploaded": {
+        "label": "Laatst toegevoegd",
+        "hint": "Op uploadtijd"
+      }
+    },
+    "captureTime": "Opnametijd",
+    "noCaptureTime": "Geen opnametijd",
+    "cover": "Omslag",
+    "select": "Selecteren",
+    "emptyTitle": "Nog geen foto's",
+    "loadingMore": "Meer laden…",
+    "clearSelection": "Selectie wissen",
+    "open": "Bibliotheek openen",
+    "selected_one": "{{count, number}} geselecteerd",
+    "selected_other": "{{count, number}} geselecteerd",
+    "deleteConfirm_one": "{{count, number}} foto verwijderen",
+    "deleteConfirm_other": "{{count, number}} foto's verwijderen"
+  },
+  "dashboard": {
+    "firstTitle": "Maak je eerste album",
+    "firstBody": "Voeg de eventfoto's toe, deel één link en elke gast vindt zijn foto's met een selfie.",
+    "yourAlbums": "Je albums",
+    "guestSearches": "Zoekopdrachten van gasten",
+    "library": "Bibliotheek",
+    "searches": "zoekopdrachten",
+    "stat": {
+      "photos": "Foto's",
+      "faces": "Gezichten herkend",
+      "scanning": "Nu aan het scannen",
+      "albums": "Albums"
+    },
+    "planUsage": "Grootste album vs. abonnement",
+    "recentImports": "Recente imports",
+    "noImports": "Importeer vanuit elk album uit Google Drive, Google Photos, Dropbox, iCloud, een zip of links.",
+    "alerts": "Meldingen",
+    "noAlerts": "Niets vraagt om je aandacht.",
+    "alert": {
+      "failed_one": "{{count, number}} foto kon niet worden verwerkt",
+      "failed_other": "{{count, number}} foto's konden niet worden verwerkt",
+      "flagged_one": "{{count, number}} foto is verborgen door het contentfilter",
+      "flagged_other": "{{count, number}} foto's zijn verborgen door het contentfilter",
+      "duplicates_one": "{{count, number}} duplicaat overgeslagen",
+      "duplicates_other": "{{count, number}} duplicaten overgeslagen",
+      "linkOff": "Gastenlink staat uit",
+      "ready": "Klaar voor gasten"
+    }
+  },
+  "albums": {
+    "title": "Albums",
+    "quota": "{{used}} van {{limit}} in je abonnement",
+    "unlimited": "onbeperkt",
+    "matching": "met “{{q}}”",
+    "limitReached": "Albumlimiet van je abonnement bereikt",
+    "noneFound": "Geen albums gevonden.",
+    "demoLimit": "De demo heeft één album. Maak een gratis account voor maximaal 3.",
+    "planLimit": "Je abonnement heeft {{count, number}} albums. Upgrade naar Pro voor onbeperkt albums.",
+    "newAlbum": "Nieuw album",
+    "name": "Naam",
+    "namePlaceholder": "Bruiloft van Emma & Liam",
+    "eventDate": "Datum event",
+    "create": "Album maken"
+  },
+  "album": {
+    "notFound": "Album niet gevonden",
+    "settings": "Albuminstellingen",
+    "overview": "Overzicht",
+    "scanningPhotos": "{{count, number}} foto's scannen",
+    "faceScan": "Gezichtsscan",
+    "stat": {
+      "photos": "Foto's",
+      "ofLimit": "van {{limit}}",
+      "faces": "Gezichten",
+      "inPhotos": "op {{count, number}} foto's",
+      "searches": "Zoekopdrachten",
+      "linkActive": "link actief",
+      "linkOff": "link uit",
+      "issues": "Problemen",
+      "hiddenNsfw": "{{count, number}} verborgen als NSFW",
+      "withoutFaces": "{{count, number}} zonder gezichten"
+    },
+    "name": "Naam",
+    "linkActive": "Gastenlink actief",
+    "linkActiveHint": "Zet uit om nieuwe zoekopdrachten te stoppen.",
+    "strictness": "Strengheid matching",
+    "moreResults": "Meer resultaten",
+    "fewerFalse": "Minder foute matches",
+    "deleteAll": "Album en alle foto's verwijderen",
+    "deleteAsk": "Album verwijderen…",
+    "saveChanges": "Wijzigingen opslaan"
+  },
+  "settings": {
+    "title": "Instellingen",
+    "account": "Account",
+    "notSavedHint": "Niet opgeslagen. Maak een account om je album te bewaren.",
+    "plan": "Abonnement",
+    "tier": {
+      "DEMO": "Demo",
+      "FREE": "Gratis",
+      "PRO": "Pro"
+    },
+    "albums_one": "{{count, number}} album",
+    "albums_other": "{{count, number}} albums",
+    "unlimitedAlbums": "Onbeperkt albums",
+    "photosPerAlbum": "{{count, number}} foto's per album",
+    "importsAll": "Imports uit Google Drive, Google Photos, Dropbox, iCloud, zip en links",
+    "browserOnly": "Alleen uploads via de browser",
+    "unlimitedSearches": "Onbeperkt zoeken met een selfie voor gasten",
+    "pro": "Pro",
+    "proPitch": "{{price}}/maand: volledige toegang met {{storage}} GB opslag. Meer nodig? Breid je opslag altijd uit.",
+    "sources": "Verbonden bronnen",
+    "notConfigured": "Niet ingesteld op deze server.",
+    "photosConnected": "Verbonden: kies foto's uit elk album.",
+    "photosConnect": "Verbind om foto's naar keuze te importeren.",
+    "driveConnected": "Verbonden: importeer elke map die je kunt openen.",
+    "driveConnect": "Verbind om mappen te importeren."
+  },
+  "auth": {
+    "createTitle": "Maak je account",
+    "welcomeBack": "Welkom terug",
+    "demoMoves": "Je demo-album verhuist naar je nieuwe account.",
+    "freePitch": "Gratis: 3 albums, elk 500 foto's, bulkimports.",
+    "signInHint": "Log in om je albums te beheren.",
+    "google": "Doorgaan met Google",
+    "or": "of",
+    "name": "Naam",
+    "email": "E-mail",
+    "password": "Wachtwoord",
+    "passwordHint": "Minstens 8 tekens",
+    "createAccount": "Account maken",
+    "haveAccount": "Heb je al een account?",
+    "newHere": "Nieuw bij spottie?",
+    "createOne": "Maak er een"
+  },
+  "notFound": {
+    "title": "Hier is niets",
+    "body": "Deze link is misschien verlopen, of de gastenlink van het album is uitgezet.",
+    "home": "Naar home"
+  },
+  "guest": {
+    "photos_one": "{{count, number}} foto",
+    "photos_other": "{{count, number}} foto's",
+    "defaultIntro": "Maak een selfie en vind elke foto waar jij op staat.",
+    "looking": "{{count, number}} foto's doorzoeken…",
+    "found_one": "Je staat op {{count, number}} foto",
+    "found_other": "Je staat op {{count, number}} foto's",
+    "noMatches": "Geen matches",
+    "foundBy": "Gevonden met je selfie",
+    "downloadAll": "Alles downloaden",
+    "notFoundTitle": "We hebben je nog niet gevonden",
+    "notFoundBody": "Probeer een selfie recht in de camera, in goed licht. Er worden misschien nog foto's geüpload, dus kijk later nog eens.",
+    "sort": {
+      "label": "Sorteren",
+      "bestMatch": "Beste match",
+      "inOrder": "Op volgorde"
+    }
+  },
+  "errors": {
+    "WORKER_STARTING": "Gezichtsherkenning start op, probeer het over een minuutje opnieuw.",
+    "BAD_IMAGE": "Die afbeelding kon niet worden gelezen.",
+    "MATCH_FAILED": "Gezichtsherkenning mislukt, probeer het opnieuw.",
+    "NO_FACE": "We vonden geen gezicht in je selfie. Probeer het opnieuw in beter licht.",
+    "ALBUM_NOT_FOUND": "Album niet gevonden",
+    "SELFIE_MISSING": "Voeg een selfie toe",
+    "SELFIE_TOO_LARGE": "Selfie is te groot",
+    "DEMO_PHOTO_LIMIT": "De demo is beperkt tot {{limit}} foto's. Maak een gratis account om meer toe te voegen.",
+    "PLAN_PHOTO_LIMIT": "Je abonnement staat {{limit}} foto's per album toe ({{used}} gebruikt).",
+    "DEMO_ALBUM_LIMIT": "De demo heeft één album. Maak een gratis account voor meer.",
+    "PLAN_ALBUM_LIMIT": "Je abonnement staat {{limit}} albums toe.",
+    "IMPORTS_NEED_ACCOUNT": "Importeren kan zodra je een gratis account hebt.",
+    "COVER_MISSING": "Kies een afbeelding.",
+    "COVER_TYPE": "Gebruik een JPEG-, PNG- of WebP-afbeelding.",
+    "COVER_TOO_LARGE": "Die afbeelding is te groot (max. 15 MB)."
+  },
+  "landing": {
+    "slogans": [
+      "Stop met scrollen. Start met spotten.",
+      "2.000 foto's. Eén selfie. Jij, gevonden.",
+      "Vind jezelf op elke foto.",
+      "Je gezicht is de zoekbalk.",
+      "Geen gescroll. Gewoon je foto's.",
+      "Jij was erbij. Wij vinden je."
+    ],
+    "demoError": "De demo kon niet worden gestart",
+    "demoAlbumName": "Mijn eerste event",
+    "openDashboard": "Dashboard openen",
+    "badge": "Voor bruiloften, feesten & events",
+    "h1a": "Stop met scrollen.",
+    "h1b": "Start met spotten.",
+    "lead": "2.000 foto's. Eén selfie. Jij, gevonden. spottie vindt elke foto waar jij op staat, van het feest, de bruiloft of de conferentie, in minder dan een seconde.",
+    "cta": "Gratis proberen, zonder account",
+    "demoNote": "Demo-album · max. 50 foto's",
+    "trust": [
+      "Geen app of account nodig voor gasten",
+      "Selfies worden nooit bewaard",
+      "Duizenden foto's per album"
+    ],
+    "heroAlt": "Gasten op een feest",
+    "foundYou_one": "Gevonden op {{count, number}} foto",
+    "foundYou_other": "Gevonden op {{count, number}} foto's",
+    "outOf": "van de {{total}} · {{seconds}} s",
+    "scrollKicker": "Eindeloos scrollen is voorbij",
+    "scrollTitle": "Niemand wil door 1.847 foto's scrollen om de drie te vinden waar hij op staat.",
+    "scrollBody": "Na elk event deelt iemand een gigantische map, en elke gast tuurt zich er doorheen. De meesten haken af bij pagina drie. Met spottie maken ze een selfie en gaan ze meteen naar hun eigen foto's.",
+    "photoOf": "Foto {{n}} van {{total}}",
+    "scrollSquint": "Scrollen, turen, herhalen…",
+    "youreIn_one": "Je staat op {{count, number}} foto",
+    "youreIn_other": "Je staat op {{count, number}} foto's",
+    "foundByOne": "Gevonden met één selfie",
+    "downloadAll": "Alles downloaden",
+    "matchedIn": "Gevonden in {{seconds}} seconden",
+    "eventsTitle": "Jij was erbij. Wij vinden je.",
+    "eventsLead": "Gemaakt voor elk event waar honderden foto's worden gemaakt en niemand de zijne kan vinden.",
+    "events": {
+      "weddings": {
+        "title": "Bruiloften",
+        "body": "Elke gast krijgt zijn momenten op de dansvloer, niet 900 foto's van onbekenden."
+      },
+      "parties": {
+        "title": "Feesten",
+        "body": "Van de eerste toost tot het laatste nummer: iedereen vindt zichzelf."
+      },
+      "birthdays": {
+        "title": "Verjaardagen",
+        "body": "Kaarsjes, taart, chaos. Stuur elke vriend precies zijn eigen foto's."
+      },
+      "festivals": {
+        "title": "Festivals & congressen",
+        "body": "Eén QR-code, duizenden blije bezoekers."
+      }
+    },
+    "howTitle": "Je gezicht is de zoekbalk",
+    "howLead": "Van dansvloer naar download in drie stappen.",
+    "step": "Stap {{n}}",
+    "steps": {
+      "bring": {
+        "title": "Breng de foto's",
+        "body": "Sleep het hele event erin, upload een zip of importeer uit Google Drive, Google Photos, Dropbox of iCloud."
+      },
+      "share": {
+        "title": "Deel één link",
+        "body": "Laat een QR-code zien of gooi de link in de groepsapp."
+      },
+      "selfie": {
+        "title": "Gasten maken een selfie",
+        "body": "Iedereen krijgt alleen de foto's waar hij op staat, klaar om te downloaden. Geen app, geen account."
+      }
+    },
+    "you": "Jij",
+    "closingTitle": "Feest voorbij. Je foto's raken niet zoek op de stapel.",
+    "closingLead": "Elke gast. Elke foto. Gevonden.",
+    "closingCta": "Maak gratis je eerste album",
+    "footer": "Vind jezelf op elke foto. Selfies worden nooit bewaard.",
+    "integrations": {
+      "kicker": "Integraties",
+      "title": "Haal foto's op waar ze al staan.",
+      "body": "Foto's in Google Drive, Google Photos, Dropbox of een iCloud Gedeeld album? Plak de link of kies de foto's. spottie importeert alles op de achtergrond, vindt elk gezicht, en jij deelt één link met je gasten.",
+      "shareAnywhere": "Deel de gastenlink waar je maar wilt",
+      "qr": "QR-code",
+      "sources": {
+        "drive": {
+          "name": "Google Drive",
+          "note": "Plak een maplink, inclusief submappen"
+        },
+        "gphotos": {
+          "name": "Google Photos",
+          "note": "Kies foto's en albums in de kiezer van Google"
+        },
+        "dropbox": {
+          "name": "Dropbox",
+          "note": "Plak een link naar een gedeelde map"
+        },
+        "icloud": {
+          "name": "iCloud",
+          "note": "Plak een link naar een Gedeeld album"
+        },
+        "computer": {
+          "name": "Je computer",
+          "note": "Sleep duizenden foto's of hele mappen erin"
+        },
+        "zip": {
+          "name": "Zip-bestand",
+          "note": "Max. 5 GB, wij pakken het voor je uit"
+        }
+      }
+    },
+    "howLink": "Zo werkt het",
+    "pricing": {
+      "kicker": "Prijzen",
+      "navLink": "Prijzen",
+      "title": "Gratis beginnen. Eén simpel abonnement als het menens is.",
+      "lead": "Probeer het gratis op je volgende feest. Neem Pro voor volledige toegang en breid je opslag uit als je archief groeit.",
+      "perMonth": "/ maand",
+      "free": {
+        "name": "Gratis",
+        "note": "Voor een feestje of twee",
+        "features": [
+          "{{albums}} albums, {{photos}} foto's per album",
+          "Importeren uit Google Drive, Google Photos, Dropbox, iCloud en zip",
+          "Onbeperkt zoeken met een selfie voor gasten",
+          "QR-code en gastenlink"
+        ],
+        "cta": "Gratis account maken"
+      },
+      "pro": {
+        "name": "Pro",
+        "badge": "Volledige toegang",
+        "note": "Voor fotografen en drukke gastheren",
+        "features": [
+          "Onbeperkt albums",
+          "Tot {{photos}} foto's per album",
+          "{{storage}} GB opslag voor foto's",
+          "Alle imports, onbeperkt zoeken voor gasten"
+        ],
+        "cta": "Pro nemen",
+        "moreSpace": "Meer nodig dan {{storage}} GB? Upgrade altijd naar meer opslag."
+      }
+    }
+  },
+  "cover": {
+    "title": "Albumomslag",
+    "hint": "Zichtbaar op je album, de gastenpagina en de QR-poster.",
+    "upload": "Afbeelding uploaden",
+    "uploadHint": "JPEG, PNG of WebP, tot 15 MB. Brede foto's werken het best.",
+    "reset": "Eerste foto gebruiken",
+    "fromAlbum": "Of kies een foto uit het album",
+    "noPhotos": "Foto's verschijnen hier zodra ze verwerkt zijn.",
+    "change": "Omslag wijzigen",
+    "add": "Omslag toevoegen",
+    "source": {
+      "upload": "Geüploade afbeelding",
+      "photo": "Albumfoto",
+      "auto": "Eerste foto (automatisch)",
+      "none": "Nog geen omslag"
+    }
+  }
+}

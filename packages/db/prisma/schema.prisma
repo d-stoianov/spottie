@@ -92,6 +92,8 @@ model Album {
   description    String?
   eventDate      DateTime?      @map("event_date")
   coverPhotoId   String?        @map("cover_photo_id")
+  // An uploaded cover/banner image (wins over coverPhotoId). Shown on tiles, the guest page and the QR poster.
+  coverKey       String?        @map("cover_key")
   // Cosine similarity a face must reach to count as the same person.
   matchThreshold Float          @default(0.45) @map("match_threshold")
   isPublic       Boolean        @default(true) @map("is_public")
@@ -115,6 +117,8 @@ enum PhotoStatus {
   READY
   NO_FACES
   DUPLICATE
+  // Hidden by the content filter (nudity); never indexed or shown to guests.
+  NSFW
   FAILED
 }
 
@@ -170,6 +174,9 @@ enum ImportSource {
   ZIP
   URLS
   GOOGLE_DRIVE
+  GOOGLE_PHOTOS
+  DROPBOX
+  ICLOUD
 }
 
 enum ImportStatus {
@@ -185,7 +192,8 @@ model Import {
   userId     String       @map("user_id")
   source     ImportSource
   status     ImportStatus @default(QUEUED)
-  // Source-specific input: { key } for ZIP, { urls } for URLS, { folderId } for Drive.
+  // Source-specific input: { key } ZIP, { urls } URLS, { folderId } GOOGLE_DRIVE,
+  // { sessionId } GOOGLE_PHOTOS (Picker API), { url } DROPBOX / ICLOUD (shared links).
   params     Json
   label      String?
   total      Int          @default(0)
