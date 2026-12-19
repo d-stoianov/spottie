@@ -10,7 +10,7 @@ export interface PlanLimits {
 
 export const PLAN_LIMITS: Record<PlanTier, PlanLimits> = {
   DEMO: { albums: 1, photosPerAlbum: 50, imports: false },
-  FREE: { albums: 3, photosPerAlbum: 500, imports: true },
+  FREE: { albums: 3, photosPerAlbum: 100, imports: true },
   PRO: { albums: 1000, photosPerAlbum: 20_000, imports: true },
 };
 
