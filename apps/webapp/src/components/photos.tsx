@@ -91,7 +91,7 @@ export function Popover({ children, onClose, className = "" }: { children: React
     };
   }, [onClose]);
   return (
-    <div ref={ref} className={`glass-dark modal-in absolute z-30 rounded-xl p-1.5 text-night-text ${className}`}>
+    <div ref={ref} className={`modal-in absolute z-30 rounded-xl border border-night-line bg-night-2 p-1.5 text-night-text shadow-[0_18px_40px_-12px_rgb(0_0_0/0.7)] ${className}`}>
       {children}
     </div>
   );

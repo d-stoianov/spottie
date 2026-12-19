@@ -282,7 +282,7 @@ function Library({ album, remaining }: { album: AlbumDto; remaining: number }) {
         ) : (
           groups.map((g) => (
             <section key={g.key} className="mb-8">
-              <h2 style={{ top: 65 + headerH }} className="group/h sticky z-10 -mx-1 mb-3 flex items-center gap-2 bg-night px-1 py-2 font-[family-name:var(--font-display)] text-[17px] font-bold text-white">
+              <h2 style={{ top: 65 + headerH - 2 /* tucked under the header: no sub-pixel gap for photos to show through */ }} className="group/h sticky z-10 -mx-1 mb-3 flex items-center gap-2 bg-night px-1 py-2 font-[family-name:var(--font-display)] text-[17px] font-bold text-white">
                 <GroupCheck ids={g.items.map((x) => x.photo.id)} selected={selected} selecting={selected.size > 0} onSet={setGroup} label={g.title} />
                 {sort !== "uploaded" && g.key !== "none" ? <Camera className="size-4 text-primary" /> : <CalendarDays className="size-4 text-primary" />}
                 {g.title}
