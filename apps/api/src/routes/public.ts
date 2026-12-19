@@ -8,6 +8,7 @@ import type { Photo } from "@spottie/db";
 import type { MatchDto, PublicAlbumDto, PublicPhotosDto } from "@spottie/shared";
 import { coversFor } from "../lib/albums";
 import { AppError } from "../lib/errors";
+import { googleEnabled } from "../env";
 import { embedSelfie, findMatches } from "../lib/match";
 import { albumOgImage, albumPreview } from "../lib/og";
 import { getStream, presignGet } from "../lib/storage";
@@ -70,6 +71,8 @@ async function loadMatch(id: string) {
 }
 
 export const publicRoutes = new Hono<AppEnv>()
+  // What the sign-in page may offer before anyone is signed in (/me needs a session).
+  .get("/auth-options", (c) => c.json({ google: googleEnabled }))
   // Link previews for /a/<slug>[/…] (the webapp's Caddy proxies link-preview crawlers here).
   // (/:slug/* also matches /:slug in Hono, so one route covers the album and its result pages.)
   .get("/og/a/:slug/*", async (c) => {

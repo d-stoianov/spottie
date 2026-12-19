@@ -1,5 +1,5 @@
 import { Trans, useTranslation } from "react-i18next";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { Button, ErrorNote, Input, Logo } from "@/components/ui";
@@ -7,10 +7,13 @@ import { GoogleLogo } from "@/components/GoogleLogo";
 import { authClient } from "@/lib/auth";
 import { LANDING_URL, appUrl } from "@/lib/urls";
 import { useMe } from "@/lib/queries";
+import { api } from "@/lib/api";
 
 export function AuthPage({ mode }: { mode: "sign-in" | "sign-up" }) {
   const { t } = useTranslation();
   const { data: me } = useMe();
+  // Signed-out visitors have no /me, so ask the public endpoint whether Google sign-in is on.
+  const { data: options } = useQuery({ queryKey: ["auth-options"], queryFn: () => api<{ google: boolean }>("/public/auth-options"), staleTime: Infinity });
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [name, setName] = useState("");
@@ -64,7 +67,7 @@ export function AuthPage({ mode }: { mode: "sign-in" | "sign-up" }) {
               : t("auth.freePitch")
             : t("auth.signInHint")}
         </p>
-        {me?.googleEnabled && (
+        {(options?.google ?? me?.googleEnabled) && (
           <>
             <Button
               variant="secondary"
