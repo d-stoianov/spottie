@@ -295,10 +295,10 @@ function DropboxForm({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     prepareDropbox().then(() => setReady(true), setError);
   }, []);
-  const choose = async () => {
+  const choose = async (mode: "photos" | "folder") => {
     setError(null);
     try {
-      const pick = await chooseFromDropbox();
+      const pick = await chooseFromDropbox(mode);
       if (!pick) return;
       setBusy(true);
       const albumName = name.trim() || ("name" in pick ? pick.name : undefined);
@@ -317,9 +317,14 @@ function DropboxForm({ onClose }: { onClose: () => void }) {
       <p className="text-[15px] text-muted">{t("quickImport.dropboxHelp")}</p>
       <Input label={t("quickImport.albumName")} value={name} onChange={(e) => setName(e.target.value)} placeholder={t("quickImport.driveNamePlaceholder")} maxLength={120} />
       <ErrorNote error={error} />
-      <Button className="w-full" onClick={choose} loading={busy || (!ready && !error)} disabled={!ready}>
-        {t("imports.dropboxChoose")}
-      </Button>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <Button onClick={() => choose("folder")} loading={busy || (!ready && !error)} disabled={!ready}>
+          {t("imports.dropboxFolder")}
+        </Button>
+        <Button variant="secondary" onClick={() => choose("photos")} disabled={!ready || busy}>
+          {t("imports.dropboxPhotos")}
+        </Button>
+      </div>
     </div>
   );
 }

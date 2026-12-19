@@ -259,10 +259,10 @@ function DropboxImport({ albumId, onDone }: { albumId: string; onDone: () => voi
   useEffect(() => {
     prepareDropbox().then(() => setReady(true), setError);
   }, []);
-  const choose = async () => {
+  const choose = async (mode: "photos" | "folder") => {
     setError(null);
     try {
-      const pick = await chooseFromDropbox();
+      const pick = await chooseFromDropbox(mode);
       if (!pick) return;
       setBusy(true);
       await api(`/albums/${albumId}/imports`, { method: "POST", json: { source: "DROPBOX", ...pick } });
@@ -277,9 +277,14 @@ function DropboxImport({ albumId, onDone }: { albumId: string; onDone: () => voi
     <div className="space-y-3">
       <p className="text-sm text-muted">{t("imports.dropboxPickHelp")}</p>
       <ErrorNote error={error} />
-      <Button onClick={choose} loading={busy || (!ready && !error)} disabled={!ready}>
-        {t("imports.dropboxChoose")}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button onClick={() => choose("photos")} loading={busy || (!ready && !error)} disabled={!ready}>
+          {t("imports.dropboxPhotos")}
+        </Button>
+        <Button variant="secondary" onClick={() => choose("folder")} disabled={!ready || busy}>
+          {t("imports.dropboxFolder")}
+        </Button>
+      </div>
       <details className="group pt-1">
         <summary className="cursor-pointer select-none text-[13px] font-medium text-muted hover:text-ink">{t("imports.orPasteLink")}</summary>
         <div className="pt-3">

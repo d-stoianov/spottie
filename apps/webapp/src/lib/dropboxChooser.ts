@@ -53,22 +53,22 @@ export function prepareDropbox(): Promise<void> {
 }
 
 /**
- * Open Dropbox's own Chooser (call prepareDropbox first). People pick a folder or photos; we get
- * a folder link or direct download links (valid about 4 hours; the import starts right away).
+ * Open Dropbox's own Chooser (call prepareDropbox first). Dropbox can't offer folder selection
+ * and direct links together, so it's either photos (multi-select, direct links valid ~4 hours;
+ * the import starts right away) or one folder (its shared link, downloaded as a zip).
  * Resolves null if cancelled.
  */
-export function chooseFromDropbox(): Promise<DropboxPick | null> {
+export function chooseFromDropbox(mode: "photos" | "folder"): Promise<DropboxPick | null> {
   if (!window.Dropbox) return Promise.reject(new Error("Dropbox is still loading. Try again in a moment."));
   return new Promise((resolve) => {
     window.Dropbox!.choose({
-      linkType: "direct",
-      multiselect: true,
-      folderselect: true,
-      extensions: ["images"],
-      sizeLimit: 40 * 1024 * 1024,
+      ...(mode === "photos"
+        ? { linkType: "direct", multiselect: true, extensions: ["images"], sizeLimit: 40 * 1024 * 1024 }
+        : { linkType: "preview", multiselect: false, folderselect: true }),
       success: (files) => {
         const folder = files.find((f) => f.isDir);
         if (folder) resolve({ url: folder.link, name: folder.name });
+        else if (mode === "folder" && files[0]) resolve({ url: files[0].link, name: files[0].name });
         else resolve({ files: files.map((f) => ({ url: f.link, name: f.name })) });
       },
       cancel: () => resolve(null),
