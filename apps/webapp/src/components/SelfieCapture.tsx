@@ -8,6 +8,35 @@ import { PHOTO_FILE_ACCEPT } from "@spottie/shared";
 
 type Hint = "noFace" | "closer" | "back" | "center" | "ready";
 
+/**
+ * After the screen turns white, wait until the camera has adjusted to the light: sample the frame's
+ * brightness every 100 ms and go once it stops rising. Laptop webcams adapt much more slowly than
+ * phones (a fixed short delay captured them still dark), so allow up to 2 s, at least 400 ms.
+ */
+async function waitForExposure(v: HTMLVideoElement) {
+  const c = document.createElement("canvas");
+  c.width = c.height = 24;
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  const luma = () => {
+    if (!ctx) return 0;
+    ctx.drawImage(v, 0, 0, 24, 24);
+    const d = ctx.getImageData(0, 0, 24, 24).data;
+    let sum = 0;
+    for (let i = 0; i < d.length; i += 4) sum += 0.2126 * d[i]! + 0.7152 * d[i + 1]! + 0.0722 * d[i + 2]!;
+    return sum / (d.length / 4);
+  };
+  const start = performance.now();
+  let prev = luma();
+  let steady = 0;
+  while (performance.now() - start < 2000) {
+    await new Promise((r) => setTimeout(r, 100));
+    const now = luma();
+    steady = Math.abs(now - prev) < 1.5 ? steady + 1 : 0;
+    prev = now;
+    if (performance.now() - start >= 400 && steady >= 2) break;
+  }
+}
+
 /** Front camera with a face guide; falls back to picking a photo. */
 export function SelfieCapture({ onCapture, busy }: { onCapture: (blob: Blob) => void; busy: boolean }) {
   const { t } = useTranslation();
@@ -114,7 +143,7 @@ export function SelfieCapture({ onCapture, busy }: { onCapture: (blob: Blob) => 
     if (flash) {
       // Light the face, give the camera's auto-exposure a moment to settle, then capture under the light.
       setFlashing(true);
-      await new Promise((r) => setTimeout(r, 450));
+      await waitForExposure(v);
     }
     try {
       capture(v);
@@ -152,7 +181,7 @@ export function SelfieCapture({ onCapture, busy }: { onCapture: (blob: Blob) => 
 
   return (
     <div className="space-y-4">
-      <div className={`relative mx-auto aspect-[4/5] w-full overflow-hidden rounded-2xl bg-night ${busy ? "scan" : ""}`}>
+      <div className={`relative mx-auto aspect-[4/5] w-full overflow-hidden rounded-2xl bg-night lg:aspect-[4/3] ${busy ? "scan" : ""}`}>
         {preview ? (
           <img src={preview} alt={t("selfie.alt")} className="size-full object-cover" />
         ) : stream ? (

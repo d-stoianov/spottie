@@ -418,7 +418,8 @@
       "label": "Weergave",
       "grid": "Raster",
       "list": "Lijst"
-    }
+    },
+    "findYourself": "Maak een selfie om je foto's te vinden"
   },
   "errors": {
     "WORKER_STARTING": "Gezichtsherkenning start op, probeer het over een minuutje opnieuw.",

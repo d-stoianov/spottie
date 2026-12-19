@@ -418,7 +418,8 @@
       "label": "Ansicht",
       "grid": "Raster",
       "list": "Liste"
-    }
+    },
+    "findYourself": "Mach ein Selfie, um deine Fotos zu finden"
   },
   "errors": {
     "WORKER_STARTING": "Die Gesichtserkennung startet gerade, versuch es in einer Minute noch einmal.",

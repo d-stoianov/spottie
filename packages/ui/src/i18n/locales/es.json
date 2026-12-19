@@ -442,7 +442,8 @@
       "label": "Vista",
       "grid": "Cuadrícula",
       "list": "Lista"
-    }
+    },
+    "findYourself": "Hazte un selfie para encontrar tus fotos"
   },
   "errors": {
     "WORKER_STARTING": "El reconocimiento facial se está iniciando. Inténtalo de nuevo en un minuto.",

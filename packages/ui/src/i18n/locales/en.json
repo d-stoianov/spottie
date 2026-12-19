@@ -418,7 +418,8 @@
       "label": "View",
       "grid": "Grid",
       "list": "List"
-    }
+    },
+    "findYourself": "Take a selfie to find your photos"
   },
   "errors": {
     "WORKER_STARTING": "Face matching is starting up, try again in a minute.",
