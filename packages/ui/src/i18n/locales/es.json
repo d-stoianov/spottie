@@ -43,7 +43,6 @@
     "demoLimited": "La demo tiene un límite de {{count, number}} fotos",
     "upgradeToPro": "Pásate a Pro",
     "proPitch": "Acceso completo, {{storage}} GB, {{price}}/mes",
-    "searchAlbums": "Buscar álbumes",
     "newAlbum": "Nuevo álbum",
     "guest": "Invitado",
     "demoAccount": "Cuenta demo",
@@ -250,7 +249,6 @@
     "title": "Álbumes",
     "quota": "{{used}} de {{limit}} en tu plan",
     "unlimited": "ilimitados",
-    "matching": "que coinciden con “{{q}}”",
     "limitReached": "Has alcanzado el límite de álbumes de tu plan",
     "noneFound": "No se encontraron álbumes.",
     "demoLimit": "La demo incluye un álbum. Crea una cuenta gratis para tener hasta 3.",
@@ -579,5 +577,20 @@
     "ended": "Tu suscripción Pro ha terminado.",
     "none": "Estás en el plan gratuito. Mejora cuando quieras y cancela cuando quieras.",
     "detailsHint": "Stripe gestiona de forma segura la tarjeta, las facturas y los datos de facturación (empresa, dirección, NIF/IVA)."
+  },
+  "quickImport": {
+    "button": "Importar",
+    "drive": "Carpeta de Google Drive",
+    "driveSub": "Álbum nuevo con el nombre de la carpeta",
+    "photos": "Google Fotos",
+    "photosSub": "Elige fotos para un álbum nuevo",
+    "driveTitle": "Importar una carpeta de Drive",
+    "driveHelp": "Pega el enlace de una carpeta de Google Drive. Creamos un álbum con el nombre de la carpeta e importamos todas sus fotos, también de las subcarpetas.",
+    "folderLink": "Enlace de la carpeta",
+    "create": "Crear álbum e importar",
+    "photosTitle": "Importar desde Google Fotos",
+    "photosHelp": "Elige fotos o álbumes completos en Google Fotos. Creamos un álbum nuevo y las importamos.",
+    "albumName": "Nombre del álbum",
+    "albumNamePlaceholder": "Google Fotos, fecha de hoy"
   }
 }

@@ -14,7 +14,6 @@ export function AlbumsPage() {
   const { data: albums, isLoading } = useAlbums();
   const { data: me } = useMe();
   const [params, setParams] = useSearchParams();
-  const q = (params.get("q") ?? "").toLowerCase();
   const creating = params.get("new") === "1";
   const setCreating = (on: boolean) => {
     const next = new URLSearchParams(params);
@@ -25,7 +24,7 @@ export function AlbumsPage() {
 
   if (isLoading || !me || !albums) return <PageSpinner />;
   const atLimit = albums.length >= me.limits.albums;
-  const shown = albums.filter((a) => !q || a.name.toLowerCase().includes(q));
+
 
   return (
     <div className="space-y-6">
@@ -34,7 +33,6 @@ export function AlbumsPage() {
           <h1 className="text-2xl font-semibold">{t("albums.title")}</h1>
           <p className="mt-1 text-[15px] text-muted">
             {t("albums.quota", { used: albums.length, limit: me.limits.albums >= 1000 ? t("albums.unlimited") : me.limits.albums })}
-            {q && ` · ${t("albums.matching", { q })}`}
           </p>
         </div>
         {!creating && (
@@ -45,11 +43,11 @@ export function AlbumsPage() {
       </div>
       {creating && (atLimit ? <LimitNote isDemo={me.isAnonymous} limit={me.limits.albums} /> : <CreateAlbum onCancel={() => setCreating(false)} />)}
       <div className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-        {shown.map((a, i) => (
+        {albums.map((a, i) => (
           <AlbumTile key={a.id} album={a} index={i} />
         ))}
       </div>
-      {shown.length === 0 && !creating && <p className="py-10 text-center text-muted">{t("albums.noneFound")}</p>}
+      {albums.length === 0 && !creating && <p className="py-10 text-center text-muted">{t("albums.noneFound")}</p>}
     </div>
   );
 }

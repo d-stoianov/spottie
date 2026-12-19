@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
-import { Crown, Images, LayoutGrid, LifeBuoy, LogOut, Plus, Search, Settings } from "lucide-react";
-import { useEffect, useState } from "react";
-import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from "react-router";
+import { Crown, Images, LayoutGrid, LifeBuoy, LogOut, Plus, Settings } from "lucide-react";
+import { useEffect } from "react";
+import { Link, Navigate, NavLink, Outlet, useLocation } from "react-router";
 import { PLAN_PRICING, type MeDto } from "@spottie/shared";
 import { authClient } from "@/lib/auth";
 import { LANDING_URL } from "@/lib/urls";
@@ -11,6 +11,7 @@ import { identifyUser, LanguageSwitcher, resetAnalytics } from "@spottie/ui";
 import { useMe } from "@/lib/queries";
 import { PRO_MAILTO, useBilling } from "@/lib/billing";
 import { Avatar, ButtonLink, Logo, PageSpinner } from "./ui";
+import { QuickImport } from "./QuickImport";
 
 /** Re-mounts on navigation so each page plays the enter transition. */
 function PageTransition() {
@@ -154,27 +155,13 @@ function UpgradeButton({ me }: { me: MeDto }) {
 
 function TopBar({ me }: { me: MeDto }) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const [params] = useSearchParams();
-  const [q, setQ] = useState(params.get("q") ?? "");
   return (
     <header className="glass sticky top-0 z-30 flex items-center gap-3 rounded-none border-b border-line/60 px-4 py-3 shadow-none sm:px-8">
       <Link to="/" className="focus-ring rounded-lg md:hidden">
         <Logo />
       </Link>
-      <form
-        className="hidden max-w-md flex-1 sm:block"
-        onSubmit={(e) => {
-          e.preventDefault();
-          navigate(`/albums${q ? `?q=${encodeURIComponent(q)}` : ""}`);
-        }}
-      >
-        <label className="flex h-10 items-center gap-2.5 rounded-xl border border-line bg-white/80 px-3.5 transition-[border-color,box-shadow] duration-200 focus-within:border-primary/50 focus-within:shadow-[0_0_0_4px_rgb(255_111_97/0.16)]">
-          <Search className="size-[18px] text-muted" strokeWidth={1.75} />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("shell.searchAlbums")} className="w-full bg-transparent text-[15px] outline-none placeholder:text-subtle" />
-        </label>
-      </form>
-      <div className="ml-auto flex items-center gap-4">
+      <div className="ml-auto flex items-center gap-3 sm:gap-4">
+        <QuickImport me={me} />
         <ButtonLink to="/albums?new=1" className="px-4">
           <Plus className="size-4" strokeWidth={2.25} /> {t("shell.newAlbum")}
         </ButtonLink>

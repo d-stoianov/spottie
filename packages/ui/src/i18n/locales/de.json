@@ -41,7 +41,6 @@
     "demoLimited": "Die Demo ist auf {{count, number}} Fotos begrenzt",
     "upgradeToPro": "Auf Pro upgraden",
     "proPitch": "Voller Zugriff, {{storage}} GB, {{price}}/Monat",
-    "searchAlbums": "Alben durchsuchen",
     "newAlbum": "Neues Album",
     "guest": "Gast",
     "demoAccount": "Demo-Konto",
@@ -238,7 +237,6 @@
     "title": "Alben",
     "quota": "{{used}} von {{limit}} in deinem Tarif",
     "unlimited": "unbegrenzt",
-    "matching": "passend zu „{{q}}“",
     "limitReached": "Albumlimit deines Tarifs erreicht",
     "noneFound": "Keine Alben gefunden.",
     "demoLimit": "Die Demo umfasst ein Album. Mit einem kostenlosen Konto bekommst du bis zu 3.",
@@ -562,5 +560,20 @@
     "ended": "Dein Pro-Abo ist beendet.",
     "none": "Du nutzt den kostenlosen Tarif. Jederzeit upgraden, jederzeit kündbar.",
     "detailsHint": "Karte, Rechnungen und Rechnungsdaten (Firma, Adresse, USt-IdNr.) verwaltet Stripe sicher."
+  },
+  "quickImport": {
+    "button": "Importieren",
+    "drive": "Google Drive-Ordner",
+    "driveSub": "Neues Album mit dem Namen des Ordners",
+    "photos": "Google Fotos",
+    "photosSub": "Fotos für ein neues Album auswählen",
+    "driveTitle": "Drive-Ordner importieren",
+    "driveHelp": "Füge den Link zu einem Google Drive-Ordner ein. Wir legen ein Album mit dem Ordnernamen an und importieren alle Fotos darin, auch aus Unterordnern.",
+    "folderLink": "Ordnerlink",
+    "create": "Album erstellen und importieren",
+    "photosTitle": "Aus Google Fotos importieren",
+    "photosHelp": "Wähle Fotos oder ganze Alben in Google Fotos aus. Wir legen ein neues Album an und importieren sie.",
+    "albumName": "Albumname",
+    "albumNamePlaceholder": "Google Fotos, heutiges Datum"
   }
 }

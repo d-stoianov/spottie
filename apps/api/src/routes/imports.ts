@@ -1,7 +1,8 @@
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { prisma } from "@spottie/db";
-import { createImportSchema, presignZipSchema } from "@spottie/shared";
+import { createImportSchema, importToNewAlbumSchema, presignZipSchema } from "@spottie/shared";
+import { customAlphabet } from "nanoid";
 import { DRIVE_SCOPE, PHOTOS_PICKER_SCOPE, hasGoogleScope } from "../lib/google";
 import { dropboxDownloadUrl } from "../imports/dropbox";
 import { createPickerSession, getPickerSession } from "../imports/gphotos";
@@ -15,8 +16,59 @@ import { folderName, parseFolderId } from "../imports/gdrive";
 import { requireUser, type AppEnv } from "./context";
 import { parse } from "./validate";
 
-/** Recent imports across all of the user's albums (dashboard). */
-export const recentImports = new Hono<AppEnv>().get("/", async (c) => {
+const slugId = customAlphabet("abcdefghijkmnpqrstuvwxyz23456789", 10);
+
+/** Recent imports across all of the user's albums (dashboard), plus "Import" from the top bar into a new album. */
+export const recentImports = new Hono<AppEnv>()
+  // Google Photos picker before the album exists (top-bar Import).
+  .post("/google-photos/session", async (c) => {
+    const user = requireUser(c);
+    if (!(await hasGoogleScope(user.id, PHOTOS_PICKER_SCOPE))) throw new HTTPException(400, { message: "Connect Google Photos first" });
+    const s = await createPickerSession(user.id);
+    return c.json({ sessionId: s.id, pickerUri: s.pickerUri });
+  })
+  .get("/google-photos/session/:sessionId", async (c) => {
+    const s = await getPickerSession(requireUser(c).id, c.req.param("sessionId"));
+    return c.json({ ready: Boolean(s.mediaItemsSet) });
+  })
+  /** Create an album and start importing into it: a Drive folder (named after it) or a Google Photos pick. */
+  .post("/new-album", async (c) => {
+    const user = requireUser(c);
+    if (!limitsFor(user).imports) throw new AppError(402, "IMPORTS_NEED_ACCOUNT", "Imports are available once you create a free account.");
+    const limit = limitsFor(user).albums;
+    if ((await prisma.album.count({ where: { ownerId: user.id } })) >= limit) {
+      throw new AppError(402, "PLAN_ALBUM_LIMIT", `Your plan allows ${limit} albums.`, { limit });
+    }
+    const input = parse(importToNewAlbumSchema, await c.req.json());
+
+    let name: string;
+    let params: object;
+    if (input.source === "GOOGLE_DRIVE") {
+      if (!(await hasGoogleScope(user.id, DRIVE_SCOPE))) throw new HTTPException(400, { message: "Connect Google Drive first" });
+      const folderId = parseFolderId(input.folderUrl);
+      if (!folderId) throw new HTTPException(400, { message: "Paste a Google Drive folder link" });
+      try {
+        name = await folderName(user.id, folderId);
+      } catch (err) {
+        throw new HTTPException(400, { message: err instanceof Error ? err.message : "Can't open that folder" });
+      }
+      params = { folderId };
+    } else {
+      if (!(await hasGoogleScope(user.id, PHOTOS_PICKER_SCOPE))) throw new HTTPException(400, { message: "Connect Google Photos first" });
+      const s = await getPickerSession(user.id, input.sessionId).catch(() => null);
+      if (!s?.mediaItemsSet) throw new HTTPException(400, { message: "Pick photos in Google Photos first" });
+      name = input.name || `Google Photos, ${new Date().toISOString().slice(0, 10)}`;
+      params = { sessionId: input.sessionId };
+    }
+
+    const album = await prisma.album.create({ data: { name: name.slice(0, 120), ownerId: user.id, slug: slugId() } });
+    const imp = await prisma.import.create({
+      data: { albumId: album.id, userId: user.id, source: input.source, params, label: input.source === "GOOGLE_DRIVE" ? name : "Google Photos selection" },
+    });
+    await enqueue(QUEUES.importRun, [{ importId: imp.id }], 1);
+    return c.json({ albumId: album.id, importId: imp.id }, 201);
+  })
+  .get("/", async (c) => {
   const user = requireUser(c);
   const list = await prisma.import.findMany({
     where: { album: { ownerId: user.id } },

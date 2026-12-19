@@ -41,7 +41,6 @@
     "demoLimited": "De demo is beperkt tot {{count, number}} foto's",
     "upgradeToPro": "Upgrade naar Pro",
     "proPitch": "Volledige toegang, {{storage}} GB, {{price}}/maand",
-    "searchAlbums": "Albums zoeken",
     "newAlbum": "Nieuw album",
     "guest": "Gast",
     "demoAccount": "Demo-account",
@@ -238,7 +237,6 @@
     "title": "Albums",
     "quota": "{{used}} van {{limit}} in je abonnement",
     "unlimited": "onbeperkt",
-    "matching": "met “{{q}}”",
     "limitReached": "Albumlimiet van je abonnement bereikt",
     "noneFound": "Geen albums gevonden.",
     "demoLimit": "De demo heeft één album. Maak een gratis account voor maximaal 3.",
@@ -562,5 +560,20 @@
     "ended": "Je Pro-abonnement is beëindigd.",
     "none": "Je zit op het gratis abonnement. Upgrade wanneer je wilt, opzeggen kan altijd.",
     "detailsHint": "Kaart, facturen en factuurgegevens (bedrijf, adres, btw-nummer) worden veilig afgehandeld door Stripe."
+  },
+  "quickImport": {
+    "button": "Importeren",
+    "drive": "Google Drive-map",
+    "driveSub": "Nieuw album met de naam van de map",
+    "photos": "Google Foto's",
+    "photosSub": "Kies foto's voor een nieuw album",
+    "driveTitle": "Een Drive-map importeren",
+    "driveHelp": "Plak een link naar een Google Drive-map. We maken een album met de naam van de map en importeren alle foto's erin, ook uit submappen.",
+    "folderLink": "Maplink",
+    "create": "Album maken en importeren",
+    "photosTitle": "Importeren uit Google Foto's",
+    "photosHelp": "Kies foto's of hele albums in Google Foto's. We maken een nieuw album en importeren ze.",
+    "albumName": "Albumnaam",
+    "albumNamePlaceholder": "Google Foto's, datum van vandaag"
   }
 }

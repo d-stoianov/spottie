@@ -41,7 +41,6 @@
     "demoLimited": "Demo is limited to {{count, number}} photos",
     "upgradeToPro": "Upgrade to Pro",
     "proPitch": "Full access, {{storage}} GB, {{price}}/month",
-    "searchAlbums": "Search albums",
     "newAlbum": "New Album",
     "guest": "Guest",
     "demoAccount": "Demo account",
@@ -238,7 +237,6 @@
     "title": "Albums",
     "quota": "{{used}} of {{limit}} on your plan",
     "unlimited": "unlimited",
-    "matching": "matching “{{q}}”",
     "limitReached": "Album limit reached for your plan",
     "noneFound": "No albums found.",
     "demoLimit": "The demo includes one album. Create a free account for up to 3.",
@@ -562,5 +560,20 @@
     "ended": "Your Pro subscription has ended.",
     "none": "You're on the Free plan. Upgrade any time; cancel any time.",
     "detailsHint": "Card, invoices and billing details (company, address, VAT ID) are handled securely by Stripe."
+  },
+  "quickImport": {
+    "button": "Import",
+    "drive": "Google Drive folder",
+    "driveSub": "New album named after the folder",
+    "photos": "Google Photos",
+    "photosSub": "Pick photos for a new album",
+    "driveTitle": "Import a Drive folder",
+    "driveHelp": "Paste a link to a Google Drive folder. We create an album with the folder's name and import every photo in it, subfolders included.",
+    "folderLink": "Folder link",
+    "create": "Create album and import",
+    "photosTitle": "Import from Google Photos",
+    "photosHelp": "Choose photos or whole albums in Google Photos. We create a new album and import them.",
+    "albumName": "Album name",
+    "albumNamePlaceholder": "Google Photos, today's date"
   }
 }

@@ -47,6 +47,12 @@ export const createImportSchema = z.discriminatedUnion("source", [
   z.object({ source: z.literal("ICLOUD"), url: z.string().url() }),
 ]);
 
+/** Import into a new album: a Drive folder (album named after it) or a Google Photos selection. */
+export const importToNewAlbumSchema = z.discriminatedUnion("source", [
+  z.object({ source: z.literal("GOOGLE_DRIVE"), folderUrl: z.string().min(1) }),
+  z.object({ source: z.literal("GOOGLE_PHOTOS"), sessionId: z.string().min(1).max(200), name: z.string().trim().max(120).optional() }),
+]);
+
 export type CreateAlbumInput = z.infer<typeof createAlbumSchema>;
 export type UpdateAlbumInput = z.infer<typeof updateAlbumSchema>;
 export type PresignPhotosInput = z.infer<typeof presignPhotosSchema>;
