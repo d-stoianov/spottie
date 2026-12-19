@@ -212,7 +212,15 @@
     "selected_one": "{{count, number}} ausgewählt",
     "selected_other": "{{count, number}} ausgewählt",
     "deleteConfirm_one": "{{count, number}} Foto löschen",
-    "deleteConfirm_other": "{{count, number}} Fotos löschen"
+    "deleteConfirm_other": "{{count, number}} Fotos löschen",
+    "selectAll": "Alle auswählen",
+    "clearHint": "Auswahl aufheben (Esc)",
+    "deleteTitle_one": "{{count, number}} Foto löschen?",
+    "deleteTitle_other": "{{count, number}} Fotos löschen?",
+    "deleteBody_one": "Es wird endgültig aus dem Album entfernt, samt den darin gefundenen Gesichtern. Gäste finden es nicht mehr. Das lässt sich nicht rückgängig machen.",
+    "deleteBody_other": "Sie werden endgültig aus dem Album entfernt, samt den darin gefundenen Gesichtern. Gäste finden sie nicht mehr. Das lässt sich nicht rückgängig machen.",
+    "selectGroup": "Alle von {{group}} auswählen",
+    "deselectGroup": "Auswahl von {{group}} aufheben"
   },
   "dashboard": {
     "firstTitle": "Erstelle dein erstes Album",

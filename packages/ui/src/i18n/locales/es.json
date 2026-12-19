@@ -221,7 +221,17 @@
     "selected_other": "{{count, number}} seleccionadas",
     "deleteConfirm_one": "Eliminar {{count, number}} foto",
     "deleteConfirm_many": "Eliminar {{count, number}} fotos",
-    "deleteConfirm_other": "Eliminar {{count, number}} fotos"
+    "deleteConfirm_other": "Eliminar {{count, number}} fotos",
+    "selectAll": "Seleccionar todo",
+    "clearHint": "Borrar selección (Esc)",
+    "deleteTitle_one": "¿Eliminar {{count, number}} foto?",
+    "deleteTitle_other": "¿Eliminar {{count, number}} fotos?",
+    "deleteBody_one": "Se elimina del álbum para siempre, con las caras encontradas en ella. Los invitados ya no la encontrarán. No se puede deshacer.",
+    "deleteBody_many": "Se eliminan del álbum para siempre, con las caras encontradas en ellas. Los invitados ya no las encontrarán. No se puede deshacer.",
+    "deleteBody_other": "Se eliminan del álbum para siempre, con las caras encontradas en ellas. Los invitados ya no las encontrarán. No se puede deshacer.",
+    "deleteTitle_many": "¿Eliminar {{count, number}} fotos?",
+    "selectGroup": "Seleccionar todo de {{group}}",
+    "deselectGroup": "Quitar selección de {{group}}"
   },
   "dashboard": {
     "firstTitle": "Crea tu primer álbum",

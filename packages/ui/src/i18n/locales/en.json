@@ -212,7 +212,15 @@
     "selected_one": "{{count, number}} selected",
     "selected_other": "{{count, number}} selected",
     "deleteConfirm_one": "Delete {{count, number}} photo",
-    "deleteConfirm_other": "Delete {{count, number}} photos"
+    "deleteConfirm_other": "Delete {{count, number}} photos",
+    "selectAll": "Select all",
+    "clearHint": "Clear selection (Esc)",
+    "deleteTitle_one": "Delete {{count, number}} photo?",
+    "deleteTitle_other": "Delete {{count, number}} photos?",
+    "deleteBody_one": "It's removed from the album for good, with the faces found in it. Guests won't find it any more. This can't be undone.",
+    "deleteBody_other": "They're removed from the album for good, with the faces found in them. Guests won't find them any more. This can't be undone.",
+    "selectGroup": "Select all from {{group}}",
+    "deselectGroup": "Deselect all from {{group}}"
   },
   "dashboard": {
     "firstTitle": "Create your first album",

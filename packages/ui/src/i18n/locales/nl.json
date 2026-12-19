@@ -212,7 +212,15 @@
     "selected_one": "{{count, number}} geselecteerd",
     "selected_other": "{{count, number}} geselecteerd",
     "deleteConfirm_one": "{{count, number}} foto verwijderen",
-    "deleteConfirm_other": "{{count, number}} foto's verwijderen"
+    "deleteConfirm_other": "{{count, number}} foto's verwijderen",
+    "selectAll": "Alles selecteren",
+    "clearHint": "Selectie wissen (Esc)",
+    "deleteTitle_one": "{{count, number}} foto verwijderen?",
+    "deleteTitle_other": "{{count, number}} foto's verwijderen?",
+    "deleteBody_one": "Hij wordt definitief uit het album verwijderd, met de gezichten erin. Gasten vinden hem niet meer. Dit kan niet ongedaan worden gemaakt.",
+    "deleteBody_other": "Ze worden definitief uit het album verwijderd, met de gezichten erin. Gasten vinden ze niet meer. Dit kan niet ongedaan worden gemaakt.",
+    "selectGroup": "Alles van {{group}} selecteren",
+    "deselectGroup": "Alles van {{group}} deselecteren"
   },
   "dashboard": {
     "firstTitle": "Maak je eerste album",

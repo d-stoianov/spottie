@@ -230,7 +230,19 @@
     "deleteConfirm_one": "Видалити {{count, number}} фото",
     "deleteConfirm_few": "Видалити {{count, number}} фото",
     "deleteConfirm_many": "Видалити {{count, number}} фото",
-    "deleteConfirm_other": "Видалити {{count, number}} фото"
+    "deleteConfirm_other": "Видалити {{count, number}} фото",
+    "selectAll": "Вибрати все",
+    "clearHint": "Скасувати вибір (Esc)",
+    "deleteTitle_one": "Видалити {{count, number}} фото?",
+    "deleteTitle_few": "Видалити {{count, number}} фото?",
+    "deleteTitle_many": "Видалити {{count, number}} фото?",
+    "deleteTitle_other": "Видалити {{count, number}} фото?",
+    "deleteBody_one": "Його буде остаточно видалено з альбому разом зі знайденими обличчями. Гості більше його не знайдуть. Цю дію не можна скасувати.",
+    "deleteBody_few": "Їх буде остаточно видалено з альбому разом зі знайденими обличчями. Гості більше їх не знайдуть. Цю дію не можна скасувати.",
+    "deleteBody_many": "Їх буде остаточно видалено з альбому разом зі знайденими обличчями. Гості більше їх не знайдуть. Цю дію не можна скасувати.",
+    "deleteBody_other": "Їх буде остаточно видалено з альбому разом зі знайденими обличчями. Гості більше їх не знайдуть. Цю дію не можна скасувати.",
+    "selectGroup": "Вибрати все за {{group}}",
+    "deselectGroup": "Скасувати вибір за {{group}}"
   },
   "dashboard": {
     "firstTitle": "Створіть перший альбом",

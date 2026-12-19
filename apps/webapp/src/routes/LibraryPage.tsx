@@ -7,6 +7,7 @@ import { PHOTO_SORTS, type AlbumDto, type PhotoDto, type PhotoSort } from "@spot
 import { JustifiedGrid } from "@/components/JustifiedGrid";
 import { PhotoViewer, Popover, PopoverItem, Tile } from "@/components/photos";
 import { Button, ErrorNote, Mark, PageSpinner } from "@/components/ui";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Uploader } from "@/components/Uploader";
 import { fmt } from "@/i18n";
 import { api } from "@/lib/api";
@@ -107,9 +108,7 @@ function Library({ album, remaining }: { album: AlbumDto; remaining: number }) {
   };
   const retry = useMutation({ mutationFn: () => api(`/albums/${album.id}/photos/retry`, { method: "POST" }), onSuccess: refresh });
   const removeSelected = useMutation({
-    mutationFn: async () => {
-      for (const pid of selected) await api(`/albums/${album.id}/photos/${pid}`, { method: "DELETE" });
-    },
+    mutationFn: () => api(`/albums/${album.id}/photos/delete`, { method: "POST", json: { photoIds: [...selected] } }),
     onSuccess: () => {
       setSelected(new Set());
       setConfirmDelete(false);
@@ -124,14 +123,55 @@ function Library({ album, remaining }: { album: AlbumDto; remaining: number }) {
     },
   });
 
-  const toggle = (pid: string) =>
+  // Selection: click toggles, Shift+click selects the range from the last clicked photo (in the
+  // order shown), a group header selects its whole time slot. Shift is read from the pointer event.
+  const order = useMemo(() => groups.flatMap((g) => g.items.map((x) => x.photo.id)), [groups]);
+  const anchor = useRef<string | null>(null);
+  const shift = useRef(false);
+  useEffect(() => {
+    const note = (e: PointerEvent | KeyboardEvent) => (shift.current = e.shiftKey);
+    window.addEventListener("pointerdown", note, true);
+    window.addEventListener("keydown", note, true);
+    return () => (window.removeEventListener("pointerdown", note, true), window.removeEventListener("keydown", note, true));
+  }, []);
+  const toggle = (pid: string) => {
+    const from = anchor.current ? order.indexOf(anchor.current) : -1;
+    const to = order.indexOf(pid);
     setSelected((cur) => {
       const next = new Set(cur);
-      if (next.has(pid)) next.delete(pid);
+      if (shift.current && from >= 0 && to >= 0) {
+        const [a, b] = from < to ? [from, to] : [to, from];
+        for (const id of order.slice(a, b + 1)) next.add(id);
+      } else if (next.has(pid)) next.delete(pid);
       else next.add(pid);
-      setConfirmDelete(false);
       return next;
     });
+    anchor.current = pid;
+  };
+  const setGroup = (ids: string[], on: boolean) =>
+    setSelected((cur) => {
+      const next = new Set(cur);
+      for (const id of ids) on ? next.add(id) : next.delete(id);
+      return next;
+    });
+  const clearSelection = () => {
+    setSelected(new Set());
+    anchor.current = null;
+  };
+  // Esc clears; Cmd/Ctrl+A selects everything loaded while selecting (not inside text fields).
+  useEffect(() => {
+    if (selected.size === 0 || open !== null || confirmDelete) return;
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.closest("input, textarea, [contenteditable]")) return;
+      if (e.key === "Escape") clearSelection();
+      else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "a") {
+        e.preventDefault();
+        setSelected(new Set(order));
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [selected.size, open, confirmDelete, order]);
   const pickSort = (v: PhotoSort) => {
     setSort(v);
     setSortMenu(false);
@@ -229,7 +269,8 @@ function Library({ album, remaining }: { album: AlbumDto; remaining: number }) {
         </div>
       )}
 
-      <div className="px-3 pt-5 sm:px-8">
+      {/* select-none + no image drag: Shift+click and fast clicking must not paint the browser's blue selection. */}
+      <div className="select-none px-3 pt-5 sm:px-8 [&_img]:[-webkit-user-drag:none]">
         {data && photos.length === 0 ? (
           <div className="peek mx-auto max-w-sm py-24 text-center">
             <Mark dark className="mx-auto size-20" />
@@ -241,7 +282,8 @@ function Library({ album, remaining }: { album: AlbumDto; remaining: number }) {
         ) : (
           groups.map((g) => (
             <section key={g.key} className="mb-8">
-              <h2 style={{ top: 65 + headerH }} className="sticky z-10 -mx-1 mb-3 flex items-center gap-2 bg-night px-1 py-2 font-[family-name:var(--font-display)] text-[17px] font-bold text-white">
+              <h2 style={{ top: 65 + headerH }} className="group/h sticky z-10 -mx-1 mb-3 flex items-center gap-2 bg-night px-1 py-2 font-[family-name:var(--font-display)] text-[17px] font-bold text-white">
+                <GroupCheck ids={g.items.map((x) => x.photo.id)} selected={selected} selecting={selected.size > 0} onSet={setGroup} label={g.title} />
                 {sort !== "uploaded" && g.key !== "none" ? <Camera className="size-4 text-primary" /> : <CalendarDays className="size-4 text-primary" />}
                 {g.title}
                 <span className="font-sans text-xs font-medium text-night-muted">{fmt.n(g.items.length)}</span>
@@ -256,7 +298,7 @@ function Library({ album, remaining }: { album: AlbumDto; remaining: number }) {
                     selected={selected.has(p.id)}
                     selecting={selected.size > 0}
                     isCover={album.coverSource === "photo" && album.coverPhotoId === p.id}
-                    onOpen={() => setOpen(p.index)}
+                    onOpen={() => (shift.current ? toggle(p.id) : setOpen(p.index))}
                     onToggle={() => toggle(p.id)}
                   />
                 )}
@@ -276,22 +318,68 @@ function Library({ album, remaining }: { album: AlbumDto; remaining: number }) {
               <Star className="size-3.5" /> {t("library.useAsCover")}
             </Button>
           )}
-          {confirmDelete ? (
-            <Button size="sm" variant="primary" loading={removeSelected.isPending} onClick={() => removeSelected.mutate()}>
-              <Trash2 className="size-3.5" /> {t("library.deleteConfirm", { count: selected.size })}
-            </Button>
-          ) : (
-            <Button size="sm" variant="night" className="text-[#ff9a90]" onClick={() => setConfirmDelete(true)}>
-              <Trash2 className="size-3.5" /> {t("library.deletePhoto")}
+          {selected.size < order.length && (
+            <Button size="sm" variant="night" onClick={() => setSelected(new Set(order))}>
+              <Check className="size-3.5" /> {t("library.selectAll")}
             </Button>
           )}
-          <Button size="sm" variant="night" onClick={() => setSelected(new Set())} aria-label={t("library.clearSelection")}>
+          <Button size="sm" variant="night" className="text-[#ff9a90]" onClick={() => setConfirmDelete(true)}>
+            <Trash2 className="size-3.5" /> {t("library.deleteConfirm", { count: selected.size })}
+          </Button>
+          <Button size="sm" variant="night" onClick={clearSelection} aria-label={t("library.clearSelection")} title={t("library.clearHint")}>
             <X className="size-3.5" />
           </Button>
         </div>
+      )}
+
+      {confirmDelete && (
+        <ConfirmDialog
+          title={t("library.deleteTitle", { count: selected.size })}
+          body={t("library.deleteBody", { count: selected.size })}
+          confirmLabel={t("library.deleteConfirm", { count: selected.size })}
+          loading={removeSelected.isPending}
+          error={removeSelected.error}
+          onConfirm={() => removeSelected.mutate()}
+          onCancel={() => setConfirmDelete(false)}
+        />
       )}
 
       {open !== null && photos[open] && <PhotoViewer photos={photos} index={open} onIndex={setOpen} album={album} onClose={() => setOpen(null)} />}
     </div>
   );
 }
+
+/** The circle on a time-group header: select or deselect every photo in that group. */
+function GroupCheck({
+  ids,
+  selected,
+  selecting,
+  onSet,
+  label,
+}: {
+  ids: string[];
+  selected: Set<string>;
+  selecting: boolean;
+  onSet: (ids: string[], on: boolean) => void;
+  label: string;
+}) {
+  const { t } = useTranslation();
+  const all = ids.length > 0 && ids.every((id) => selected.has(id));
+  return (
+    <button
+      type="button"
+      onClick={() => onSet(ids, !all)}
+      aria-pressed={all}
+      aria-label={all ? t("library.deselectGroup", { group: label }) : t("library.selectGroup", { group: label })}
+      title={all ? t("library.deselectGroup", { group: label }) : t("library.selectGroup", { group: label })}
+      className={`focus-ring grid size-5 shrink-0 place-items-center rounded-full border-2 transition-all ${
+        all
+          ? "border-primary bg-primary text-white"
+          : `border-white/70 text-transparent hover:border-white ${selecting ? "opacity-100" : "opacity-0 group-hover/h:opacity-100 focus-visible:opacity-100"}`
+      }`}
+    >
+      <Check className="size-3" strokeWidth={3} />
+    </button>
+  );
+}
+

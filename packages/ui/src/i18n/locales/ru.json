@@ -230,7 +230,19 @@
     "deleteConfirm_one": "Удалить {{count, number}} фото",
     "deleteConfirm_few": "Удалить {{count, number}} фото",
     "deleteConfirm_many": "Удалить {{count, number}} фото",
-    "deleteConfirm_other": "Удалить {{count, number}} фото"
+    "deleteConfirm_other": "Удалить {{count, number}} фото",
+    "selectAll": "Выбрать все",
+    "clearHint": "Снять выделение (Esc)",
+    "deleteTitle_one": "Удалить {{count, number}} фото?",
+    "deleteTitle_few": "Удалить {{count, number}} фото?",
+    "deleteTitle_many": "Удалить {{count, number}} фото?",
+    "deleteTitle_other": "Удалить {{count, number}} фото?",
+    "deleteBody_one": "Оно будет навсегда удалено из альбома вместе с найденными лицами. Гости больше его не найдут. Это нельзя отменить.",
+    "deleteBody_few": "Они будут навсегда удалены из альбома вместе с найденными лицами. Гости больше их не найдут. Это нельзя отменить.",
+    "deleteBody_many": "Они будут навсегда удалены из альбома вместе с найденными лицами. Гости больше их не найдут. Это нельзя отменить.",
+    "deleteBody_other": "Они будут навсегда удалены из альбома вместе с найденными лицами. Гости больше их не найдут. Это нельзя отменить.",
+    "selectGroup": "Выбрать все за {{group}}",
+    "deselectGroup": "Снять выбор за {{group}}"
   },
   "dashboard": {
     "firstTitle": "Создайте первый альбом",
