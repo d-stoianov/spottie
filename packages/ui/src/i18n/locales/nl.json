@@ -102,6 +102,15 @@
     "cameraUnavailable": "Camera niet beschikbaar. Upload in plaats daarvan een selfie.",
     "lookStraight": "Kijk recht in de camera, in goed licht.",
     "take": "Selfie maken",
+    "flashOn": "Flits aan",
+    "flashOff": "Flits uit",
+    "hint": {
+      "noFace": "Laat je gezicht zien",
+      "closer": "Kom iets dichterbij",
+      "back": "Ga iets verder weg",
+      "center": "Zet je gezicht in het midden",
+      "ready": "Perfect, maak hem nu!"
+    },
     "retake": "Opnieuw",
     "useCamera": "Camera gebruiken",
     "upload": "Uploaden",
@@ -268,6 +277,8 @@
     "name": "Naam",
     "linkActive": "Gastenlink actief",
     "linkActiveHint": "Zet uit om nieuwe zoekopdrachten te stoppen.",
+    "guestBrowse": "Gasten zien alle foto's",
+    "guestBrowseHint": "Gasten kunnen elke foto bekijken en downloaden, niet alleen die waar ze op staan.",
     "strictness": "Strengheid matching",
     "moreResults": "Meer resultaten",
     "fewerFalse": "Minder foute matches",
@@ -358,11 +369,13 @@
     "downloadAll": "Alles downloaden",
     "notFoundTitle": "We hebben je nog niet gevonden",
     "notFoundBody": "Probeer een selfie recht in de camera, in goed licht. Er worden misschien nog foto's geüpload, dus kijk later nog eens.",
-    "sort": {
-      "label": "Sorteren",
-      "bestMatch": "Beste match",
-      "inOrder": "Op volgorde"
-    }
+    "tab": {
+      "mine": "Jouw foto's",
+      "all": "Alle foto's"
+    },
+    "orBrowse": "Geen zin in een selfie?",
+    "browseAll_one": "Bekijk alle {{count, number}} foto's",
+    "browseAll_other": "Bekijk alle {{count, number}} foto's"
   },
   "errors": {
     "WORKER_STARTING": "Gezichtsherkenning start op, probeer het over een minuutje opnieuw.",
@@ -385,7 +398,8 @@
     "GOOGLE_NOT_FOUND": "{{service}} kon dat niet vinden, of je hebt er geen toegang toe.",
     "GOOGLE_FAILED": "{{service}} gaf een fout. Probeer het opnieuw.",
     "DRIVE_FOLDER_NO_ACCESS": "Google deelde alleen de map, niet de foto's erin. Open de map in de kiezer en selecteer de foto's (Cmd/Ctrl+A).",
-    "GOOGLE_PICKER_NOT_CONFIGURED": "Importeren uit Google Drive is op deze server nog niet ingesteld."
+    "GOOGLE_PICKER_NOT_CONFIGURED": "Importeren uit Google Drive is op deze server nog niet ingesteld.",
+    "ALBUM_BROWSE_OFF": "De maker van het album heeft niet alle foto's gedeeld."
   },
   "landing": {
     "slogans": [

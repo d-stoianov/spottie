@@ -178,12 +178,13 @@ function Overview({ album, limit }: { album: AlbumDto; limit: number }) {
 function AlbumSettings({ album, onClose }: { album: AlbumDto; onClose: () => void }) {
   const [name, setName] = useState(album.name);
   const [isPublic, setIsPublic] = useState(album.isPublic);
+  const [guestBrowse, setGuestBrowse] = useState(album.guestBrowse);
   const [threshold, setThreshold] = useState(album.matchThreshold);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const qc = useQueryClient();
   const navigate = useNavigate();
   const save = useMutation({
-    mutationFn: () => api(`/albums/${album.id}`, { method: "PATCH", json: { name, isPublic, matchThreshold: threshold } }),
+    mutationFn: () => api(`/albums/${album.id}`, { method: "PATCH", json: { name, isPublic, guestBrowse, matchThreshold: threshold } }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["album", album.id] });
       qc.invalidateQueries({ queryKey: ["albums"] });
@@ -202,7 +203,7 @@ function AlbumSettings({ album, onClose }: { album: AlbumDto; onClose: () => voi
   return (
     <Card className="fade-up p-6">
       <CardHeader title={t("album.settings")} />
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-6 sm:grid-cols-2">
         <Input label={t("album.name")} value={name} onChange={(e) => setName(e.target.value)} />
         <label className="flex items-center justify-between gap-4 rounded-xl bg-canvas px-4 py-3">
           <span>
@@ -210,6 +211,13 @@ function AlbumSettings({ album, onClose }: { album: AlbumDto; onClose: () => voi
             <span className="text-xs text-muted">{t("album.linkActiveHint")}</span>
           </span>
           <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} className="size-5 accent-[var(--color-primary)]" />
+        </label>
+        <label className="flex items-center justify-between gap-4 rounded-xl bg-canvas px-4 py-3">
+          <span>
+            <span className="block text-[13px] font-medium">{t("album.guestBrowse")}</span>
+            <span className="text-xs text-muted">{t("album.guestBrowseHint")}</span>
+          </span>
+          <input type="checkbox" checked={guestBrowse} onChange={(e) => setGuestBrowse(e.target.checked)} className="size-5 accent-[var(--color-primary)]" />
         </label>
         <label className="block">
           <span className="flex justify-between text-[13px] font-medium">

@@ -102,6 +102,15 @@
     "cameraUnavailable": "Camera unavailable. Upload a selfie instead.",
     "lookStraight": "Look straight at the camera in good light.",
     "take": "Take selfie",
+    "flashOn": "Flash on",
+    "flashOff": "Flash off",
+    "hint": {
+      "noFace": "Show your face",
+      "closer": "Move a little closer",
+      "back": "Move back a little",
+      "center": "Centre your face",
+      "ready": "Perfect, take it!"
+    },
     "retake": "Retake",
     "useCamera": "Use camera",
     "upload": "Upload",
@@ -268,6 +277,8 @@
     "name": "Name",
     "linkActive": "Guest link active",
     "linkActiveHint": "Turn off to stop new searches.",
+    "guestBrowse": "Guests can see all photos",
+    "guestBrowseHint": "Let guests browse and download every photo, not only the ones they're in.",
     "strictness": "Match strictness",
     "moreResults": "More results",
     "fewerFalse": "Fewer false matches",
@@ -358,11 +369,13 @@
     "downloadAll": "Download all",
     "notFoundTitle": "We couldn't find you yet",
     "notFoundBody": "Try a selfie facing the camera in good light. Photos may still be uploading, so check back later.",
-    "sort": {
-      "label": "Sort",
-      "bestMatch": "Best match",
-      "inOrder": "In order"
-    }
+    "tab": {
+      "mine": "Your photos",
+      "all": "All photos"
+    },
+    "orBrowse": "Not in the mood for a selfie?",
+    "browseAll_one": "Browse all {{count, number}} photos",
+    "browseAll_other": "Browse all {{count, number}} photos"
   },
   "errors": {
     "WORKER_STARTING": "Face matching is starting up, try again in a minute.",
@@ -385,7 +398,8 @@
     "GOOGLE_NOT_FOUND": "{{service}} couldn't find that, or you don't have access to it.",
     "GOOGLE_FAILED": "{{service}} returned an error. Please try again.",
     "DRIVE_FOLDER_NO_ACCESS": "Google only shared the folder, not the photos in it. Open the folder in the picker and select the photos (Cmd/Ctrl+A).",
-    "GOOGLE_PICKER_NOT_CONFIGURED": "Google Drive imports aren't set up on this server yet."
+    "GOOGLE_PICKER_NOT_CONFIGURED": "Google Drive imports aren't set up on this server yet.",
+    "ALBUM_BROWSE_OFF": "The album's creator hasn't shared all photos."
   },
   "landing": {
     "slogans": [

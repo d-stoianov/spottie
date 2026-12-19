@@ -105,6 +105,8 @@ model Album {
   // Cosine similarity a face must reach to count as the same person.
   matchThreshold Float          @default(0.45) @map("match_threshold")
   isPublic       Boolean        @default(true) @map("is_public")
+  // Guests may browse and download every photo in the album, not only the ones they are in.
+  guestBrowse    Boolean        @default(false) @map("guest_browse")
   matchCount     Int            @default(0) @map("match_count")
   createdAt      DateTime       @default(now()) @map("created_at")
   updatedAt      DateTime       @updatedAt @map("updated_at")

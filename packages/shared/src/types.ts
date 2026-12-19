@@ -50,6 +50,8 @@ export interface AlbumDto {
   description: string | null;
   eventDate: string | null;
   isPublic: boolean;
+  /** Guests may browse and download all photos, not only their matches. */
+  guestBrowse: boolean;
   matchThreshold: number;
   matchCount: number;
   coverUrl: string | null;
@@ -70,6 +72,15 @@ export interface PublicAlbumDto {
   coverUrl: string | null;
   photoCount: number;
   previews: string[];
+  /** Guests may browse and download all photos (GET /public/albums/:slug/photos). */
+  guestBrowse: boolean;
+}
+
+/** Every photo of an album, for guests when the creator allows it. */
+export interface PublicPhotosDto {
+  total: number;
+  photos: { id: string; url: string; thumbUrl: string; width: number | null; height: number | null; takenAt: string | null }[];
+  nextCursor: string | null;
 }
 
 export interface ImportDto {

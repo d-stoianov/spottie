@@ -108,6 +108,15 @@
     "cameraUnavailable": "Cámara no disponible. Sube un selfie.",
     "lookStraight": "Mira de frente a la cámara con buena luz.",
     "take": "Hacer selfie",
+    "flashOn": "Flash activado",
+    "flashOff": "Flash desactivado",
+    "hint": {
+      "noFace": "Muestra tu cara",
+      "closer": "Acércate un poco",
+      "back": "Aléjate un poco",
+      "center": "Centra tu cara",
+      "ready": "¡Perfecto, hazla ya!"
+    },
     "retake": "Repetir",
     "useCamera": "Usar cámara",
     "upload": "Subir",
@@ -280,6 +289,8 @@
     "name": "Nombre",
     "linkActive": "Enlace para invitados activo",
     "linkActiveHint": "Desactívalo para detener nuevas búsquedas.",
+    "guestBrowse": "Los invitados ven todas las fotos",
+    "guestBrowseHint": "Los invitados pueden ver y descargar todas las fotos, no solo aquellas en las que salen.",
     "strictness": "Exigencia de coincidencia",
     "moreResults": "Más resultados",
     "fewerFalse": "Menos falsos positivos",
@@ -373,11 +384,14 @@
     "downloadAll": "Descargar todo",
     "notFoundTitle": "Todavía no te hemos encontrado",
     "notFoundBody": "Prueba con un selfie de frente a la cámara y con buena luz. Puede que aún se estén subiendo fotos, así que vuelve más tarde.",
-    "sort": {
-      "label": "Ordenar",
-      "bestMatch": "Mejor coincidencia",
-      "inOrder": "En orden"
-    }
+    "tab": {
+      "mine": "Tus fotos",
+      "all": "Todas las fotos"
+    },
+    "orBrowse": "¿No te apetece un selfie?",
+    "browseAll_one": "Ver las {{count, number}} fotos",
+    "browseAll_many": "Ver las {{count, number}} fotos",
+    "browseAll_other": "Ver las {{count, number}} fotos"
   },
   "errors": {
     "WORKER_STARTING": "El reconocimiento facial se está iniciando. Inténtalo de nuevo en un minuto.",
@@ -400,7 +414,8 @@
     "GOOGLE_NOT_FOUND": "{{service}} no lo encontró, o no tienes acceso.",
     "GOOGLE_FAILED": "{{service}} devolvió un error. Inténtalo de nuevo.",
     "DRIVE_FOLDER_NO_ACCESS": "Google solo compartió la carpeta, no las fotos que contiene. Abre la carpeta en el selector y selecciona las fotos (Cmd/Ctrl+A).",
-    "GOOGLE_PICKER_NOT_CONFIGURED": "Las importaciones desde Google Drive aún no están configuradas en este servidor."
+    "GOOGLE_PICKER_NOT_CONFIGURED": "Las importaciones desde Google Drive aún no están configuradas en este servidor.",
+    "ALBUM_BROWSE_OFF": "El creador del álbum no ha compartido todas las fotos."
   },
   "landing": {
     "slogans": [

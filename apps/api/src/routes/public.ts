@@ -1,10 +1,11 @@
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { stream } from "hono/streaming";
 import archiver from "archiver";
 import { once } from "node:events";
 import { prisma } from "@spottie/db";
-import type { MatchDto, PublicAlbumDto } from "@spottie/shared";
+import type { Photo } from "@spottie/db";
+import type { MatchDto, PublicAlbumDto, PublicPhotosDto } from "@spottie/shared";
 import { coversFor } from "../lib/albums";
 import { AppError } from "../lib/errors";
 import { embedSelfie, findMatches } from "../lib/match";
@@ -16,6 +17,40 @@ async function publicAlbum(slug: string) {
   const album = await prisma.album.findUnique({ where: { slug } });
   if (!album || !album.isPublic) throw new AppError(404, "ALBUM_NOT_FOUND", "Album not found");
   return album;
+}
+
+/** An album whose creator lets guests browse and download every photo. */
+async function browsableAlbum(slug: string) {
+  const album = await publicAlbum(slug);
+  if (!album.guestBrowse) throw new AppError(403, "ALBUM_BROWSE_OFF", "The album's creator hasn't shared all photos");
+  return album;
+}
+
+/** Photos a guest may see: processed, not duplicates or hidden by the content filter. In event order. */
+const visible = (albumId: string) => ({ albumId, status: { in: ["READY" as const, "NO_FACES" as const] } });
+const eventOrder = [{ takenAt: { sort: "asc" as const, nulls: "last" as const } }, { createdAt: "asc" as const }, { id: "asc" as const }];
+const BROWSE_PAGE = 60;
+
+/** Stream photos as a zip ("store": JPEGs are already compressed, so it stays fast). */
+function zipResponse(c: Context<AppEnv>, albumName: string, photos: Pick<Photo, "storageKey" | "originalName">[]) {
+  const filename = `${albumName.replace(/[^\w\- ]+/g, "").trim() || "photos"} - spottie.zip`;
+  c.header("Content-Type", "application/zip");
+  c.header("Content-Disposition", `attachment; filename="${filename}"`);
+  return stream(c, async (out) => {
+    const zip = archiver("zip", { store: true });
+    zip.on("data", (chunk: Buffer) => void out.write(chunk));
+    const done = once(zip, "end");
+    const used = new Set<string>();
+    for (const photo of photos) {
+      let name = photo.originalName;
+      for (let i = 2; used.has(name); i++) name = photo.originalName.replace(/(\.\w+)?$/, ` (${i})$1`);
+      used.add(name);
+      zip.append(await getStream(photo.storageKey), { name });
+      await once(zip, "entry");
+    }
+    await zip.finalize();
+    await done;
+  });
 }
 
 async function loadMatch(id: string) {
@@ -62,8 +97,41 @@ export const publicRoutes = new Hono<AppEnv>()
       coverUrl: cover ? await presignGet(cover.fullKey) : null,
       photoCount,
       previews: await Promise.all(previews.map((p) => presignGet(p.thumb_key ?? p.storage_key))),
+      guestBrowse: album.guestBrowse,
     };
     return c.json(body);
+  })
+
+  // Every photo, a page at a time (?cursor= is the offset), when the creator allows browsing.
+  .get("/albums/:slug/photos", async (c) => {
+    const album = await browsableAlbum(c.req.param("slug"));
+    const skip = Math.max(0, Number(c.req.query("cursor")) || 0);
+    const [total, photos] = await Promise.all([
+      prisma.photo.count({ where: visible(album.id) }),
+      prisma.photo.findMany({ where: visible(album.id), orderBy: eventOrder, skip, take: BROWSE_PAGE }),
+    ]);
+    const body: PublicPhotosDto = {
+      total,
+      nextCursor: skip + photos.length < total ? String(skip + photos.length) : null,
+      photos: await Promise.all(
+        photos.map(async (p) => ({
+          id: p.id,
+          url: await presignGet(p.storageKey, { downloadName: p.originalName }),
+          thumbUrl: await presignGet(p.thumbKey ?? p.storageKey),
+          width: p.width,
+          height: p.height,
+          takenAt: p.takenAt?.toISOString() ?? null,
+        })),
+      ),
+    };
+    return c.json(body);
+  })
+
+  .get("/albums/:slug/download", async (c) => {
+    const album = await browsableAlbum(c.req.param("slug"));
+    const photos = await prisma.photo.findMany({ where: visible(album.id), orderBy: eventOrder, select: { storageKey: true, originalName: true } });
+    if (!photos.length) throw new HTTPException(404, { message: "No photos to download" });
+    return zipResponse(c, album.name, photos);
   })
 
   // The selfie is only held in memory long enough to embed it; it is never stored.
@@ -108,23 +176,5 @@ export const publicRoutes = new Hono<AppEnv>()
   .get("/matches/:id/download", async (c) => {
     const { match, ranked } = await loadMatch(c.req.param("id"));
     if (!ranked.length) throw new HTTPException(404, { message: "No photos to download" });
-    const filename = `${match.album.name.replace(/[^\w\- ]+/g, "").trim() || "photos"} - spottie.zip`;
-    c.header("Content-Type", "application/zip");
-    c.header("Content-Disposition", `attachment; filename="${filename}"`);
-    return stream(c, async (out) => {
-      // JPEGs are already compressed; "store" keeps the zip fast to build.
-      const zip = archiver("zip", { store: true });
-      zip.on("data", (chunk: Buffer) => void out.write(chunk));
-      const done = once(zip, "end");
-      const used = new Set<string>();
-      for (const { photo } of ranked) {
-        let name = photo.originalName;
-        for (let i = 2; used.has(name); i++) name = photo.originalName.replace(/(\.\w+)?$/, ` (${i})$1`);
-        used.add(name);
-        zip.append(await getStream(photo.storageKey), { name });
-        await once(zip, "entry");
-      }
-      await zip.finalize();
-      await done;
-    });
+    return zipResponse(c, match.album.name, ranked.map((r) => r.photo));
   });

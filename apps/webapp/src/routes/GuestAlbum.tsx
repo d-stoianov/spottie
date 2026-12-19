@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import type { PublicAlbumDto } from "@spottie/shared";
 import { LanguageSwitcher } from "@spottie/ui";
 import { SelfieCapture } from "@/components/SelfieCapture";
@@ -59,6 +59,14 @@ export function GuestAlbum() {
           <div className="mt-3">
             <ErrorNote error={match.error} />
           </div>
+          {album.guestBrowse && album.photoCount > 0 && (
+            <p className="mt-4 text-center text-sm text-muted">
+              {t("guest.orBrowse")}{" "}
+              <Link to={`/a/${slug}/all`} className="font-medium text-primary hover:underline">
+                {t("guest.browseAll", { count: album.photoCount })}
+              </Link>
+            </p>
+          )}
         </div>
         <div className="flex justify-center border-t border-line py-4">
           <Logo className="scale-90 opacity-70" />

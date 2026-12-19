@@ -35,6 +35,7 @@ const router = createBrowserRouter([
       { path: "/demo", element: <DemoStart /> },
       { path: "/a/:slug", element: <GuestAlbum /> },
       { path: "/a/:slug/m/:matchId", element: <GuestMatch /> },
+      { path: "/a/:slug/all", element: <GuestMatch /> },
     ],
   },
   {

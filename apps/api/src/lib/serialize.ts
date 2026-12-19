@@ -33,6 +33,7 @@ export async function albumDto(a: Album, stats: AlbumStats, cover: ResolvedCover
     description: a.description,
     eventDate: a.eventDate?.toISOString() ?? null,
     isPublic: a.isPublic,
+    guestBrowse: a.guestBrowse,
     matchThreshold: a.matchThreshold,
     matchCount: a.matchCount,
     coverUrl: cover ? await presignGet(cover.key) : null,

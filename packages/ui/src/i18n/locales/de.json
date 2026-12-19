@@ -102,6 +102,15 @@
     "cameraUnavailable": "Kamera nicht verfügbar. Lade stattdessen ein Selfie hoch.",
     "lookStraight": "Schau bei gutem Licht direkt in die Kamera.",
     "take": "Selfie machen",
+    "flashOn": "Blitz an",
+    "flashOff": "Blitz aus",
+    "hint": {
+      "noFace": "Zeig dein Gesicht",
+      "closer": "Etwas näher ran",
+      "back": "Etwas weiter weg",
+      "center": "Gesicht in die Mitte",
+      "ready": "Perfekt, jetzt auslösen!"
+    },
     "retake": "Neu aufnehmen",
     "useCamera": "Kamera nutzen",
     "upload": "Hochladen",
@@ -268,6 +277,8 @@
     "name": "Name",
     "linkActive": "Gästelink aktiv",
     "linkActiveHint": "Deaktiviere ihn, um neue Suchen zu stoppen.",
+    "guestBrowse": "Gäste sehen alle Fotos",
+    "guestBrowseHint": "Gäste können jedes Foto ansehen und herunterladen, nicht nur ihre eigenen.",
     "strictness": "Genauigkeit der Treffer",
     "moreResults": "Mehr Treffer",
     "fewerFalse": "Weniger Fehltreffer",
@@ -358,11 +369,13 @@
     "downloadAll": "Alle herunterladen",
     "notFoundTitle": "Wir haben dich noch nicht gefunden",
     "notFoundBody": "Versuch ein Selfie frontal zur Kamera bei gutem Licht. Vielleicht werden noch Fotos hochgeladen, schau also später wieder vorbei.",
-    "sort": {
-      "label": "Sortieren",
-      "bestMatch": "Beste Treffer",
-      "inOrder": "Chronologisch"
-    }
+    "tab": {
+      "mine": "Deine Fotos",
+      "all": "Alle Fotos"
+    },
+    "orBrowse": "Keine Lust auf ein Selfie?",
+    "browseAll_one": "Alle {{count, number}} Fotos ansehen",
+    "browseAll_other": "Alle {{count, number}} Fotos ansehen"
   },
   "errors": {
     "WORKER_STARTING": "Die Gesichtserkennung startet gerade, versuch es in einer Minute noch einmal.",
@@ -385,7 +398,8 @@
     "GOOGLE_NOT_FOUND": "{{service}} konnte das nicht finden, oder du hast keinen Zugriff darauf.",
     "GOOGLE_FAILED": "{{service}} hat einen Fehler gemeldet. Bitte versuch es noch einmal.",
     "DRIVE_FOLDER_NO_ACCESS": "Google hat nur den Ordner freigegeben, nicht die Fotos darin. Öffne den Ordner in der Auswahl und markiere die Fotos (Cmd/Strg+A).",
-    "GOOGLE_PICKER_NOT_CONFIGURED": "Importe aus Google Drive sind auf diesem Server noch nicht eingerichtet."
+    "GOOGLE_PICKER_NOT_CONFIGURED": "Importe aus Google Drive sind auf diesem Server noch nicht eingerichtet.",
+    "ALBUM_BROWSE_OFF": "Der Ersteller des Albums hat nicht alle Fotos freigegeben."
   },
   "landing": {
     "slogans": [

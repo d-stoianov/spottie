@@ -12,6 +12,7 @@ export const createAlbumRequestSchema = createAlbumSchema.extend({ sample: z.boo
 
 export const updateAlbumSchema = createAlbumSchema.partial().extend({
   isPublic: z.boolean().optional(),
+  guestBrowse: z.boolean().optional(),
   matchThreshold: z.number().min(0.2).max(0.8).optional(),
   coverPhotoId: z.string().uuid().nullable().optional(),
 });
