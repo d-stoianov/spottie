@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { ArrowRight, Check, CheckCircle2, HardDrive, Download, FileArchive, FolderInput, FolderUp, Link2, QrCode, ScanFace } from "lucide-react";
-import { siDropbox, siGoogledrive, siGooglephotos, siIcloud, siWhatsapp, siInstagram, type SimpleIcon } from "simple-icons";
+import { siDropbox, siIcloud, siWhatsapp, siInstagram, type SimpleIcon } from "simple-icons";
 import { useEffect, useRef, useState } from "react";
 import { PLAN_LIMITS, PLAN_PRICING } from "@spottie/shared";
-import { fmt, LanguageSwitcher, Logo, Mark } from "@spottie/ui";
+import { fmt, GoogleDriveLogo, GooglePhotosLogo, LanguageSwitcher, Logo, Mark } from "@spottie/ui";
 import { appUrl } from "./urls";
 
 /** Photos: public/landing (Unsplash License, see README there). Boxes are % [x1, y1, x2, y2], measured by the face worker. */
@@ -289,7 +289,8 @@ function HeroPhoto() {
 
   const [x1, y1, x2, y2] = HERO.you;
   const cx = (x1 + x2) / 2;
-  const cy = (y1 + y2) / 2;
+  // The lens sits a little above the face's centre, so it frames hair and face rather than the chest.
+  const cy = (y1 + y2) / 2 - (y2 - y1) * 0.18;
   const lens = 240;
   // Size the zoom so the face fills ~60% of the lens, whatever its size in the photo.
   const faceW = size ? ((x2 - x1) / 100) * size.w : 1;
@@ -548,13 +549,13 @@ function Step({ n, icon: Icon, title, body, children }: { n: number; icon: typeo
 
 /**
  * Where photos come from: every source here is implemented (apps/api/src/imports).
- * Brand marks: Simple Icons (CC0), used to say "works with", which is not an endorsement.
+ * Brand marks: Google's original multicolour logos, Simple Icons (CC0) for the rest; used to say "works with", not an endorsement.
  */
-type Source = { key: string; icon: SimpleIcon | typeof FolderUp };
+type Source = { key: string; icon: SimpleIcon | typeof FolderUp | typeof GoogleDriveLogo };
 
 const SOURCES: Source[] = [
-  { key: "drive", icon: siGoogledrive },
-  { key: "gphotos", icon: siGooglephotos },
+  { key: "drive", icon: GoogleDriveLogo },
+  { key: "gphotos", icon: GooglePhotosLogo },
   { key: "dropbox", icon: siDropbox },
   { key: "icloud", icon: siIcloud },
   { key: "computer", icon: FolderUp },
@@ -569,7 +570,11 @@ function SourceIcon({ icon }: { icon: Source["icon"] }) {
       </svg>
     );
   }
-  const I = icon;
+  if (icon === GoogleDriveLogo || icon === GooglePhotosLogo) {
+    const BrandLogo = icon;
+    return <BrandLogo className="size-6" />;
+  }
+  const I = icon as typeof FolderUp;
   return <I className="size-6 text-coral" strokeWidth={1.75} />;
 }
 

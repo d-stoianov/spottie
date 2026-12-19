@@ -4,22 +4,14 @@ import { ChevronDown, Download, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate, useSearchParams } from "react-router";
-import { siGoogledrive, siGooglephotos, type SimpleIcon } from "simple-icons";
 import type { MeDto } from "@spottie/shared";
+import { GoogleDriveLogo, GooglePhotosLogo } from "@spottie/ui";
 import { Button, ButtonLink, ErrorNote, Input } from "./ui";
 import { api } from "@/lib/api";
 import { connectGoogle, DRIVE_SCOPE, PHOTOS_PICKER_SCOPE } from "@/lib/auth";
 import { useScrollLock } from "@/lib/useScrollLock";
 
 type Source = "drive" | "photos";
-
-function Brand({ icon, className = "size-[18px]" }: { icon: SimpleIcon; className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden>
-      <path d={icon.path} fill={`#${icon.hex}`} />
-    </svg>
-  );
-}
 
 /**
  * Top-bar "Import": pick Google Drive or Google Photos, and spottie creates a new album
@@ -64,13 +56,13 @@ export function QuickImport({ me }: { me: MeDto }) {
         <div role="menu" className="window absolute right-0 top-[calc(100%+8px)] z-40 w-64 p-1.5">
           {(
             [
-              ["drive", siGoogledrive, t("quickImport.drive"), t("quickImport.driveSub")],
-              ["photos", siGooglephotos, t("quickImport.photos"), t("quickImport.photosSub")],
+              ["drive", GoogleDriveLogo, t("quickImport.drive"), t("quickImport.driveSub")],
+              ["photos", GooglePhotosLogo, t("quickImport.photos"), t("quickImport.photosSub")],
             ] as const
-          ).map(([s, icon, label, sub]) => (
+          ).map(([s, BrandLogo, label, sub]) => (
             <button key={s} role="menuitem" type="button" onClick={() => choose(s)} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-canvas">
               <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-line bg-white">
-                <Brand icon={icon} />
+                <BrandLogo className="size-[18px]" />
               </span>
               <span className="leading-tight">
                 <span className="block text-[14.5px] font-medium text-ink">{label}</span>
@@ -128,7 +120,7 @@ function ImportDialog({ me, source, onClose }: { me: MeDto; source: Source; onCl
         <div className="mb-4 flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-white">
-              <Brand icon={drive ? siGoogledrive : siGooglephotos} className="size-5" />
+              {drive ? <GoogleDriveLogo className="size-5" /> : <GooglePhotosLogo className="size-5" />}
             </span>
             <h2 className="text-[22px] leading-tight">{drive ? t("quickImport.driveTitle") : t("quickImport.photosTitle")}</h2>
           </div>

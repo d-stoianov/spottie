@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, FileArchive, Link2, Loader2, XCircle } from "lucide-react";
-import { siDropbox, siGoogledrive, siGooglephotos, siIcloud, type SimpleIcon } from "simple-icons";
+import { siDropbox, siIcloud, type SimpleIcon } from "simple-icons";
+import { GoogleDriveLogo, GooglePhotosLogo } from "@spottie/ui";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { ImportDto, MeDto } from "@spottie/shared";
 import { api, putWithProgress } from "@/lib/api";
@@ -57,8 +58,8 @@ export function ImportPanel({ albumId, me }: { albumId: string; me: MeDto }) {
   }
 
   const tabs: [Tab, React.ReactNode][] = [
-    ["drive", <Brand icon={siGoogledrive} />],
-    ["gphotos", <Brand icon={siGooglephotos} />],
+    ["drive", <GoogleDriveLogo className="size-4" />],
+    ["gphotos", <GooglePhotosLogo className="size-4" />],
     ["dropbox", <Brand icon={siDropbox} />],
     ["icloud", <Brand icon={siIcloud} />],
     ["zip", <FileArchive className="size-4" />],
