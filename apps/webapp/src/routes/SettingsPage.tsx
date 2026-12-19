@@ -275,15 +275,15 @@ function GoogleSignInRow({ me }: { me: MeDto }) {
   );
 }
 
-/** Profile photo: upload one, use the Google picture, or remove it (initials). */
+/** Profile photo: upload one or remove it (initials). Google sign-ups start with their Google picture. */
 function PhotoActions({ me }: { me: MeDto }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const input = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState<"upload" | "google" | "remove" | null>(null);
+  const [busy, setBusy] = useState<"upload" | "remove" | null>(null);
   const [error, setError] = useState<unknown>(null);
 
-  const run = async (kind: "upload" | "google" | "remove", request: () => Promise<unknown>) => {
+  const run = async (kind: "upload" | "remove", request: () => Promise<unknown>) => {
     setBusy(kind);
     setError(null);
     try {
@@ -309,11 +309,6 @@ function PhotoActions({ me }: { me: MeDto }) {
         <button type="button" className={`${link} text-coral hover:underline`} disabled={!!busy} onClick={() => input.current?.click()}>
           {busy === "upload" ? t("settings.photoUploading") : me.avatarUrl ? t("settings.photoChange") : t("settings.photoUpload")}
         </button>
-        {me.canUseGooglePhoto && (
-          <button type="button" className={`${link} text-ink/70 hover:text-ink`} disabled={!!busy} onClick={() => run("google", () => api("/me/avatar/google", { method: "POST" }))}>
-            {t("settings.photoGoogle")}
-          </button>
-        )}
         {me.avatarUrl && (
           <button type="button" className={`${link} text-muted hover:text-ink`} disabled={!!busy} onClick={() => run("remove", () => api("/me/avatar", { method: "DELETE" }))}>
             {t("settings.photoRemove")}

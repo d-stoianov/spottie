@@ -314,7 +314,6 @@
     "photoUpload": "Add photo",
     "photoChange": "Change photo",
     "photoUploading": "Uploading…",
-    "photoGoogle": "Use Google photo",
     "photoRemove": "Remove photo",
     "photoTooBig": "The photo must be under 8 MB."
   },

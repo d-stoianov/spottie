@@ -6,8 +6,7 @@ import { DRIVE_SCOPE, PHOTOS_PICKER_SCOPE } from "../lib/google";
 import { googleEnabled } from "../env";
 import { billingEnabled } from "./billing";
 import { requireUser, type AppEnv } from "./context";
-import { auth } from "../auth";
-import { AVATAR_TYPES, MAX_AVATAR_BYTES, avatarUrl, fetchGooglePicture, saveUploadedAvatar } from "../lib/avatar";
+import { AVATAR_TYPES, MAX_AVATAR_BYTES, avatarUrl, saveUploadedAvatar } from "../lib/avatar";
 import { deleteKeys } from "../lib/storage";
 
 export const me = new Hono<AppEnv>().get("/", async (c) => {
@@ -24,7 +23,6 @@ export const me = new Hono<AppEnv>().get("/", async (c) => {
     email: dbUser.isAnonymous ? "" : dbUser.email,
     isAnonymous: dbUser.isAnonymous,
     avatarUrl: await avatarUrl(dbUser),
-    canUseGooglePhoto: Boolean(google),
     tier,
     limits: PLAN_LIMITS[tier],
     googleDriveConnected: Boolean(google?.scope?.includes(DRIVE_SCOPE)),
@@ -58,25 +56,6 @@ export const me = new Hono<AppEnv>().get("/", async (c) => {
     } catch {
       throw new HTTPException(400, { message: "That image couldn't be read" });
     }
-    return c.json({ ok: true });
-  })
-  /** Use the current Google profile picture (fetched with the linked Google account). */
-  .post("/avatar/google", async (c) => {
-    const user = requireUser(c);
-    let picture: string | null = null;
-    try {
-      const account = await prisma.account.findFirst({ where: { userId: user.id, providerId: "google" }, select: { id: true } });
-      if (!account) throw new Error("not linked");
-      // Refreshes the Google token if it expired.
-      const token = await auth.api.getAccessToken({ body: { accountId: account.id, userId: user.id }, headers: c.req.raw.headers });
-      if (token?.accessToken) picture = await fetchGooglePicture(token.accessToken);
-    } catch {
-      throw new HTTPException(409, { message: "Link Google first, then try again" });
-    }
-    if (!picture) throw new HTTPException(404, { message: "Your Google account has no profile photo" });
-    const current = await prisma.user.findUniqueOrThrow({ where: { id: user.id }, select: { avatarKey: true } });
-    await prisma.user.update({ where: { id: user.id }, data: { image: picture, avatarKey: null } });
-    if (current.avatarKey) await deleteKeys([current.avatarKey]).catch(() => {});
     return c.json({ ok: true });
   })
   /** Remove the photo (uploaded and Google): back to initials. */
