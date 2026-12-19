@@ -55,7 +55,13 @@ Browsers upload straight to the bucket. With `S3_CONFIGURE_CORS=true` (set by th
 2. APIs & Services → Library: enable the **Google Drive API**, the **Google Picker API** and the **Google Photos Picker API** (in the same project as the OAuth client; otherwise imports fail with "isn't available right now").
 3. Credentials → Create credentials → **API key** for the Drive Picker: restrict it to the *Google Picker API* and to HTTP referrers `https://app.spottie.co/*` and `http://localhost:7101/*`; set it as `GOOGLE_PICKER_API_KEY` on `api`.
 Scopes: `drive.file` (only the folders/photos a user picks in Google's Picker; non-restricted, so no yearly security assessment) and `photospicker.mediaitems.readonly`, requested only when a user connects that source. Whole-Drive `drive.readonly` is deliberately not used.
-Dropbox and iCloud imports need no keys: they read public shared links.
+Dropbox imports use Dropbox's own **Chooser** (people pick a folder or photos in a Dropbox window): set `DROPBOX_APP_KEY` (see "Dropbox Chooser" below). Pasting a public shared link still works without a key.
+iCloud has no public web API: the "iPhone & iCloud" tab opens the system photo picker (on iPhone/iPad that is the whole iCloud Photos library) and uploads like any upload; iCloud shared-album links remain as a fallback.
+
+### Dropbox Chooser
+1. https://www.dropbox.com/developers/apps → **Create app** → *Scoped access*, *Full Dropbox* (the Chooser needs no scopes or OAuth; spottie never gets an access token).
+2. In the app's settings, under **Chooser / Saver / Embedder domains**, add `app.spottie.co` and `localhost`.
+3. Copy the **App key** (not the secret) into `DROPBOX_APP_KEY` on `api`. The key is public: the browser loads Dropbox's script with it.
 4. Put `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `GOOGLE_PICKER_API_KEY` in `.env.prod` (see `.env.prod.example`) → `scripts/railway-env-push.sh` → redeploy `api`.
 
 ## Variables reference

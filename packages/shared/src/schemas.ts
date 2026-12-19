@@ -45,12 +45,18 @@ const driveSelection = {
   fileIds: z.array(z.string().regex(/^[\w-]{10,}$/)).min(1).max(2000).optional(),
 };
 
+/** What the Dropbox Chooser returned: a folder's shared link, or photos with temporary direct links. */
+const dropboxSelection = {
+  url: z.string().url().optional(),
+  files: z.array(z.object({ url: z.string().url(), name: z.string().min(1).max(300) })).min(1).max(2000).optional(),
+};
+
 export const createImportSchema = z.discriminatedUnion("source", [
   z.object({ source: z.literal("ZIP"), key: z.string().min(1), name: z.string().optional() }),
   z.object({ source: z.literal("URLS"), urls: z.array(z.string().url()).min(1).max(2000) }),
   z.object({ source: z.literal("GOOGLE_DRIVE"), ...driveSelection }),
   z.object({ source: z.literal("GOOGLE_PHOTOS"), sessionId: z.string().min(1).max(200) }),
-  z.object({ source: z.literal("DROPBOX"), url: z.string().url() }),
+  z.object({ source: z.literal("DROPBOX"), ...dropboxSelection }),
   z.object({ source: z.literal("ICLOUD"), url: z.string().url() }),
 ]);
 
@@ -58,6 +64,7 @@ export const createImportSchema = z.discriminatedUnion("source", [
 export const importToNewAlbumSchema = z.discriminatedUnion("source", [
   z.object({ source: z.literal("GOOGLE_DRIVE"), ...driveSelection, name: z.string().trim().max(120).optional() }),
   z.object({ source: z.literal("GOOGLE_PHOTOS"), sessionId: z.string().min(1).max(200), name: z.string().trim().max(120).optional() }),
+  z.object({ source: z.literal("DROPBOX"), ...dropboxSelection, name: z.string().trim().max(120).optional() }),
 ]);
 
 export type CreateAlbumInput = z.infer<typeof createAlbumSchema>;

@@ -9,10 +9,12 @@ import { GoogleDriveLogo, GooglePhotosLogo } from "@spottie/ui";
 import { Button, ButtonLink, ErrorNote, Input } from "./ui";
 import { api } from "@/lib/api";
 import { pickFromDrive } from "@/lib/drivePicker";
+import { chooseFromDropbox, prepareDropbox } from "@/lib/dropboxChooser";
+import { siDropbox } from "simple-icons";
 import { connectGoogle, DRIVE_SCOPE, PHOTOS_PICKER_SCOPE } from "@/lib/auth";
 import { useScrollLock } from "@/lib/useScrollLock";
 
-type Source = "drive" | "photos";
+type Source = "drive" | "photos" | "dropbox";
 
 /**
  * Top-bar "Import": pick Google Drive or Google Photos, and spottie creates a new album
@@ -25,6 +27,10 @@ export function QuickImport({ me }: { me: MeDto }) {
   const [params, setParams] = useSearchParams();
   const requested = params.get("import");
   const [source, setSource] = useState<Source | null>(requested === "drive" || requested === "photos" ? requested : null);
+  // Load the Dropbox Chooser while the menu is open, so clicking it can open Dropbox's popup at once.
+  useEffect(() => {
+    if (open && me.limits.imports) prepareDropbox().catch(() => {});
+  }, [open, me.limits.imports]);
   const menu = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -59,6 +65,7 @@ export function QuickImport({ me }: { me: MeDto }) {
             [
               ["drive", GoogleDriveLogo, t("quickImport.drive"), t("quickImport.driveSub")],
               ["photos", GooglePhotosLogo, t("quickImport.photos"), t("quickImport.photosSub")],
+              ["dropbox", DropboxLogo, t("quickImport.dropbox"), t("quickImport.dropboxSub")],
             ] as const
           ).map(([s, BrandLogo, label, sub]) => (
             <button key={s} role="menuitem" type="button" onClick={() => choose(s)} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-canvas">
@@ -87,6 +94,7 @@ function ImportDialog({ me, source, onClose }: { me: MeDto; source: Source; onCl
     return () => document.removeEventListener("keydown", esc);
   }, [onClose]);
 
+  if (source === "dropbox") return <DropboxDialog me={me} onClose={onClose} />;
   const drive = source === "drive";
   const connected = drive ? me.googleDriveConnected : me.googlePhotosConnected;
   const scope = drive ? DRIVE_SCOPE : PHOTOS_PICKER_SCOPE;
@@ -232,3 +240,87 @@ function PhotosForm({ onClose }: { onClose: () => void }) {
     </div>
   );
 }
+
+function DropboxLogo({ className = "size-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden>
+      <path d={siDropbox.path} fill={`#${siDropbox.hex}`} />
+    </svg>
+  );
+}
+
+function DropboxDialog({ me, onClose }: { me: MeDto; onClose: () => void }) {
+  const { t } = useTranslation();
+  useScrollLock();
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", esc);
+    return () => document.removeEventListener("keydown", esc);
+  }, [onClose]);
+  return createPortal(
+    <div className="overlay-in fixed inset-0 z-[90] grid place-items-center overflow-y-auto overscroll-contain bg-night/65 p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div role="dialog" aria-modal aria-label={t("quickImport.dropboxTitle")} className="window modal-in w-full max-w-lg p-6">
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-white">
+              <DropboxLogo />
+            </span>
+            <h2 className="text-[22px] leading-tight">{t("quickImport.dropboxTitle")}</h2>
+          </div>
+          <button onClick={onClose} className="btn btn-md btn-ghost size-9 p-0" aria-label={t("common.close")}>
+            <X className="size-4" />
+          </button>
+        </div>
+        {me.isAnonymous ? (
+          <div className="space-y-4">
+            <p className="text-[15px] text-muted">{t("imports.locked")}</p>
+            <ButtonLink to="/sign-up">{t("common.createFreeAccount")}</ButtonLink>
+          </div>
+        ) : (
+          <DropboxForm onClose={onClose} />
+        )}
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+function DropboxForm({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation();
+  const openAlbum = useOpenAlbum(onClose);
+  const [name, setName] = useState("");
+  const [ready, setReady] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  useEffect(() => {
+    prepareDropbox().then(() => setReady(true), setError);
+  }, []);
+  const choose = async () => {
+    setError(null);
+    try {
+      const pick = await chooseFromDropbox();
+      if (!pick) return;
+      setBusy(true);
+      const albumName = name.trim() || ("name" in pick ? pick.name : undefined);
+      const { albumId } = await api<{ albumId: string }>("/imports/new-album", {
+        method: "POST",
+        json: { source: "DROPBOX", ...("files" in pick ? { files: pick.files } : { url: pick.url }), name: albumName },
+      });
+      await openAlbum(albumId);
+    } catch (err) {
+      setError(err);
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="space-y-4">
+      <p className="text-[15px] text-muted">{t("quickImport.dropboxHelp")}</p>
+      <Input label={t("quickImport.albumName")} value={name} onChange={(e) => setName(e.target.value)} placeholder={t("quickImport.driveNamePlaceholder")} maxLength={120} />
+      <ErrorNote error={error} />
+      <Button className="w-full" onClick={choose} loading={busy || (!ready && !error)} disabled={!ready}>
+        {t("imports.dropboxChoose")}
+      </Button>
+    </div>
+  );
+}
+

@@ -129,7 +129,7 @@
       "drive": "Google Drive",
       "gphotos": "Google Photos",
       "dropbox": "Dropbox",
-      "icloud": "iCloud",
+      "icloud": "iPhone e iCloud",
       "zip": "Zip",
       "links": "Enlaces"
     },
@@ -158,7 +158,13 @@
     "photosHelp": "Elige fotos o álbumes completos en Google Photos (hasta 2000 a la vez). La importación empieza en cuanto pulses Listo.",
     "photosWaiting": "Esperando tu selección…",
     "photosChoose": "Elegir de Google Photos",
-    "drivePickHelp": "Elige una carpeta o selecciona fotos en Google Drive. spottie solo ve lo que eliges."
+    "drivePickHelp": "Elige una carpeta o selecciona fotos en Google Drive. spottie solo ve lo que eliges.",
+    "dropboxChoose": "Elegir de Dropbox",
+    "dropboxPickHelp": "Elige una carpeta o selecciona fotos en la ventana de Dropbox. Incluye subcarpetas.",
+    "orPasteLink": "O pega un enlace compartido",
+    "appleHelp": "En iPhone o iPad abre tu fototeca, Fotos de iCloud incluidas. En un Mac, elige Fotos en la barra lateral de la ventana de archivos.",
+    "appleChoose": "Elegir fotos",
+    "icloudLinkToggle": "¿Tienes un enlace de un álbum compartido de iCloud?"
   },
   "library": {
     "all": "Todas las fotos",
@@ -435,7 +441,8 @@
     "GOOGLE_FAILED": "{{service}} devolvió un error. Inténtalo de nuevo.",
     "DRIVE_FOLDER_NO_ACCESS": "Google solo compartió la carpeta, no las fotos que contiene. Abre la carpeta en el selector y selecciona las fotos (Cmd/Ctrl+A).",
     "GOOGLE_PICKER_NOT_CONFIGURED": "Las importaciones desde Google Drive aún no están configuradas en este servidor.",
-    "ALBUM_BROWSE_OFF": "El creador del álbum no ha compartido todas las fotos."
+    "ALBUM_BROWSE_OFF": "El creador del álbum no ha compartido todas las fotos.",
+    "DROPBOX_NOT_CONFIGURED": "Las importaciones desde Dropbox aún no están configuradas en este servidor."
   },
   "landing": {
     "slogans": [
@@ -636,6 +643,10 @@
     "albumNamePlaceholder": "Google Fotos, fecha de hoy",
     "drivePickerTitle": "Elige una carpeta o fotos para importar",
     "driveChoose": "Elegir de Google Drive",
-    "driveNamePlaceholder": "El nombre de la carpeta o la fecha de hoy"
+    "driveNamePlaceholder": "El nombre de la carpeta o la fecha de hoy",
+    "dropbox": "Dropbox",
+    "dropboxSub": "Una carpeta o fotos, como álbum nuevo",
+    "dropboxTitle": "Importar desde Dropbox",
+    "dropboxHelp": "Elige una carpeta o selecciona fotos en Dropbox. Creamos un álbum nuevo y las importamos; una carpeta le da su nombre al álbum."
   }
 }

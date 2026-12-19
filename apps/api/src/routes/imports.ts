@@ -4,7 +4,7 @@ import { prisma } from "@spottie/db";
 import { createImportSchema, importToNewAlbumSchema, presignZipSchema } from "@spottie/shared";
 import { customAlphabet } from "nanoid";
 import { DRIVE_SCOPE, PHOTOS_PICKER_SCOPE, hasGoogleScope } from "../lib/google";
-import { dropboxDownloadUrl } from "../imports/dropbox";
+import { dropboxDownloadUrl, isDropboxDirectLink } from "../imports/dropbox";
 import { createPickerSession, getPickerSession } from "../imports/gphotos";
 import { albumTitle, icloudToken } from "../imports/icloud";
 import { assertPhotoCapacity, limitsFor, ownedAlbum } from "../lib/albums";
@@ -19,6 +19,17 @@ import { requireUser, type AppEnv } from "./context";
 import { parse } from "./validate";
 
 const slugId = customAlphabet("abcdefghijkmnpqrstuvwxyz23456789", 10);
+
+/** A Dropbox Chooser selection (or a pasted shared link) → import params and a label. */
+function dropboxSelection(input: { url?: string; files?: { url: string; name: string }[] }) {
+  if (input.files?.length) {
+    if (!input.files.every((f) => isDropboxDirectLink(f.url))) throw new HTTPException(400, { message: "Those aren't Dropbox photo links" });
+    return { params: { files: input.files }, label: `${input.files.length} photos from Dropbox` };
+  }
+  const url = input.url ? dropboxDownloadUrl(input.url) : null;
+  if (!url) throw new HTTPException(400, { message: "Paste a Dropbox shared folder or photo link (dropbox.com/scl/fo/…)" });
+  return { params: { url }, label: "Dropbox shared folder" };
+}
 
 /**
  * A Google Picker selection → import params and a name: a folder (its name; its photos must be
@@ -54,6 +65,12 @@ export const recentImports = new Hono<AppEnv>()
       appId: env.GOOGLE_CLIENT_ID.split("-")[0],
     });
   })
+  /** The Dropbox Chooser's app key (public; the Chooser script needs it). */
+  .get("/dropbox/config", (c) => {
+    requireUser(c);
+    if (!env.DROPBOX_APP_KEY) throw new AppError(503, "DROPBOX_NOT_CONFIGURED", "Dropbox imports aren't set up on this server yet.");
+    return c.json({ appKey: env.DROPBOX_APP_KEY });
+  })
   // Google Photos picker before the album exists (top-bar Import).
   .post("/google-photos/session", async (c) => {
     const user = requireUser(c);
@@ -81,6 +98,11 @@ export const recentImports = new Hono<AppEnv>()
     if (input.source === "GOOGLE_DRIVE") {
       const sel = await driveSelection(user.id, input);
       name = input.name || sel.name || `Google Drive, ${new Date().toISOString().slice(0, 10)}`;
+      params = sel.params;
+      label = sel.label;
+    } else if (input.source === "DROPBOX") {
+      const sel = dropboxSelection(input);
+      name = input.name || `Dropbox, ${new Date().toISOString().slice(0, 10)}`;
       params = sel.params;
       label = sel.label;
     } else {
@@ -167,10 +189,9 @@ export const imports = new Hono<AppEnv>()
       params = { sessionId: input.sessionId };
       label = "Google Photos selection";
     } else if (input.source === "DROPBOX") {
-      const url = dropboxDownloadUrl(input.url);
-      if (!url) throw new HTTPException(400, { message: "Paste a Dropbox shared folder or photo link (dropbox.com/scl/fo/…)" });
-      params = { url };
-      label = "Dropbox shared folder";
+      const sel = dropboxSelection(input);
+      params = sel.params;
+      label = sel.label;
     } else if (input.source === "ICLOUD") {
       const token = icloudToken(input.url);
       if (!token) throw new HTTPException(400, { message: "Paste an iCloud shared album link (icloud.com/sharedalbum/#…)" });

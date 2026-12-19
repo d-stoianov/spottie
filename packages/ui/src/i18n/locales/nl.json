@@ -123,7 +123,7 @@
       "drive": "Google Drive",
       "gphotos": "Google Photos",
       "dropbox": "Dropbox",
-      "icloud": "iCloud",
+      "icloud": "iPhone & iCloud",
       "zip": "Zip",
       "links": "Links"
     },
@@ -151,7 +151,13 @@
     "photosHelp": "Kies foto's of hele albums in Google Photos (max. 2.000 tegelijk). De import start zodra je op Klaar klikt.",
     "photosWaiting": "Wachten op je selectie…",
     "photosChoose": "Kiezen uit Google Photos",
-    "drivePickHelp": "Kies een map of selecteer foto's in Google Drive. spottie ziet alleen wat je kiest."
+    "drivePickHelp": "Kies een map of selecteer foto's in Google Drive. spottie ziet alleen wat je kiest.",
+    "dropboxChoose": "Kiezen uit Dropbox",
+    "dropboxPickHelp": "Kies een map of selecteer foto's in het eigen venster van Dropbox. Submappen gaan mee.",
+    "orPasteLink": "Of plak een gedeelde link",
+    "appleHelp": "Op iPhone of iPad opent dit je Foto's-bibliotheek, inclusief iCloud-foto's. Kies op een Mac Foto's in de zijbalk van het bestandsvenster.",
+    "appleChoose": "Foto's kiezen",
+    "icloudLinkToggle": "Heb je een link naar een gedeeld iCloud-album?"
   },
   "library": {
     "all": "Alle foto's",
@@ -415,7 +421,8 @@
     "GOOGLE_FAILED": "{{service}} gaf een fout. Probeer het opnieuw.",
     "DRIVE_FOLDER_NO_ACCESS": "Google deelde alleen de map, niet de foto's erin. Open de map in de kiezer en selecteer de foto's (Cmd/Ctrl+A).",
     "GOOGLE_PICKER_NOT_CONFIGURED": "Importeren uit Google Drive is op deze server nog niet ingesteld.",
-    "ALBUM_BROWSE_OFF": "De maker van het album heeft niet alle foto's gedeeld."
+    "ALBUM_BROWSE_OFF": "De maker van het album heeft niet alle foto's gedeeld.",
+    "DROPBOX_NOT_CONFIGURED": "Importeren uit Dropbox is op deze server nog niet ingesteld."
   },
   "landing": {
     "slogans": [
@@ -614,6 +621,10 @@
     "albumNamePlaceholder": "Google Foto's, datum van vandaag",
     "drivePickerTitle": "Kies een map of foto's om te importeren",
     "driveChoose": "Kiezen uit Google Drive",
-    "driveNamePlaceholder": "De naam van de map, of de datum van vandaag"
+    "driveNamePlaceholder": "De naam van de map, of de datum van vandaag",
+    "dropbox": "Dropbox",
+    "dropboxSub": "Een map of foto's, als nieuw album",
+    "dropboxTitle": "Importeren uit Dropbox",
+    "dropboxHelp": "Kies een map of selecteer foto's in Dropbox. We maken een nieuw album en importeren ze; een map geeft het album zijn naam."
   }
 }

@@ -123,7 +123,7 @@
       "drive": "Google Drive",
       "gphotos": "Google Photos",
       "dropbox": "Dropbox",
-      "icloud": "iCloud",
+      "icloud": "iPhone & iCloud",
       "zip": "Zip",
       "links": "Links"
     },
@@ -151,7 +151,13 @@
     "photosHelp": "Choose photos or whole albums in Google Photos (up to 2,000 at a time). The import starts as soon as you click Done.",
     "photosWaiting": "Waiting for your selection…",
     "photosChoose": "Choose from Google Photos",
-    "drivePickHelp": "Pick a folder or select photos in Google Drive. spottie only sees what you pick."
+    "drivePickHelp": "Pick a folder or select photos in Google Drive. spottie only sees what you pick.",
+    "dropboxChoose": "Choose from Dropbox",
+    "dropboxPickHelp": "Pick a folder or select photos in Dropbox's own window. Subfolders are included.",
+    "orPasteLink": "Or paste a shared link",
+    "appleHelp": "On iPhone or iPad this opens your Photos library, iCloud Photos included. On a Mac, choose Photos in the sidebar of the file window.",
+    "appleChoose": "Choose photos",
+    "icloudLinkToggle": "Have an iCloud shared album link?"
   },
   "library": {
     "all": "All photos",
@@ -415,7 +421,8 @@
     "GOOGLE_FAILED": "{{service}} returned an error. Please try again.",
     "DRIVE_FOLDER_NO_ACCESS": "Google only shared the folder, not the photos in it. Open the folder in the picker and select the photos (Cmd/Ctrl+A).",
     "GOOGLE_PICKER_NOT_CONFIGURED": "Google Drive imports aren't set up on this server yet.",
-    "ALBUM_BROWSE_OFF": "The album's creator hasn't shared all photos."
+    "ALBUM_BROWSE_OFF": "The album's creator hasn't shared all photos.",
+    "DROPBOX_NOT_CONFIGURED": "Dropbox imports aren't set up on this server yet."
   },
   "landing": {
     "slogans": [
@@ -614,6 +621,10 @@
     "albumNamePlaceholder": "Google Photos, today's date",
     "drivePickerTitle": "Choose a folder or photos to import",
     "driveChoose": "Choose from Google Drive",
-    "driveNamePlaceholder": "The folder's name, or today's date"
+    "driveNamePlaceholder": "The folder's name, or today's date",
+    "dropbox": "Dropbox",
+    "dropboxSub": "A folder or photos, as a new album",
+    "dropboxTitle": "Import from Dropbox",
+    "dropboxHelp": "Pick a folder or select photos in Dropbox. We create a new album and import them; a folder gives the album its name."
   }
 }

@@ -123,7 +123,7 @@
       "drive": "Google Drive",
       "gphotos": "Google Photos",
       "dropbox": "Dropbox",
-      "icloud": "iCloud",
+      "icloud": "iPhone & iCloud",
       "zip": "Zip",
       "links": "Links"
     },
@@ -151,7 +151,13 @@
     "photosHelp": "Wähle Fotos oder ganze Alben in Google Photos (bis zu 2.000 auf einmal). Der Import startet, sobald du auf „Fertig“ klickst.",
     "photosWaiting": "Warte auf deine Auswahl…",
     "photosChoose": "Aus Google Photos wählen",
-    "drivePickHelp": "Wähle einen Ordner oder markiere Fotos in Google Drive. spottie sieht nur, was du auswählst."
+    "drivePickHelp": "Wähle einen Ordner oder markiere Fotos in Google Drive. spottie sieht nur, was du auswählst.",
+    "dropboxChoose": "Aus Dropbox auswählen",
+    "dropboxPickHelp": "Wähle einen Ordner oder markiere Fotos im eigenen Fenster von Dropbox. Unterordner sind dabei.",
+    "orPasteLink": "Oder einen geteilten Link einfügen",
+    "appleHelp": "Auf iPhone oder iPad öffnet das deine Fotos-Mediathek, iCloud-Fotos inklusive. Auf dem Mac wähle Fotos in der Seitenleiste des Dateifensters.",
+    "appleChoose": "Fotos auswählen",
+    "icloudLinkToggle": "Hast du einen Link zu einem geteilten iCloud-Album?"
   },
   "library": {
     "all": "Alle Fotos",
@@ -415,7 +421,8 @@
     "GOOGLE_FAILED": "{{service}} hat einen Fehler gemeldet. Bitte versuch es noch einmal.",
     "DRIVE_FOLDER_NO_ACCESS": "Google hat nur den Ordner freigegeben, nicht die Fotos darin. Öffne den Ordner in der Auswahl und markiere die Fotos (Cmd/Strg+A).",
     "GOOGLE_PICKER_NOT_CONFIGURED": "Importe aus Google Drive sind auf diesem Server noch nicht eingerichtet.",
-    "ALBUM_BROWSE_OFF": "Der Ersteller des Albums hat nicht alle Fotos freigegeben."
+    "ALBUM_BROWSE_OFF": "Der Ersteller des Albums hat nicht alle Fotos freigegeben.",
+    "DROPBOX_NOT_CONFIGURED": "Importe aus Dropbox sind auf diesem Server noch nicht eingerichtet."
   },
   "landing": {
     "slogans": [
@@ -614,6 +621,10 @@
     "albumNamePlaceholder": "Google Fotos, heutiges Datum",
     "drivePickerTitle": "Ordner oder Fotos zum Importieren auswählen",
     "driveChoose": "Aus Google Drive auswählen",
-    "driveNamePlaceholder": "Der Ordnername oder das heutige Datum"
+    "driveNamePlaceholder": "Der Ordnername oder das heutige Datum",
+    "dropbox": "Dropbox",
+    "dropboxSub": "Ein Ordner oder Fotos, als neues Album",
+    "dropboxTitle": "Aus Dropbox importieren",
+    "dropboxHelp": "Wähle einen Ordner oder markiere Fotos in Dropbox. Wir legen ein neues Album an und importieren sie; ein Ordner gibt dem Album seinen Namen."
   }
 }

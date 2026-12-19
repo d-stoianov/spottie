@@ -36,6 +36,8 @@ const schema = z.object({
   GOOGLE_CLIENT_SECRET: z.string().optional(),
   // Browser API key for the Google Picker (Drive imports). Restrict it to the Picker API and our origins.
   GOOGLE_PICKER_API_KEY: z.string().optional(),
+  // Dropbox Chooser (drop-in picker) app key; public, sent to the browser. Allow our origins in the Dropbox app.
+  DROPBOX_APP_KEY: z.string().optional(),
 
   // Storage: "local" (dev; files in LOCAL_STORAGE_DIR) or "s3" (production bucket). Default: s3 if S3_ENDPOINT is set.
   STORAGE_DRIVER: z.enum(["local", "s3"]).optional(),

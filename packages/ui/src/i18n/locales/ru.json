@@ -135,7 +135,7 @@
       "drive": "Google Drive",
       "gphotos": "Google Photos",
       "dropbox": "Dropbox",
-      "icloud": "iCloud",
+      "icloud": "iPhone и iCloud",
       "zip": "Zip",
       "links": "Ссылки"
     },
@@ -165,7 +165,13 @@
     "photosHelp": "Выберите фото или целые альбомы в Google Photos (до 2 000 за раз). Импорт начнётся, как только вы нажмёте «Готово».",
     "photosWaiting": "Ждём ваш выбор…",
     "photosChoose": "Выбрать в Google Photos",
-    "drivePickHelp": "Выберите папку или фото в Google Диске. spottie видит только то, что вы выбрали."
+    "drivePickHelp": "Выберите папку или фото в Google Диске. spottie видит только то, что вы выбрали.",
+    "dropboxChoose": "Выбрать из Dropbox",
+    "dropboxPickHelp": "Выберите папку или фото в окне Dropbox. Вложенные папки тоже импортируются.",
+    "orPasteLink": "Или вставьте общую ссылку",
+    "appleHelp": "На iPhone или iPad откроется медиатека Фото, включая Фото iCloud. На Mac выберите Фото на боковой панели окна файлов.",
+    "appleChoose": "Выбрать фото",
+    "icloudLinkToggle": "Есть ссылка на общий альбом iCloud?"
   },
   "library": {
     "all": "Все фото",
@@ -455,7 +461,8 @@
     "GOOGLE_FAILED": "{{service}} вернул ошибку. Попробуйте ещё раз.",
     "DRIVE_FOLDER_NO_ACCESS": "Google открыл доступ только к папке, а не к фото в ней. Откройте папку в окне выбора и выделите фото (Cmd/Ctrl+A).",
     "GOOGLE_PICKER_NOT_CONFIGURED": "Импорт из Google Диска ещё не настроен на этом сервере.",
-    "ALBUM_BROWSE_OFF": "Автор альбома не открыл доступ ко всем фото."
+    "ALBUM_BROWSE_OFF": "Автор альбома не открыл доступ ко всем фото.",
+    "DROPBOX_NOT_CONFIGURED": "Импорт из Dropbox ещё не настроен на этом сервере."
   },
   "landing": {
     "slogans": [
@@ -658,6 +665,10 @@
     "albumNamePlaceholder": "Google Фото, сегодняшняя дата",
     "drivePickerTitle": "Выберите папку или фото для импорта",
     "driveChoose": "Выбрать из Google Диска",
-    "driveNamePlaceholder": "Название папки или сегодняшняя дата"
+    "driveNamePlaceholder": "Название папки или сегодняшняя дата",
+    "dropbox": "Dropbox",
+    "dropboxSub": "Папка или фото как новый альбом",
+    "dropboxTitle": "Импорт из Dropbox",
+    "dropboxHelp": "Выберите папку или фото в Dropbox. Мы создадим новый альбом и импортируем их; папка даёт альбому своё название."
   }
 }

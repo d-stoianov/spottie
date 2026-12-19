@@ -3,9 +3,11 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, FileArchive, Link2, Loader2, XCircle } from "lucide-react";
 import { siDropbox, siIcloud, type SimpleIcon } from "simple-icons";
 import { GoogleDriveLogo, GooglePhotosLogo } from "@spottie/ui";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ImportDto, MeDto } from "@spottie/shared";
 import { pickFromDrive } from "@/lib/drivePicker";
+import { chooseFromDropbox, prepareDropbox } from "@/lib/dropboxChooser";
+import { formatBytes, usePhotoUpload } from "@/lib/upload";
 import { api, putWithProgress } from "@/lib/api";
 import { connectGoogle, DRIVE_SCOPE, PHOTOS_PICKER_SCOPE } from "@/lib/auth";
 import { useImports } from "@/lib/queries";
@@ -94,24 +96,8 @@ export function ImportPanel({ albumId, me }: { albumId: string; me: MeDto }) {
       <div key={tab} className="page-in">
       {tab === "drive" && <DriveImport albumId={albumId} me={me} onDone={refresh} />}
       {tab === "gphotos" && <GooglePhotosImport albumId={albumId} me={me} onDone={refresh} />}
-      {tab === "dropbox" && (
-        <LinkImport
-          albumId={albumId}
-          source="DROPBOX"
-          onDone={refresh}
-          help={t("imports.dropboxHelp")}
-          placeholder="https://www.dropbox.com/scl/fo/…"
-        />
-      )}
-      {tab === "icloud" && (
-        <LinkImport
-          albumId={albumId}
-          source="ICLOUD"
-          onDone={refresh}
-          help={t("imports.icloudHelp")}
-          placeholder="https://www.icloud.com/sharedalbum/#…"
-        />
-      )}
+      {tab === "dropbox" && <DropboxImport albumId={albumId} onDone={refresh} />}
+      {tab === "icloud" && <ApplePhotosImport albumId={albumId} onDone={refresh} />}
       {tab === "zip" && <ZipImport albumId={albumId} onDone={refresh} />}
       {tab === "links" && <LinksImport albumId={albumId} onDone={refresh} />}
       </div>
@@ -261,6 +247,104 @@ function LinksImport({ albumId, onDone }: { albumId: string; onDone: () => void 
         {urls.length ? t("imports.importLinks", { count: urls.length }) : t("imports.importLinksEmpty")}
       </Button>
     </form>
+  );
+}
+
+/** Dropbox's own Chooser (folder or photos); pasting a shared link stays as a fallback. */
+function DropboxImport({ albumId, onDone }: { albumId: string; onDone: () => void }) {
+  const { t } = useTranslation();
+  const [ready, setReady] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  useEffect(() => {
+    prepareDropbox().then(() => setReady(true), setError);
+  }, []);
+  const choose = async () => {
+    setError(null);
+    try {
+      const pick = await chooseFromDropbox();
+      if (!pick) return;
+      setBusy(true);
+      await api(`/albums/${albumId}/imports`, { method: "POST", json: { source: "DROPBOX", ...pick } });
+      onDone();
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-muted">{t("imports.dropboxPickHelp")}</p>
+      <ErrorNote error={error} />
+      <Button onClick={choose} loading={busy || (!ready && !error)} disabled={!ready}>
+        {t("imports.dropboxChoose")}
+      </Button>
+      <details className="group pt-1">
+        <summary className="cursor-pointer select-none text-[13px] font-medium text-muted hover:text-ink">{t("imports.orPasteLink")}</summary>
+        <div className="pt-3">
+          <LinkImport albumId={albumId} source="DROPBOX" onDone={onDone} help={t("imports.dropboxHelp")} placeholder="https://www.dropbox.com/scl/fo/…" />
+        </div>
+      </details>
+    </div>
+  );
+}
+
+/**
+ * iCloud has no public web API. On iPhone/iPad the file input opens Apple's own Photos picker
+ * (the whole iCloud Photos library); on a Mac, the file dialog with Photos in its sidebar.
+ * Shared-album links remain as a fallback.
+ */
+function ApplePhotosImport({ albumId, onDone }: { albumId: string; onDone: () => void }) {
+  const { t } = useTranslation();
+  const input = useRef<HTMLInputElement>(null);
+  const { state, upload } = usePhotoUpload(albumId);
+  const pct = state.bytesTotal ? Math.round((state.bytesDone / state.bytesTotal) * 100) : 0;
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-muted">{t("imports.appleHelp")}</p>
+      <input
+        ref={input}
+        type="file"
+        multiple
+        accept="image/*,.heic,.heif"
+        hidden
+        onChange={async (e) => {
+          const files = [...(e.target.files ?? [])];
+          e.target.value = "";
+          if (files.length) {
+            await upload(files);
+            onDone();
+          }
+        }}
+      />
+      {state.active ? (
+        <div className="space-y-2 rounded-xl bg-canvas p-3">
+          <div className="flex items-baseline justify-between text-sm">
+            <span className="font-medium">{t("upload.uploading", { done: state.done, total: state.total })}</span>
+            <span className="tabular-nums text-muted">
+              {formatBytes(state.bytesDone)} / {formatBytes(state.bytesTotal)}
+            </span>
+          </div>
+          <div className="h-1.5 overflow-hidden rounded-full bg-white">
+            <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${pct}%` }} />
+          </div>
+          <p className="text-[13px] text-muted">{t("upload.keepOpen")}</p>
+        </div>
+      ) : (
+        <>
+          {state.error && <ErrorNote error={state.error} />}
+          {state.total > 0 && <p className="text-[13px] text-muted">{t("upload.uploaded", { count: state.done })}</p>}
+          <Button onClick={() => input.current?.click()}>{t("imports.appleChoose")}</Button>
+        </>
+      )}
+      <details className="pt-1">
+        <summary className="cursor-pointer select-none text-[13px] font-medium text-muted hover:text-ink">{t("imports.icloudLinkToggle")}</summary>
+        <div className="pt-3">
+          <LinkImport albumId={albumId} source="ICLOUD" onDone={onDone} help={t("imports.icloudHelp")} placeholder="https://www.icloud.com/sharedalbum/#…" />
+        </div>
+      </details>
+    </div>
   );
 }
 

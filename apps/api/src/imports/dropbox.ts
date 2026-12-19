@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
+import pLimit from "p-limit";
 import { MAX_PHOTO_BYTES } from "@spottie/shared";
 import { ingestPhoto } from "../lib/ingest";
 import { mimeFromName } from "../lib/storage";
@@ -29,8 +30,48 @@ export function dropboxDownloadUrl(input: string): string | null {
   return url.toString();
 }
 
+/** Chooser "direct" links: temporary (about 4 hours) download URLs on Dropbox's content host. */
+const DIRECT_HOSTS = /(^|\.)dropboxusercontent\.com$/;
+export function isDropboxDirectLink(input: string) {
+  try {
+    const u = new URL(input);
+    return u.protocol === "https:" && DIRECT_HOSTS.test(u.hostname);
+  } catch {
+    return false;
+  }
+}
+
+/** Photos picked in the Dropbox Chooser: download each direct link. */
+async function importPickedFiles(ctx: ImportContext, files: { url: string; name: string }[]) {
+  await ctx.progress({ total: files.length });
+  const limit = pLimit(4);
+  await Promise.all(
+    files.map((f) =>
+      limit(async () => {
+        const mimeType = mimeFromName(f.name);
+        if (!mimeType) return ctx.progress({ skipped: 1 });
+        if (!ctx.reserve()) return ctx.progress({ skipped: 1 });
+        try {
+          const res = await fetch(f.url, { redirect: "follow", signal: AbortSignal.timeout(120_000) });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const body = Buffer.from(await res.arrayBuffer());
+          if (body.length > MAX_PHOTO_BYTES) throw new Error("too large");
+          await ingestPhoto({ albumId: ctx.imp.albumId, importId: ctx.imp.id, name: f.name, mimeType, body });
+          await ctx.progress({ imported: 1 });
+        } catch (err) {
+          ctx.release();
+          console.warn("[import:dropbox]", f.name, err instanceof Error ? err.message : err);
+          await ctx.progress({ failed: 1 });
+        }
+      }),
+    ),
+  );
+}
+
 export async function runDropboxImport(ctx: ImportContext) {
-  const { url } = ctx.imp.params as { url: string };
+  const { url, files } = ctx.imp.params as { url?: string; files?: { url: string; name: string }[] };
+  if (files?.length) return importPickedFiles(ctx, files);
+  if (!url) throw new Error("Nothing to import from Dropbox");
   const res = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(30 * 60_000) });
   if (!res.ok || !res.body) throw new Error(`Dropbox returned ${res.status}. Is the link shared with "anyone with the link"?`);
   const type = (res.headers.get("content-type") ?? "").split(";")[0]!.trim();

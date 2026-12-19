@@ -135,7 +135,7 @@
       "drive": "Google Drive",
       "gphotos": "Google Photos",
       "dropbox": "Dropbox",
-      "icloud": "iCloud",
+      "icloud": "iPhone та iCloud",
       "zip": "Zip",
       "links": "Посилання"
     },
@@ -165,7 +165,13 @@
     "photosHelp": "Виберіть фото або цілі альбоми в Google Photos (до 2 000 за раз). Імпорт почнеться, щойно ви натиснете «Готово».",
     "photosWaiting": "Чекаємо на ваш вибір…",
     "photosChoose": "Вибрати в Google Photos",
-    "drivePickHelp": "Виберіть папку або фото в Google Диску. spottie бачить лише те, що ви вибрали."
+    "drivePickHelp": "Виберіть папку або фото в Google Диску. spottie бачить лише те, що ви вибрали.",
+    "dropboxChoose": "Вибрати з Dropbox",
+    "dropboxPickHelp": "Виберіть папку або фото у вікні Dropbox. Вкладені папки теж імпортуються.",
+    "orPasteLink": "Або вставте спільне посилання",
+    "appleHelp": "На iPhone чи iPad відкриється ваша медіатека Фото, разом із Фото iCloud. На Mac виберіть Фото на бічній панелі вікна файлів.",
+    "appleChoose": "Вибрати фото",
+    "icloudLinkToggle": "Маєте посилання на спільний альбом iCloud?"
   },
   "library": {
     "all": "Усі фото",
@@ -455,7 +461,8 @@
     "GOOGLE_FAILED": "{{service}} повернув помилку. Спробуйте ще раз.",
     "DRIVE_FOLDER_NO_ACCESS": "Google надав доступ лише до папки, а не до фото в ній. Відкрийте папку у вікні вибору й виділіть фото (Cmd/Ctrl+A).",
     "GOOGLE_PICKER_NOT_CONFIGURED": "Імпорт з Google Диска ще не налаштовано на цьому сервері.",
-    "ALBUM_BROWSE_OFF": "Автор альбому не відкрив доступ до всіх фото."
+    "ALBUM_BROWSE_OFF": "Автор альбому не відкрив доступ до всіх фото.",
+    "DROPBOX_NOT_CONFIGURED": "Імпорт з Dropbox ще не налаштовано на цьому сервері."
   },
   "landing": {
     "slogans": [
@@ -658,6 +665,10 @@
     "albumNamePlaceholder": "Google Фото, сьогоднішня дата",
     "drivePickerTitle": "Виберіть папку або фото для імпорту",
     "driveChoose": "Вибрати з Google Диска",
-    "driveNamePlaceholder": "Назва папки або сьогоднішня дата"
+    "driveNamePlaceholder": "Назва папки або сьогоднішня дата",
+    "dropbox": "Dropbox",
+    "dropboxSub": "Папка або фото як новий альбом",
+    "dropboxTitle": "Імпорт з Dropbox",
+    "dropboxHelp": "Виберіть папку або фото в Dropbox. Ми створимо новий альбом та імпортуємо їх; папка дає альбому свою назву."
   }
 }
