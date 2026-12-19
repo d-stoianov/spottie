@@ -20,7 +20,9 @@
     "close": "Cerrar",
     "download": "Descargar",
     "tryAgain": "Reintentar",
-    "somethingWrong": "Algo salió mal"
+    "somethingWrong": "Algo salió mal",
+    "privacy": "Privacidad",
+    "terms": "Términos del servicio"
   },
   "time": {
     "today": "Hoy",
@@ -346,7 +348,8 @@
     "codeInvalid": "Ese código no es correcto o ha caducado. Revisa el correo o pide uno nuevo.",
     "resend": "Enviar un código nuevo",
     "codeResent": "Código nuevo enviado",
-    "changeEmail": "Usar otro correo"
+    "changeEmail": "Usar otro correo",
+    "agree": "Al crear una cuenta aceptas los <terms>Términos del servicio</terms> y la <privacy>Política de privacidad</privacy>."
   },
   "notFound": {
     "title": "Aquí no hay nada",

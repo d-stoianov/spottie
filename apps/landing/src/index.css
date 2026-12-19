@@ -1,3 +1,8 @@
 /* Brand tokens and components come from @spottie/ui; scan its sources for Tailwind classes too. */
 @import "@spottie/ui/styles.css";
 @source "../../../packages/ui/src";
+
+/* Legal pages (Legal.tsx): bullet lists and spacing inside the article. */
+.legal ul { list-style: disc; padding-left: 1.25rem; }
+.legal li + li { margin-top: 0.5rem; }
+.legal li::marker { color: var(--color-primary); }

@@ -20,7 +20,9 @@
     "close": "Sluiten",
     "download": "Downloaden",
     "tryAgain": "Opnieuw proberen",
-    "somethingWrong": "Er ging iets mis"
+    "somethingWrong": "Er ging iets mis",
+    "privacy": "Privacybeleid",
+    "terms": "Algemene voorwaarden"
   },
   "time": {
     "today": "Vandaag",
@@ -333,7 +335,8 @@
     "codeInvalid": "Die code klopt niet of is verlopen. Check de e-mail of vraag een nieuwe aan.",
     "resend": "Nieuwe code sturen",
     "codeResent": "Nieuwe code verstuurd",
-    "changeEmail": "Ander e-mailadres gebruiken"
+    "changeEmail": "Ander e-mailadres gebruiken",
+    "agree": "Door een account te maken ga je akkoord met de <terms>Algemene voorwaarden</terms> en het <privacy>Privacybeleid</privacy>."
   },
   "notFound": {
     "title": "Hier is niets",

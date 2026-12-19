@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
@@ -95,6 +95,17 @@ export function AuthPage({ mode }: { mode: "sign-in" | "sign-up" }) {
           <Button type="submit" className="w-full" loading={busy}>
             {signUp ? t("auth.createAccount") : t("common.signIn")}
           </Button>
+          {signUp && (
+            <p className="text-center text-xs leading-relaxed text-muted">
+              <Trans
+                i18nKey="auth.agree"
+                components={{
+                  terms: <a href={`${LANDING_URL}/terms`} target="_blank" rel="noreferrer" className="font-medium text-ink underline underline-offset-2" />,
+                  privacy: <a href={`${LANDING_URL}/privacy`} target="_blank" rel="noreferrer" className="font-medium text-ink underline underline-offset-2" />,
+                }}
+              />
+            </p>
+          )}
         </form>
       </div>
       <p className="mt-6 text-center text-sm text-ink/70">

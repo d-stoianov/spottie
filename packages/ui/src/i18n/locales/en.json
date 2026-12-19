@@ -20,7 +20,9 @@
     "close": "Close",
     "download": "Download",
     "tryAgain": "Try again",
-    "somethingWrong": "Something went wrong"
+    "somethingWrong": "Something went wrong",
+    "privacy": "Privacy policy",
+    "terms": "Terms of service"
   },
   "time": {
     "today": "Today",
@@ -333,7 +335,8 @@
     "codeInvalid": "That code is wrong or has expired. Check the email or send a new one.",
     "resend": "Send a new code",
     "codeResent": "New code sent",
-    "changeEmail": "Use a different email"
+    "changeEmail": "Use a different email",
+    "agree": "By creating an account you agree to the <terms>Terms of Service</terms> and the <privacy>Privacy Policy</privacy>."
   },
   "notFound": {
     "title": "Nothing here",

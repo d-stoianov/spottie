@@ -20,7 +20,9 @@
     "close": "Schließen",
     "download": "Herunterladen",
     "tryAgain": "Erneut versuchen",
-    "somethingWrong": "Etwas ist schiefgelaufen"
+    "somethingWrong": "Etwas ist schiefgelaufen",
+    "privacy": "Datenschutz",
+    "terms": "Nutzungsbedingungen"
   },
   "time": {
     "today": "Heute",
@@ -333,7 +335,8 @@
     "codeInvalid": "Der Code ist falsch oder abgelaufen. Prüf die E-Mail oder fordere einen neuen an.",
     "resend": "Neuen Code senden",
     "codeResent": "Neuer Code gesendet",
-    "changeEmail": "Andere E-Mail verwenden"
+    "changeEmail": "Andere E-Mail verwenden",
+    "agree": "Mit dem Erstellen eines Kontos akzeptierst du die <terms>Nutzungsbedingungen</terms> und die <privacy>Datenschutzerklärung</privacy>."
   },
   "notFound": {
     "title": "Hier ist nichts",
