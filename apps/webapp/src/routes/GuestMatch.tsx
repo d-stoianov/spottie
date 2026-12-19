@@ -44,8 +44,11 @@ export function GuestMatch() {
   });
 
   const mine = useMemo(() => byTakenAt(match.data?.photos ?? []), [match.data]);
+  // Near misses stay best-first: the likelier ones lead.
+  const maybe = match.data?.maybe ?? [];
   const everyone = useMemo(() => all.data?.pages.flatMap((p) => p.photos) ?? [], [all.data]);
-  const photos: GuestPhoto[] = showAll ? everyone : mine;
+  // One list for the viewer: confident matches, then the maybe-photos (rendered as their own section).
+  const photos: GuestPhoto[] = useMemo(() => (showAll ? everyone : [...mine, ...maybe]), [showAll, everyone, mine, maybe]);
   const [open, setOpen] = useState<number | null>(null);
   // Grid of thumbnails, or a list like a file browser (icon, name, size, date). Remembered per device.
   const [view, setView] = useState<"grid" | "list">(() => (localStorage.getItem("spottie:guest-view") === "list" ? "list" : "grid"));
@@ -95,7 +98,7 @@ export function GuestMatch() {
         </Link>
         <div className="text-center">
           <p className="font-[family-name:var(--font-display)] text-[20px] font-bold leading-tight">
-            {showAll ? album.data.name : total ? t("guest.found", { count: total }) : t("guest.noMatches")}
+            {showAll ? album.data.name : total ? t("guest.found", { count: total }) : maybe.length ? t("guest.maybeFound", { count: maybe.length }) : t("guest.noMatches")}
           </p>
           <p className="text-xs text-night-muted">{showAll ? t("guest.photos", { count: allTotal }) : t("guest.foundBy")}</p>
         </div>
@@ -157,7 +160,7 @@ export function GuestMatch() {
           )}
         </div>
 
-        {!showAll && total === 0 ? (
+        {!showAll && total === 0 && maybe.length === 0 ? (
           <div className="fade-up mx-auto max-w-md px-6 py-24 text-center">
             <Mark dark className="mx-auto size-20" />
             <h1 className="mt-5 text-xl font-semibold">{t("guest.notFoundTitle")}</h1>
@@ -180,11 +183,11 @@ export function GuestMatch() {
         ) : (
           <>
             {view === "list" ? (
-              <ul className="mx-auto max-w-4xl divide-y divide-night-line overflow-hidden rounded-xl border border-night-line sm:mx-4 lg:mx-auto">
+              <ul className="-mx-3 divide-y divide-night-line border-y border-night-line sm:-mx-5">
                 {photos.map((p, i) => (
-                  <li key={p.id} className="flex items-center gap-3 px-3 py-2 hover:bg-white/[0.04] [content-visibility:auto] [contain-intrinsic-size:56px]">
-                    <button onClick={() => setOpen(i)} className="focus-ring flex min-w-0 flex-1 items-center gap-3 rounded-md text-left">
-                      <span className="size-10 shrink-0 overflow-hidden rounded-md bg-night-2">
+                  <li key={p.id} className="flex items-center gap-4 px-3 py-2 hover:bg-white/[0.04] sm:px-6 [content-visibility:auto] [contain-intrinsic-size:72px]">
+                    <button onClick={() => setOpen(i)} className="focus-ring flex min-w-0 flex-1 items-center gap-4 rounded-md text-left">
+                      <span className="size-14 shrink-0 overflow-hidden rounded-lg bg-night-2">
                         <FadeImg src={img(p.id, "s")} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
                       </span>
                       <span className="min-w-0 flex-1 truncate text-sm text-night-text">{p.name}</span>
