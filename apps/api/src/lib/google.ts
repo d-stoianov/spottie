@@ -2,7 +2,9 @@ import { prisma } from "@spottie/db";
 import { auth } from "../auth";
 import { AppError } from "./errors";
 
-export const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.readonly";
+// drive.file: only the files and folders the user picks in Google's Picker (non-restricted scope,
+// no yearly security assessment). Whole-Drive read access (drive.readonly) is deliberately not used.
+export const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
 export const PHOTOS_PICKER_SCOPE = "https://www.googleapis.com/auth/photospicker.mediaitems.readonly";
 
 export async function googleAccount(userId: string) {

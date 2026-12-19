@@ -1,5 +1,6 @@
 import pLimit from "p-limit";
 import { googleToken, googleApiError } from "../lib/google";
+import { AppError } from "../lib/errors";
 import { ingestPhoto } from "../lib/ingest";
 import { MAX_PHOTO_BYTES } from "@spottie/shared";
 import type { ImportContext } from "./runner";
@@ -54,10 +55,34 @@ async function listImages(userId: string, folderId: string, depth = 0): Promise<
   return out;
 }
 
+/**
+ * Under drive.file, Google may expose a picked folder but not the photos in it. Check before
+ * creating an album, and ask the user to pick the photos instead when nothing is readable.
+ */
+export async function assertFolderReadable(userId: string, folderId: string) {
+  const q = encodeURIComponent(`'${folderId}' in parents and trashed = false`);
+  const page = await drive<{ files: DriveFile[] }>(userId, `/files?q=${q}&fields=files(id)&pageSize=1&supportsAllDrives=true&includeItemsFromAllDrives=true`);
+  if (page.files.length === 0) {
+    throw new AppError(
+      400,
+      "DRIVE_FOLDER_NO_ACCESS",
+      "Google only shared the folder, not the photos in it. Open the folder in the picker and select the photos (Cmd/Ctrl+A).",
+    );
+  }
+}
+
+async function pickedImages(userId: string, fileIds: string[]): Promise<DriveFile[]> {
+  const limit = pLimit(8);
+  const files = await Promise.all(
+    fileIds.map((id) => limit(() => drive<DriveFile>(userId, `/files/${id}?fields=id,name,mimeType,size&supportsAllDrives=true`).catch(() => null))),
+  );
+  return files.filter((f): f is DriveFile => !!f && IMAGE_TYPES.has(f.mimeType));
+}
+
 export async function runDriveImport(ctx: ImportContext) {
-  const { folderId } = ctx.imp.params as { folderId: string };
+  const { folderId, fileIds } = ctx.imp.params as { folderId?: string; fileIds?: string[] };
   const userId = ctx.imp.userId;
-  const files = await listImages(userId, folderId);
+  const files = fileIds?.length ? await pickedImages(userId, fileIds) : await listImages(userId, folderId!);
   await ctx.progress({ total: files.length });
 
   const limit = pLimit(4);

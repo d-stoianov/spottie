@@ -126,9 +126,8 @@
     "skipped": "{{count, number}} übersprungen",
     "failed": "{{count, number}} fehlgeschlagen",
     "googleNotConfigured": "Google-Anmeldung ist auf diesem Server nicht eingerichtet (GOOGLE_CLIENT_ID).",
-    "driveConnectHint": "Verbinde Google Drive einmal und füge dann einen beliebigen Ordnerlink ein. Unterordner sind inklusive.",
+    "driveConnectHint": "Verbinde Google Drive einmal und wähle dann Ordner oder Fotos in Googles eigener Auswahl.",
     "connectDrive": "Google Drive verbinden",
-    "importFolder": "Ordner importieren",
     "zipHelp": "Lade eine .zip-Datei mit Fotos hoch (bis zu 5 GB). Wir entpacken sie auf dem Server, inklusive Ordnern.",
     "uploadingPct": "Upload {{pct}} %",
     "chooseZip": "Zip-Datei wählen",
@@ -142,7 +141,8 @@
     "photosTimeout": "Die Google-Photos-Auswahl ist abgelaufen. Versuch es noch einmal.",
     "photosHelp": "Wähle Fotos oder ganze Alben in Google Photos (bis zu 2.000 auf einmal). Der Import startet, sobald du auf „Fertig“ klickst.",
     "photosWaiting": "Warte auf deine Auswahl…",
-    "photosChoose": "Aus Google Photos wählen"
+    "photosChoose": "Aus Google Photos wählen",
+    "drivePickHelp": "Wähle einen Ordner oder markiere Fotos in Google Drive. spottie sieht nur, was du auswählst."
   },
   "library": {
     "all": "Alle Fotos",
@@ -383,7 +383,9 @@
     "GOOGLE_API_DISABLED": "Importe aus {{service}} sind gerade nicht verfügbar. Versuch es später noch einmal oder schreib an support@spottie.co.",
     "GOOGLE_RECONNECT": "Verbinde {{service}} in den Einstellungen neu und versuch es noch einmal.",
     "GOOGLE_NOT_FOUND": "{{service}} konnte das nicht finden, oder du hast keinen Zugriff darauf.",
-    "GOOGLE_FAILED": "{{service}} hat einen Fehler gemeldet. Bitte versuch es noch einmal."
+    "GOOGLE_FAILED": "{{service}} hat einen Fehler gemeldet. Bitte versuch es noch einmal.",
+    "DRIVE_FOLDER_NO_ACCESS": "Google hat nur den Ordner freigegeben, nicht die Fotos darin. Öffne den Ordner in der Auswahl und markiere die Fotos (Cmd/Strg+A).",
+    "GOOGLE_PICKER_NOT_CONFIGURED": "Importe aus Google Drive sind auf diesem Server noch nicht eingerichtet."
   },
   "landing": {
     "slogans": [
@@ -572,12 +574,13 @@
     "photos": "Google Fotos",
     "photosSub": "Fotos für ein neues Album auswählen",
     "driveTitle": "Drive-Ordner importieren",
-    "driveHelp": "Füge den Link zu einem Google Drive-Ordner ein. Wir legen ein Album mit dem Ordnernamen an und importieren alle Fotos darin, auch aus Unterordnern.",
-    "folderLink": "Ordnerlink",
-    "create": "Album erstellen und importieren",
+    "driveHelp": "Wähle einen Ordner oder markiere Fotos in Google Drive. Wir legen ein neues Album an und importieren sie; ein Ordner gibt dem Album seinen Namen.",
     "photosTitle": "Aus Google Fotos importieren",
     "photosHelp": "Wähle Fotos oder ganze Alben in Google Fotos aus. Wir legen ein neues Album an und importieren sie.",
     "albumName": "Albumname",
-    "albumNamePlaceholder": "Google Fotos, heutiges Datum"
+    "albumNamePlaceholder": "Google Fotos, heutiges Datum",
+    "drivePickerTitle": "Ordner oder Fotos zum Importieren auswählen",
+    "driveChoose": "Aus Google Drive auswählen",
+    "driveNamePlaceholder": "Der Ordnername oder das heutige Datum"
   }
 }

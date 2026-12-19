@@ -132,9 +132,8 @@
     "skipped": "{{count, number}} omitidas",
     "failed": "{{count, number}} con error",
     "googleNotConfigured": "El inicio de sesión con Google no está configurado en este servidor (GOOGLE_CLIENT_ID).",
-    "driveConnectHint": "Conecta Google Drive una vez y pega el enlace de cualquier carpeta. Se incluyen las subcarpetas.",
+    "driveConnectHint": "Conecta Google Drive una vez y luego elige carpetas o fotos en el selector de Google.",
     "connectDrive": "Conectar Google Drive",
-    "importFolder": "Importar carpeta",
     "zipHelp": "Sube un .zip de fotos (hasta 5 GB). Lo descomprimimos en el servidor, carpetas incluidas.",
     "uploadingPct": "Subiendo {{pct}} %",
     "chooseZip": "Elegir archivo zip",
@@ -149,7 +148,8 @@
     "photosTimeout": "El selector de Google Photos caducó. Inténtalo de nuevo.",
     "photosHelp": "Elige fotos o álbumes completos en Google Photos (hasta 2000 a la vez). La importación empieza en cuanto pulses Listo.",
     "photosWaiting": "Esperando tu selección…",
-    "photosChoose": "Elegir de Google Photos"
+    "photosChoose": "Elegir de Google Photos",
+    "drivePickHelp": "Elige una carpeta o selecciona fotos en Google Drive. spottie solo ve lo que eliges."
   },
   "library": {
     "all": "Todas las fotos",
@@ -398,7 +398,9 @@
     "GOOGLE_API_DISABLED": "Las importaciones desde {{service}} no están disponibles ahora. Inténtalo más tarde o escribe a support@spottie.co.",
     "GOOGLE_RECONNECT": "Vuelve a conectar {{service}} en Ajustes e inténtalo de nuevo.",
     "GOOGLE_NOT_FOUND": "{{service}} no lo encontró, o no tienes acceso.",
-    "GOOGLE_FAILED": "{{service}} devolvió un error. Inténtalo de nuevo."
+    "GOOGLE_FAILED": "{{service}} devolvió un error. Inténtalo de nuevo.",
+    "DRIVE_FOLDER_NO_ACCESS": "Google solo compartió la carpeta, no las fotos que contiene. Abre la carpeta en el selector y selecciona las fotos (Cmd/Ctrl+A).",
+    "GOOGLE_PICKER_NOT_CONFIGURED": "Las importaciones desde Google Drive aún no están configuradas en este servidor."
   },
   "landing": {
     "slogans": [
@@ -589,12 +591,13 @@
     "photos": "Google Fotos",
     "photosSub": "Elige fotos para un álbum nuevo",
     "driveTitle": "Importar una carpeta de Drive",
-    "driveHelp": "Pega el enlace de una carpeta de Google Drive. Creamos un álbum con el nombre de la carpeta e importamos todas sus fotos, también de las subcarpetas.",
-    "folderLink": "Enlace de la carpeta",
-    "create": "Crear álbum e importar",
+    "driveHelp": "Elige una carpeta o selecciona fotos en Google Drive. Creamos un álbum nuevo y las importamos; una carpeta le da su nombre al álbum.",
     "photosTitle": "Importar desde Google Fotos",
     "photosHelp": "Elige fotos o álbumes completos en Google Fotos. Creamos un álbum nuevo y las importamos.",
     "albumName": "Nombre del álbum",
-    "albumNamePlaceholder": "Google Fotos, fecha de hoy"
+    "albumNamePlaceholder": "Google Fotos, fecha de hoy",
+    "drivePickerTitle": "Elige una carpeta o fotos para importar",
+    "driveChoose": "Elegir de Google Drive",
+    "driveNamePlaceholder": "El nombre de la carpeta o la fecha de hoy"
   }
 }

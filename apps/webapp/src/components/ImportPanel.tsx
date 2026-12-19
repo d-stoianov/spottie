@@ -5,6 +5,7 @@ import { siDropbox, siIcloud, type SimpleIcon } from "simple-icons";
 import { GoogleDriveLogo, GooglePhotosLogo } from "@spottie/ui";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { ImportDto, MeDto } from "@spottie/shared";
+import { pickFromDrive } from "@/lib/drivePicker";
 import { api, putWithProgress } from "@/lib/api";
 import { connectGoogle, DRIVE_SCOPE, PHOTOS_PICKER_SCOPE } from "@/lib/auth";
 import { useImports } from "@/lib/queries";
@@ -160,14 +161,8 @@ function ImportRow({ imp }: { imp: ImportDto }) {
 
 function DriveImport({ albumId, me, onDone }: { albumId: string; me: MeDto; onDone: () => void }) {
   const { t } = useTranslation();
-  const [url, setUrl] = useState("");
-  const start = useMutation({
-    mutationFn: () => api(`/albums/${albumId}/imports`, { method: "POST", json: { source: "GOOGLE_DRIVE", folderUrl: url } }),
-    onSuccess: () => {
-      setUrl("");
-      onDone();
-    },
-  });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
 
   if (!me.googleEnabled) return <p className="text-sm text-muted">{t("imports.googleNotConfigured")}</p>;
   if (!me.googleDriveConnected) {
@@ -180,20 +175,29 @@ function DriveImport({ albumId, me, onDone }: { albumId: string; me: MeDto; onDo
       </div>
     );
   }
+  const choose = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const pick = await pickFromDrive(t("quickImport.drivePickerTitle"));
+      if (pick) {
+        await api(`/albums/${albumId}/imports`, { method: "POST", json: { source: "GOOGLE_DRIVE", ...pick } });
+        onDone();
+      }
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
-    <form
-      className="space-y-3"
-      onSubmit={(e) => {
-        e.preventDefault();
-        start.mutate();
-      }}
-    >
-      <Input placeholder="https://drive.google.com/drive/folders/…" value={url} onChange={(e) => setUrl(e.target.value)} />
-      <ErrorNote error={start.error} />
-      <Button type="submit" loading={start.isPending} disabled={!url.trim()}>
-        {t("imports.importFolder")}
+    <div className="space-y-3">
+      <p className="text-sm text-muted">{t("imports.drivePickHelp")}</p>
+      <ErrorNote error={error} />
+      <Button onClick={choose} loading={busy}>
+        {t("quickImport.driveChoose")}
       </Button>
-    </form>
+    </div>
   );
 }
 

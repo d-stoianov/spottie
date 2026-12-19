@@ -38,10 +38,16 @@ export const presignZipSchema = z.object({
   size: z.number().int().positive().max(MAX_ZIP_BYTES),
 });
 
+/** What the Google Picker returned: one folder, or picked photo files (drive.file grants exactly those). */
+const driveSelection = {
+  folderId: z.string().regex(/^[\w-]{10,}$/).optional(),
+  fileIds: z.array(z.string().regex(/^[\w-]{10,}$/)).min(1).max(2000).optional(),
+};
+
 export const createImportSchema = z.discriminatedUnion("source", [
   z.object({ source: z.literal("ZIP"), key: z.string().min(1), name: z.string().optional() }),
   z.object({ source: z.literal("URLS"), urls: z.array(z.string().url()).min(1).max(2000) }),
-  z.object({ source: z.literal("GOOGLE_DRIVE"), folderUrl: z.string().min(1) }),
+  z.object({ source: z.literal("GOOGLE_DRIVE"), ...driveSelection }),
   z.object({ source: z.literal("GOOGLE_PHOTOS"), sessionId: z.string().min(1).max(200) }),
   z.object({ source: z.literal("DROPBOX"), url: z.string().url() }),
   z.object({ source: z.literal("ICLOUD"), url: z.string().url() }),
@@ -49,7 +55,7 @@ export const createImportSchema = z.discriminatedUnion("source", [
 
 /** Import into a new album: a Drive folder (album named after it) or a Google Photos selection. */
 export const importToNewAlbumSchema = z.discriminatedUnion("source", [
-  z.object({ source: z.literal("GOOGLE_DRIVE"), folderUrl: z.string().min(1) }),
+  z.object({ source: z.literal("GOOGLE_DRIVE"), ...driveSelection, name: z.string().trim().max(120).optional() }),
   z.object({ source: z.literal("GOOGLE_PHOTOS"), sessionId: z.string().min(1).max(200), name: z.string().trim().max(120).optional() }),
 ]);
 

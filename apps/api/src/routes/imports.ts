@@ -12,14 +12,48 @@ import { QUEUES, enqueue } from "../lib/jobs";
 import { AppError } from "../lib/errors";
 import { importDto } from "../lib/serialize";
 import { head, keys, presignPut } from "../lib/storage";
-import { folderName, parseFolderId } from "../imports/gdrive";
+import { assertFolderReadable, folderName } from "../imports/gdrive";
+import { env } from "../env";
+import { googleToken } from "../lib/google";
 import { requireUser, type AppEnv } from "./context";
 import { parse } from "./validate";
 
 const slugId = customAlphabet("abcdefghijkmnpqrstuvwxyz23456789", 10);
 
+/**
+ * A Google Picker selection → import params and a name: a folder (its name; its photos must be
+ * readable under drive.file) or picked photo files (drive.file grants exactly those).
+ */
+async function driveSelection(userId: string, input: { folderId?: string; fileIds?: string[] }) {
+  if (!(await hasGoogleScope(userId, DRIVE_SCOPE))) throw new HTTPException(400, { message: "Connect Google Drive first" });
+  if (input.fileIds?.length) return { params: { fileIds: input.fileIds }, name: null as string | null, label: `${input.fileIds.length} photos from Google Drive` };
+  if (!input.folderId) throw new HTTPException(400, { message: "Choose a folder or photos in Google Drive" });
+  try {
+    const name = await folderName(userId, input.folderId);
+    await assertFolderReadable(userId, input.folderId);
+    return { params: { folderId: input.folderId }, name, label: name };
+  } catch (err) {
+    if (err instanceof AppError) throw err;
+    throw new HTTPException(400, { message: err instanceof Error ? err.message : "Can't open that folder" });
+  }
+}
+
 /** Recent imports across all of the user's albums (dashboard), plus "Import" from the top bar into a new album. */
 export const recentImports = new Hono<AppEnv>()
+  /** What the browser needs to open Google's Drive Picker: the user's token, our API key and app id. */
+  .get("/google-drive/picker", async (c) => {
+    const user = requireUser(c);
+    if (!(await hasGoogleScope(user.id, DRIVE_SCOPE))) throw new HTTPException(400, { message: "Connect Google Drive first" });
+    if (!env.GOOGLE_PICKER_API_KEY || !env.GOOGLE_CLIENT_ID) {
+      throw new AppError(503, "GOOGLE_PICKER_NOT_CONFIGURED", "Google Drive imports aren't set up on this server yet.");
+    }
+    return c.json({
+      accessToken: await googleToken(user.id),
+      apiKey: env.GOOGLE_PICKER_API_KEY,
+      // The Cloud project number, the numeric prefix of the OAuth client id.
+      appId: env.GOOGLE_CLIENT_ID.split("-")[0],
+    });
+  })
   // Google Photos picker before the album exists (top-bar Import).
   .post("/google-photos/session", async (c) => {
     const user = requireUser(c);
@@ -43,28 +77,24 @@ export const recentImports = new Hono<AppEnv>()
 
     let name: string;
     let params: object;
+    let label: string;
     if (input.source === "GOOGLE_DRIVE") {
-      if (!(await hasGoogleScope(user.id, DRIVE_SCOPE))) throw new HTTPException(400, { message: "Connect Google Drive first" });
-      const folderId = parseFolderId(input.folderUrl);
-      if (!folderId) throw new HTTPException(400, { message: "Paste a Google Drive folder link" });
-      try {
-        name = await folderName(user.id, folderId);
-      } catch (err) {
-        if (err instanceof AppError) throw err;
-        throw new HTTPException(400, { message: err instanceof Error ? err.message : "Can't open that folder" });
-      }
-      params = { folderId };
+      const sel = await driveSelection(user.id, input);
+      name = input.name || sel.name || `Google Drive, ${new Date().toISOString().slice(0, 10)}`;
+      params = sel.params;
+      label = sel.label;
     } else {
       if (!(await hasGoogleScope(user.id, PHOTOS_PICKER_SCOPE))) throw new HTTPException(400, { message: "Connect Google Photos first" });
       const s = await getPickerSession(user.id, input.sessionId).catch(() => null);
       if (!s?.mediaItemsSet) throw new HTTPException(400, { message: "Pick photos in Google Photos first" });
       name = input.name || `Google Photos, ${new Date().toISOString().slice(0, 10)}`;
       params = { sessionId: input.sessionId };
+      label = "Google Photos selection";
     }
 
     const album = await prisma.album.create({ data: { name: name.slice(0, 120), ownerId: user.id, slug: slugId() } });
     const imp = await prisma.import.create({
-      data: { albumId: album.id, userId: user.id, source: input.source, params, label: input.source === "GOOGLE_DRIVE" ? name : "Google Photos selection" },
+      data: { albumId: album.id, userId: user.id, source: input.source, params, label },
     });
     await enqueue(QUEUES.importRun, [{ importId: imp.id }], 1);
     return c.json({ albumId: album.id, importId: imp.id }, 201);
@@ -151,16 +181,9 @@ export const imports = new Hono<AppEnv>()
       }
       params = { url: input.url };
     } else {
-      if (!(await hasGoogleScope(user.id, DRIVE_SCOPE))) throw new HTTPException(400, { message: "Connect Google Drive first" });
-      const folderId = parseFolderId(input.folderUrl);
-      if (!folderId) throw new HTTPException(400, { message: "Paste a Google Drive folder link" });
-      try {
-        label = await folderName(user.id, folderId);
-      } catch (err) {
-        if (err instanceof AppError) throw err;
-        throw new HTTPException(400, { message: err instanceof Error ? err.message : "Can't open that folder" });
-      }
-      params = { folderId };
+      const sel = await driveSelection(user.id, input);
+      params = sel.params;
+      label = sel.label;
     }
 
     const imp = await prisma.import.create({

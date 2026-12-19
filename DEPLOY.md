@@ -51,10 +51,12 @@ Production sets `STORAGE_DRIVER=s3` on `api` and `face` (the default whenever `S
 Browsers upload straight to the bucket. With `S3_CONFIGURE_CORS=true` (set by the script), the API applies a CORS rule for `APP_URL` on boot. Alternatives: bucket → Settings → **Browser access (CORS)**, or `pnpm --filter @spottie/api storage:cors` with production variables (`railway run …`).
 
 ### Google sign-in, Drive and Photos import (optional)
-1. Google Cloud console → OAuth client (Web). Authorized JavaScript origin: `https://app.spottie.co`. Redirect URI: `https://api.spottie.co/api/auth/callback/google`.
-2. Enable the **Google Drive API** and the **Google Photos Picker API**. The app asks for `drive.readonly` or `photospicker.mediaitems.readonly` only when a user connects that source. Public launch needs Google's OAuth verification for these scopes.
+1. Google Cloud console → OAuth client (Web). Authorized JavaScript origins: `https://app.spottie.co`, `http://localhost:7101`. Redirect URIs: `https://api.spottie.co/api/auth/callback/google`, `http://localhost:7101/api/auth/callback/google`.
+2. APIs & Services → Library: enable the **Google Drive API**, the **Google Picker API** and the **Google Photos Picker API** (in the same project as the OAuth client; otherwise imports fail with "isn't available right now").
+3. Credentials → Create credentials → **API key** for the Drive Picker: restrict it to the *Google Picker API* and to HTTP referrers `https://app.spottie.co/*` and `http://localhost:7101/*`; set it as `GOOGLE_PICKER_API_KEY` on `api`.
+Scopes: `drive.file` (only the folders/photos a user picks in Google's Picker; non-restricted, so no yearly security assessment) and `photospicker.mediaitems.readonly`, requested only when a user connects that source. Whole-Drive `drive.readonly` is deliberately not used.
 Dropbox and iCloud imports need no keys: they read public shared links.
-3. Put `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` in `.env.prod` (see `.env.prod.example`) → `scripts/railway-env-push.sh` → redeploy `api`.
+4. Put `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `GOOGLE_PICKER_API_KEY` in `.env.prod` (see `.env.prod.example`) → `scripts/railway-env-push.sh` → redeploy `api`.
 
 ## Variables reference
 

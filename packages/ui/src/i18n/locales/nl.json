@@ -126,9 +126,8 @@
     "skipped": "{{count, number}} overgeslagen",
     "failed": "{{count, number}} mislukt",
     "googleNotConfigured": "Inloggen met Google is niet ingesteld op deze server (GOOGLE_CLIENT_ID).",
-    "driveConnectHint": "Verbind Google Drive één keer en plak daarna een willekeurige maplink. Submappen worden meegenomen.",
+    "driveConnectHint": "Koppel Google Drive één keer en kies daarna mappen of foto's in de eigen kiezer van Google.",
     "connectDrive": "Google Drive verbinden",
-    "importFolder": "Map importeren",
     "zipHelp": "Upload een .zip met foto's (max. 5 GB). Wij pakken het uit op de server, inclusief mappen.",
     "uploadingPct": "Uploaden {{pct}}%",
     "chooseZip": "Zip-bestand kiezen",
@@ -142,7 +141,8 @@
     "photosTimeout": "De kiezer van Google Photos is verlopen. Probeer het opnieuw.",
     "photosHelp": "Kies foto's of hele albums in Google Photos (max. 2.000 tegelijk). De import start zodra je op Klaar klikt.",
     "photosWaiting": "Wachten op je selectie…",
-    "photosChoose": "Kiezen uit Google Photos"
+    "photosChoose": "Kiezen uit Google Photos",
+    "drivePickHelp": "Kies een map of selecteer foto's in Google Drive. spottie ziet alleen wat je kiest."
   },
   "library": {
     "all": "Alle foto's",
@@ -383,7 +383,9 @@
     "GOOGLE_API_DISABLED": "Importeren uit {{service}} is nu niet beschikbaar. Probeer het later opnieuw of mail support@spottie.co.",
     "GOOGLE_RECONNECT": "Koppel {{service}} opnieuw in Instellingen en probeer het nog eens.",
     "GOOGLE_NOT_FOUND": "{{service}} kon dat niet vinden, of je hebt er geen toegang toe.",
-    "GOOGLE_FAILED": "{{service}} gaf een fout. Probeer het opnieuw."
+    "GOOGLE_FAILED": "{{service}} gaf een fout. Probeer het opnieuw.",
+    "DRIVE_FOLDER_NO_ACCESS": "Google deelde alleen de map, niet de foto's erin. Open de map in de kiezer en selecteer de foto's (Cmd/Ctrl+A).",
+    "GOOGLE_PICKER_NOT_CONFIGURED": "Importeren uit Google Drive is op deze server nog niet ingesteld."
   },
   "landing": {
     "slogans": [
@@ -572,12 +574,13 @@
     "photos": "Google Foto's",
     "photosSub": "Kies foto's voor een nieuw album",
     "driveTitle": "Een Drive-map importeren",
-    "driveHelp": "Plak een link naar een Google Drive-map. We maken een album met de naam van de map en importeren alle foto's erin, ook uit submappen.",
-    "folderLink": "Maplink",
-    "create": "Album maken en importeren",
+    "driveHelp": "Kies een map of selecteer foto's in Google Drive. We maken een nieuw album en importeren ze; een map geeft het album zijn naam.",
     "photosTitle": "Importeren uit Google Foto's",
     "photosHelp": "Kies foto's of hele albums in Google Foto's. We maken een nieuw album en importeren ze.",
     "albumName": "Albumnaam",
-    "albumNamePlaceholder": "Google Foto's, datum van vandaag"
+    "albumNamePlaceholder": "Google Foto's, datum van vandaag",
+    "drivePickerTitle": "Kies een map of foto's om te importeren",
+    "driveChoose": "Kiezen uit Google Drive",
+    "driveNamePlaceholder": "De naam van de map, of de datum van vandaag"
   }
 }

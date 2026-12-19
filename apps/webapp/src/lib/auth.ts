@@ -8,7 +8,8 @@ export const authClient = createAuthClient({
   plugins: [anonymousClient(), emailOTPClient()],
 });
 
-export const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.readonly";
+// drive.file: only what the user picks in Google's Drive Picker (see lib/drivePicker.ts).
+export const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
 export const PHOTOS_PICKER_SCOPE = "https://www.googleapis.com/auth/photospicker.mediaitems.readonly";
 
 /** Link Google with `scope`, keeping any Google scope already granted. */

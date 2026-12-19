@@ -126,9 +126,8 @@
     "skipped": "{{count, number}} skipped",
     "failed": "{{count, number}} failed",
     "googleNotConfigured": "Google sign-in isn't configured on this server (GOOGLE_CLIENT_ID).",
-    "driveConnectHint": "Connect Google Drive once, then paste any folder link. Subfolders are included.",
+    "driveConnectHint": "Connect Google Drive once, then pick folders or photos in Google's own picker.",
     "connectDrive": "Connect Google Drive",
-    "importFolder": "Import folder",
     "zipHelp": "Upload a .zip of photos (up to 5 GB). We unpack it on the server, folders included.",
     "uploadingPct": "Uploading {{pct}}%",
     "chooseZip": "Choose zip file",
@@ -142,7 +141,8 @@
     "photosTimeout": "The Google Photos picker timed out. Try again.",
     "photosHelp": "Choose photos or whole albums in Google Photos (up to 2,000 at a time). The import starts as soon as you click Done.",
     "photosWaiting": "Waiting for your selection…",
-    "photosChoose": "Choose from Google Photos"
+    "photosChoose": "Choose from Google Photos",
+    "drivePickHelp": "Pick a folder or select photos in Google Drive. spottie only sees what you pick."
   },
   "library": {
     "all": "All photos",
@@ -383,7 +383,9 @@
     "GOOGLE_API_DISABLED": "{{service}} imports aren't available right now. Please try again later or contact support@spottie.co.",
     "GOOGLE_RECONNECT": "Reconnect {{service}} in Settings, then try again.",
     "GOOGLE_NOT_FOUND": "{{service}} couldn't find that, or you don't have access to it.",
-    "GOOGLE_FAILED": "{{service}} returned an error. Please try again."
+    "GOOGLE_FAILED": "{{service}} returned an error. Please try again.",
+    "DRIVE_FOLDER_NO_ACCESS": "Google only shared the folder, not the photos in it. Open the folder in the picker and select the photos (Cmd/Ctrl+A).",
+    "GOOGLE_PICKER_NOT_CONFIGURED": "Google Drive imports aren't set up on this server yet."
   },
   "landing": {
     "slogans": [
@@ -572,12 +574,13 @@
     "photos": "Google Photos",
     "photosSub": "Pick photos for a new album",
     "driveTitle": "Import a Drive folder",
-    "driveHelp": "Paste a link to a Google Drive folder. We create an album with the folder's name and import every photo in it, subfolders included.",
-    "folderLink": "Folder link",
-    "create": "Create album and import",
+    "driveHelp": "Pick a folder or select photos in Google Drive. We create a new album and import them; a folder gives the album its name.",
     "photosTitle": "Import from Google Photos",
     "photosHelp": "Choose photos or whole albums in Google Photos. We create a new album and import them.",
     "albumName": "Album name",
-    "albumNamePlaceholder": "Google Photos, today's date"
+    "albumNamePlaceholder": "Google Photos, today's date",
+    "drivePickerTitle": "Choose a folder or photos to import",
+    "driveChoose": "Choose from Google Drive",
+    "driveNamePlaceholder": "The folder's name, or today's date"
   }
 }

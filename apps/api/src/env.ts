@@ -31,6 +31,8 @@ const schema = z.object({
   // Let Stripe Tax compute VAT in Checkout (needs Stripe Tax set up in the dashboard).
   STRIPE_AUTOMATIC_TAX: bool,
   GOOGLE_CLIENT_SECRET: z.string().optional(),
+  // Browser API key for the Google Picker (Drive imports). Restrict it to the Picker API and our origins.
+  GOOGLE_PICKER_API_KEY: z.string().optional(),
 
   // Storage: "local" (dev; files in LOCAL_STORAGE_DIR) or "s3" (production bucket). Default: s3 if S3_ENDPOINT is set.
   STORAGE_DRIVER: z.enum(["local", "s3"]).optional(),

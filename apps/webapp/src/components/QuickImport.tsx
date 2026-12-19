@@ -1,13 +1,14 @@
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, Download, X } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate, useSearchParams } from "react-router";
 import type { MeDto } from "@spottie/shared";
 import { GoogleDriveLogo, GooglePhotosLogo } from "@spottie/ui";
 import { Button, ButtonLink, ErrorNote, Input } from "./ui";
 import { api } from "@/lib/api";
+import { pickFromDrive } from "@/lib/drivePicker";
 import { connectGoogle, DRIVE_SCOPE, PHOTOS_PICKER_SCOPE } from "@/lib/auth";
 import { useScrollLock } from "@/lib/useScrollLock";
 
@@ -150,16 +151,20 @@ function useOpenAlbum(onClose: () => void) {
 function DriveForm({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
   const openAlbum = useOpenAlbum(onClose);
-  const [url, setUrl] = useState("");
+  const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
+  const choose = async () => {
     setBusy(true);
     setError(null);
     try {
-      const { albumId } = await api<{ albumId: string }>("/imports/new-album", { method: "POST", json: { source: "GOOGLE_DRIVE", folderUrl: url.trim() } });
+      const pick = await pickFromDrive(t("quickImport.drivePickerTitle"));
+      if (!pick) return setBusy(false);
+      const { albumId } = await api<{ albumId: string }>("/imports/new-album", {
+        method: "POST",
+        json: { source: "GOOGLE_DRIVE", ...pick, name: name.trim() || undefined },
+      });
       await openAlbum(albumId);
     } catch (err) {
       setError(err);
@@ -168,14 +173,14 @@ function DriveForm({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <div className="space-y-4">
       <p className="text-[15px] text-muted">{t("quickImport.driveHelp")}</p>
-      <Input label={t("quickImport.folderLink")} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://drive.google.com/drive/folders/…" required autoFocus />
+      <Input label={t("quickImport.albumName")} value={name} onChange={(e) => setName(e.target.value)} placeholder={t("quickImport.driveNamePlaceholder")} maxLength={120} />
       <ErrorNote error={error} />
-      <Button type="submit" className="w-full" loading={busy} disabled={!url.trim()}>
-        {t("quickImport.create")}
+      <Button className="w-full" onClick={choose} loading={busy}>
+        {t("quickImport.driveChoose")}
       </Button>
-    </form>
+    </div>
   );
 }
 

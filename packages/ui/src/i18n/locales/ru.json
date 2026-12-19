@@ -138,9 +138,8 @@
     "skipped": "Пропущено: {{count, number}}",
     "failed": "С ошибкой: {{count, number}}",
     "googleNotConfigured": "Вход через Google не настроен на этом сервере (GOOGLE_CLIENT_ID).",
-    "driveConnectHint": "Подключите Google Drive один раз и вставляйте ссылку на любую папку. Вложенные папки тоже попадут.",
+    "driveConnectHint": "Подключите Google Диск один раз, а затем выбирайте папки или фото в окне выбора Google.",
     "connectDrive": "Подключить Google Drive",
-    "importFolder": "Импортировать папку",
     "zipHelp": "Загрузите .zip с фото (до 5 ГБ). Мы распакуем его на сервере вместе с папками.",
     "uploadingPct": "Загрузка {{pct}}%",
     "chooseZip": "Выбрать zip-файл",
@@ -156,7 +155,8 @@
     "photosTimeout": "Время выбора в Google Photos истекло. Попробуйте снова.",
     "photosHelp": "Выберите фото или целые альбомы в Google Photos (до 2 000 за раз). Импорт начнётся, как только вы нажмёте «Готово».",
     "photosWaiting": "Ждём ваш выбор…",
-    "photosChoose": "Выбрать в Google Photos"
+    "photosChoose": "Выбрать в Google Photos",
+    "drivePickHelp": "Выберите папку или фото в Google Диске. spottie видит только то, что вы выбрали."
   },
   "library": {
     "all": "Все фото",
@@ -413,7 +413,9 @@
     "GOOGLE_API_DISABLED": "Импорт из {{service}} сейчас недоступен. Попробуйте позже или напишите на support@spottie.co.",
     "GOOGLE_RECONNECT": "Подключите {{service}} заново в Настройках и попробуйте ещё раз.",
     "GOOGLE_NOT_FOUND": "{{service}} не нашёл это, или у вас нет доступа.",
-    "GOOGLE_FAILED": "{{service}} вернул ошибку. Попробуйте ещё раз."
+    "GOOGLE_FAILED": "{{service}} вернул ошибку. Попробуйте ещё раз.",
+    "DRIVE_FOLDER_NO_ACCESS": "Google открыл доступ только к папке, а не к фото в ней. Откройте папку в окне выбора и выделите фото (Cmd/Ctrl+A).",
+    "GOOGLE_PICKER_NOT_CONFIGURED": "Импорт из Google Диска ещё не настроен на этом сервере."
   },
   "landing": {
     "slogans": [
@@ -606,12 +608,13 @@
     "photos": "Google Фото",
     "photosSub": "Выберите фото для нового альбома",
     "driveTitle": "Импорт папки с Диска",
-    "driveHelp": "Вставьте ссылку на папку Google Диска. Мы создадим альбом с названием папки и импортируем все фото из неё, включая вложенные папки.",
-    "folderLink": "Ссылка на папку",
-    "create": "Создать альбом и импортировать",
+    "driveHelp": "Выберите папку или фото в Google Диске. Мы создадим новый альбом и импортируем их; папка даёт альбому своё название.",
     "photosTitle": "Импорт из Google Фото",
     "photosHelp": "Выберите фото или целые альбомы в Google Фото. Мы создадим новый альбом и импортируем их.",
     "albumName": "Название альбома",
-    "albumNamePlaceholder": "Google Фото, сегодняшняя дата"
+    "albumNamePlaceholder": "Google Фото, сегодняшняя дата",
+    "drivePickerTitle": "Выберите папку или фото для импорта",
+    "driveChoose": "Выбрать из Google Диска",
+    "driveNamePlaceholder": "Название папки или сегодняшняя дата"
   }
 }
