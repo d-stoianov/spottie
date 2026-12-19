@@ -23,6 +23,9 @@ export const auth = betterAuth({
   trustedOrigins: allowedOrigins,
   advanced: env.COOKIE_DOMAIN ? { crossSubDomainCookies: { enabled: true, domain: env.COOKIE_DOMAIN } } : {},
   database: prismaAdapter(prisma, { provider: "postgresql" }),
+  // 30 days, extended at most once a day while in use. Demo (anonymous) users keep their album as
+  // long as they come back; the API's sweep deletes demos whose sessions have all expired.
+  session: { expiresIn: 30 * 24 * 3600, updateAge: 24 * 3600 },
   // Email + password accounts confirm their address with a 6-digit code (emailOTP below) before the first session.
   // Signing in unconfirmed sends a fresh code; the webapp then shows the code step.
   emailAndPassword: { enabled: true, minPasswordLength: 8, requireEmailVerification: true },

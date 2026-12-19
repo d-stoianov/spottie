@@ -564,7 +564,10 @@
     }
   },
   "demo": {
-    "preparing": "Dein Demo-Album wird vorbereitet…"
+    "preparing": "Dein Demo-Album wird vorbereitet…",
+    "bannerTitle": "Behalte dieses Album",
+    "bannerBody": "Du probierst spottie als Gast. Registriere dich kostenlos und deine Alben, Fotos und gefundenen Gesichter kommen mit.",
+    "signUpEmail": "Mit E-Mail registrieren"
   },
   "billing": {
     "title": "Abrechnung",

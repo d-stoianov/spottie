@@ -13,6 +13,7 @@ import { Button, ButtonLink, Card, CardHeader, Chip, ErrorNote, Input, Mark, Pag
 import { api } from "@/lib/api";
 import { fmt } from "@/i18n";
 import { useAlbum, useMe, usePhotos } from "@/lib/queries";
+import { DemoBanner } from "@/components/DemoBanner";
 
 export function AlbumPage() {
   const { t } = useTranslation();
@@ -31,6 +32,7 @@ export function AlbumPage() {
 
   return (
     <div className="space-y-6">
+      <DemoBanner me={me} />
       {/* Banner: the album cover, which guests also see and the QR poster carries. */}
       <div className="peek relative flex min-h-60 flex-col justify-between overflow-hidden rounded-[28px] bg-night p-5 text-white sm:min-h-72 sm:p-7">
         {album.bannerUrl ? (

@@ -582,7 +582,10 @@
     }
   },
   "demo": {
-    "preparing": "Preparando tu álbum de prueba…"
+    "preparing": "Preparando tu álbum de prueba…",
+    "bannerTitle": "Conserva este álbum",
+    "bannerBody": "Estás probando spottie como invitado. Regístrate gratis y tus álbumes, fotos y caras encontradas vienen contigo.",
+    "signUpEmail": "Registrarse con correo"
   },
   "billing": {
     "title": "Facturación",

@@ -9,6 +9,7 @@ import { allowedOrigins, env } from "./env";
 import { AppError } from "./lib/errors";
 import { QUEUES, runLoop } from "./lib/jobs";
 import { configureCors, deleteKeys } from "./lib/storage";
+import { sweepAbandonedDemos } from "./lib/demos";
 import { markImportFailed, runImport } from "./imports/runner";
 import { albums } from "./routes/albums";
 import { billing, stripeWebhook } from "./routes/billing";
@@ -76,6 +77,7 @@ if (env.RUN_JOBS) {
       await prisma.photo.deleteMany({ where: { id: { in: stale.map((p) => p.id) } } });
     }
     await prisma.job.deleteMany({ where: { status: "DONE", updatedAt: { lt: new Date(Date.now() - 7 * 24 * 3600_000) } } });
+    await sweepAbandonedDemos();
   };
   setInterval(() => sweep().catch((e) => console.error("[sweep]", e)), 15 * 60_000);
 }

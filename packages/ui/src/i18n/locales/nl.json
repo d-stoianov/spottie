@@ -564,7 +564,10 @@
     }
   },
   "demo": {
-    "preparing": "Je demo-album wordt klaargezet…"
+    "preparing": "Je demo-album wordt klaargezet…",
+    "bannerTitle": "Bewaar dit album",
+    "bannerBody": "Je probeert spottie als gast. Meld je gratis aan en je albums, foto's en gevonden gezichten gaan mee.",
+    "signUpEmail": "Aanmelden met e-mail"
   },
   "billing": {
     "title": "Facturering",

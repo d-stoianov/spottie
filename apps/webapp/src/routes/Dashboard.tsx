@@ -11,6 +11,7 @@ function CountUp({ value }: { value: number }) {
   return <>{fmt.n(useCountUp(value))}</>;
 }
 import { useAlbums, useMe, useRecentImports, type RecentImport } from "@/lib/queries";
+import { DemoBanner } from "@/components/DemoBanner";
 
 export function Dashboard() {
   const { t } = useTranslation();
@@ -43,6 +44,7 @@ export function Dashboard() {
 
   return (
     <div className="stagger grid gap-6 xl:grid-cols-[1fr_1fr_minmax(320px,0.9fr)]">
+      <DemoBanner me={me} className="xl:col-span-3" />
       <Card className="p-6 xl:col-span-2">
         <CardHeader title={t("dashboard.yourAlbums")} count={albums.length} action={<SeeAll to="/albums" />} />
         <div className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

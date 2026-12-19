@@ -564,7 +564,10 @@
     }
   },
   "demo": {
-    "preparing": "Setting up your demo album…"
+    "preparing": "Setting up your demo album…",
+    "bannerTitle": "Keep this album",
+    "bannerBody": "You're trying spottie as a guest. Sign up free and your albums, photos and found faces come with you.",
+    "signUpEmail": "Sign up with email"
   },
   "billing": {
     "title": "Billing",
