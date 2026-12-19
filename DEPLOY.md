@@ -11,7 +11,7 @@ One Railway project, three public sites on one domain:
 
 Plus **Postgres** (Railway's image ships pgvector 0.8; the first migration runs `CREATE EXTENSION vector`) and **photos**, a private Railway Bucket in `ams` (images go out as presigned URLs).
 
-All services build from the **repo root** (leave Root Directory empty) and deploy on every push to `main`. Each app's `railway.json` holds its Dockerfile path, watch paths, health check and restart policy. Railway no longer links these files ("config as code" is deprecated), so `scripts/railway-apply-settings.sh` pushes them through the Railway API; rerun it after editing one.
+All services build from the **repo root** (leave Root Directory empty) and deploy on every push to `main`. Their settings (Dockerfile path, watch paths, health check, pre-deploy migration, restart policy, domains) live in `.railway/railway.ts`, Railway's infrastructure as code. Variables are not in it (unmanaged): set them with `railway variables`. After editing the file: `railway config plan` to preview, `railway config apply` to push it.
 
 How the pieces talk:
 - The webapp calls `https://api.spottie.co/api/...` with credentials. The API allows `APP_URL` and `LANDING_URL` origins (CORS) and Better Auth trusts them.
@@ -27,7 +27,7 @@ railway init                                                  # or: railway link
 ROOT_DOMAIN=spottie.co scripts/railway-setup.sh d-stoianov/spottie
 ```
 
-`railway-setup.sh` creates Postgres, the `photos` bucket and the four services; wires variables through reference variables (`${{Postgres.DATABASE_URL}}`, `${{photos.ENDPOINT}}`, `${{face.RAILWAY_PRIVATE_DOMAIN}}`, …); generates `WORKER_TOKEN` and `BETTER_AUTH_SECRET`; adds the three custom domains and sets the URL variables; and applies each `railway.json`.
+`railway-setup.sh` creates Postgres, the `photos` bucket and the four services; wires variables through reference variables (`${{Postgres.DATABASE_URL}}`, `${{photos.ENDPOINT}}`, `${{face.RAILWAY_PRIVATE_DOMAIN}}`, …); generates `WORKER_TOKEN` and `BETTER_AUTH_SECRET`; adds the three custom domains and sets the URL variables; and applies `.railway/railway.ts`.
 
 ### DNS
 Railway prints a record per custom domain. At your DNS provider create:

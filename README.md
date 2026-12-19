@@ -138,4 +138,4 @@ pnpm build
 
 ## Deploy
 
-Railway: four services (landing, webapp, api, face), each with its own Dockerfile and `railway.json`, a Railway Bucket for photos and Postgres with pgvector. Every push to `main` deploys. [`DEPLOY.md`](DEPLOY.md).
+Railway: four services (landing, webapp, api, face), each with its own Dockerfile (settings in `.railway/railway.ts`), a Railway Bucket for photos and Postgres with pgvector. Every push to `main` deploys. [`DEPLOY.md`](DEPLOY.md).

@@ -5,8 +5,8 @@
 # Creates: Postgres (Railway's image ships pgvector), a "photos" Bucket, and four
 # services from this repo: "api" (api.spottie.co), "webapp" (app.spottie.co),
 # "landing" (spottie.co) and "face" (Python face worker, private).
-# Wires their variables with reference variables, applies each service's
-# railway.json (scripts/railway-apply-settings.sh) and sets up the domains.
+# Wires their variables with reference variables, applies the build/deploy settings
+# from .railway/railway.ts (`railway config apply`) and sets up the domains.
 #
 # Usage: [ROOT_DOMAIN=spottie.co] scripts/railway-setup.sh [github-owner/repo]
 #   With ROOT_DOMAIN, adds custom domains (ROOT_DOMAIN, app., api.) and prints the DNS
@@ -86,8 +86,8 @@ railway variables --service api --skip-deploys "${api_args[@]}" >/dev/null
 railway variables --service webapp --skip-deploys --set "VITE_API_URL=https://$API_HOST" --set "VITE_LANDING_URL=https://$LANDING_HOST" >/dev/null
 railway variables --service landing --skip-deploys --set "VITE_APP_URL=https://$APP_HOST" >/dev/null
 
-echo "→ Build and deploy settings (railway.json)"
-scripts/railway-apply-settings.sh
+echo "→ Build and deploy settings (.railway/railway.ts)"
+railway config apply --yes
 
 cat <<MSG
 
