@@ -62,6 +62,16 @@ function Library({ album, remaining }: { album: AlbumDto; remaining: number }) {
   const s = album.stats;
 
   const [filter, setFilter] = useState<PhotoFilter>("all");
+  // The date headings stick just below the header, whose height changes when its controls wrap.
+  const headerRef = useRef<HTMLElement>(null);
+  const [headerH, setHeaderH] = useState(65);
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setHeaderH(el.offsetHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const [sort, setSort] = useState<PhotoSort>(() => {
     const saved = localStorage.getItem("spottie:photo-sort") as PhotoSort | null;
     return saved && PHOTO_SORTS.includes(saved) ? saved : "taken";
@@ -133,7 +143,8 @@ function Library({ album, remaining }: { album: AlbumDto; remaining: number }) {
 
   return (
     <div className="-mx-4 -my-6 min-h-[calc(100dvh-65px)] bg-night pb-28 text-night-text sm:-mx-8">
-      <header className="glass-dark sticky top-[65px] z-20 rounded-none border-b border-night-line px-4 py-3 shadow-none sm:px-8">
+      {/* Solid, not glass: photos scrolling under a see-through header made its text unreadable. */}
+      <header ref={headerRef} className="sticky top-[65px] z-20 border-b border-night-line bg-night px-4 py-3 sm:px-8">
         <div className="flex flex-wrap items-center gap-3">
           <Link to={`/albums/${album.id}`} className="btn btn-md btn-night" aria-label={t("common.back")}>
             <ChevronLeft className="size-4" /> <span className="hidden max-w-40 truncate sm:inline">{album.name}</span>
@@ -230,7 +241,7 @@ function Library({ album, remaining }: { album: AlbumDto; remaining: number }) {
         ) : (
           groups.map((g) => (
             <section key={g.key} className="mb-8">
-              <h2 className="sticky top-[130px] z-10 -mx-1 mb-3 flex items-center gap-2 px-1 py-1 font-[family-name:var(--font-display)] text-[17px] font-bold text-white">
+              <h2 style={{ top: 65 + headerH }} className="sticky z-10 -mx-1 mb-3 flex items-center gap-2 bg-night px-1 py-2 font-[family-name:var(--font-display)] text-[17px] font-bold text-white">
                 {sort !== "uploaded" && g.key !== "none" ? <Camera className="size-4 text-primary" /> : <CalendarDays className="size-4 text-primary" />}
                 {g.title}
                 <span className="font-sans text-xs font-medium text-night-muted">{fmt.n(g.items.length)}</span>

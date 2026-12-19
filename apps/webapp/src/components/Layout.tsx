@@ -156,7 +156,7 @@ function UpgradeButton({ me }: { me: MeDto }) {
 function TopBar({ me }: { me: MeDto }) {
   const { t } = useTranslation();
   return (
-    <header className="glass sticky top-0 z-30 flex items-center gap-3 rounded-none border-b border-line/60 px-4 py-3 shadow-none sm:px-8">
+    <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-canvas px-4 py-3 sm:px-8">
       <Link to="/" className="focus-ring rounded-lg md:hidden">
         <Logo />
       </Link>
