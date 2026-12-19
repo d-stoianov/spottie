@@ -8,8 +8,8 @@ import { join, resolve } from "node:path";
 import { launchEmail, verifyCodeEmail, welcomeEmail } from "../emails/templates";
 
 const outDir = resolve(process.argv[2] ?? "email-preview");
-const appUrl = process.argv[3] ?? "http://app.spottie.localhost:7101";
-const landingUrl = process.argv[4] ?? "http://spottie.localhost:7100";
+const appUrl = process.argv[3] ?? "http://localhost:7101";
+const landingUrl = process.argv[4] ?? "http://localhost:7100";
 mkdirSync(outDir, { recursive: true });
 
 const emails = {

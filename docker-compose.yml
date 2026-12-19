@@ -51,10 +51,10 @@ services:
       # Browsers can't resolve "minio"; presigned URLs are signed for this host.
       S3_PUBLIC_ENDPOINT: http://localhost:7105
       FACE_WORKER_URL: http://face:7103
-      # The web app runs separately (pnpm dev → app.spottie.localhost:7101); this is the API only.
-      APP_URL: http://app.spottie.localhost:7101
-      LANDING_URL: http://spottie.localhost:7100
-      BETTER_AUTH_URL: http://api.spottie.localhost:7102
+      # The web app runs separately (pnpm dev → localhost:7101); this is the API only.
+      APP_URL: http://localhost:7101
+      LANDING_URL: http://localhost:7100
+      BETTER_AUTH_URL: http://localhost:7102
       RUN_MIGRATIONS: "true"
       PORT: "7102"
     ports: ["7102:7102"]

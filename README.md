@@ -110,17 +110,17 @@ pnpm worker:dev        # face worker on :7103 (first run downloads the ~300 MB m
 pnpm dev               # landing, app and API (below)
 ```
 
-Local addresses mirror production (ports start at 7100):
+Local addresses (ports start at 7100):
 
 | | Local | Production |
 |---|---|---|
-| Landing | http://spottie.localhost:7100 | https://spottie.co |
-| Web app | http://app.spottie.localhost:7101 | https://app.spottie.co |
-| API | http://api.spottie.localhost:7102 (the app also proxies `/api` to it) | https://api.spottie.co |
+| Landing | http://localhost:7100 | https://spottie.co |
+| Web app | http://localhost:7101 | https://app.spottie.co |
+| API | http://localhost:7102 (the app also proxies `/api` to it) | https://api.spottie.co |
 | Face worker | :7103 | private network |
 | Postgres / MinIO / MinIO console | :7104 / :7105 / :7106 | Railway |
 
-`*.localhost` names resolve to your machine in browsers with no hosts-file edits, and browsers treat them as secure origins, so the selfie camera works over plain http. One exception: Google only allows `http` redirect URIs on plain `localhost`, so test Google sign-in at http://localhost:7101 (with `APP_URL`/`BETTER_AUTH_URL` set to that origin).
+Plain `localhost` on purpose: Google sign-in only accepts `http` redirect URIs on `localhost`, so the Google OAuth client lists `http://localhost:7101` and `http://localhost:7101/api/auth/callback/google`. `localhost` is also a secure context, so the selfie camera works over http.
 
 The backend in containers (the production images): `docker compose --profile app up --build` (API on :7102, face worker on :7103); run the app and landing with `pnpm dev`.
 
