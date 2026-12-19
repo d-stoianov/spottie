@@ -18,8 +18,8 @@ export const C = {
   nightMuted: "#9aa3b8",
 } as const;
 
-export const FONT_DISPLAY = `'Baloo 2','Arial Rounded MT Bold','Helvetica Neue',Arial,sans-serif`;
-export const FONT_BODY = `'Plus Jakarta Sans','Helvetica Neue',Helvetica,Arial,sans-serif`;
+export const FONT_DISPLAY = `'Baloo 2','Nunito','Arial Rounded MT Bold','Helvetica Neue',Arial,sans-serif`;
+export const FONT_BODY = `'Plus Jakarta Sans','Manrope','Helvetica Neue',Helvetica,Arial,sans-serif`;
 
 export type Email = { subject: string; preheader: string; html: string; text: string };
 
@@ -58,7 +58,7 @@ export function layout(opts: {
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
 <title>spottie</title>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Plus+Jakarta+Sans:wght@400;600;700&family=Nunito:wght@800;900&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   @media (max-width:620px){ .card{border-radius:0!important} .pad{padding-left:24px!important;padding-right:24px!important} .h1 h1{font-size:28px!important} .stack td{display:block!important;width:100%!important} }
   a{color:${C.coralText}}

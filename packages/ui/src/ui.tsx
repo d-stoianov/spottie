@@ -75,7 +75,7 @@ export function Mark({ className = "size-8", dark }: { className?: string; dark?
 /** Lowercase wordmark "spottie" in heavy Baloo 2. */
 export function Wordmark({ dark, className = "" }: { dark?: boolean; className?: string }) {
   return (
-    <span className={`font-[family-name:var(--font-display)] text-[26px] font-extrabold leading-none tracking-[-0.02em] ${dark ? "text-night-text" : "text-ink"} ${className}`}>
+    <span className={`font-[family-name:var(--font-brand)] text-[26px] font-extrabold leading-none tracking-[-0.02em] ${dark ? "text-night-text" : "text-ink"} ${className}`}>
       spottie
     </span>
   );

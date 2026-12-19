@@ -21,7 +21,7 @@ A navy rounded-square photo tile sitting on a small stack of coral photos (tilte
 - No violet, no pink-to-sky gradients: that was the old spot.me look.
 
 ## Type
-**Baloo 2** (bold/extrabold) for the wordmark and every heading: rounded, friendly, a little chunky. **Plus Jakarta Sans** for body and UI (regular to semibold). Both from Google Fonts. Sentence case. No serif fonts.
+**Baloo 2** (bold/extrabold) for the wordmark and every heading: rounded, friendly, a little chunky. **Plus Jakarta Sans** for body and UI (regular to semibold). Both from Google Fonts. Neither has Cyrillic, so Russian and Ukrainian use **Nunito** (extrabold) for headings and **Manrope** for body; the wordmark stays Baloo 2. Sentence case. No serif fonts.
 
 ## Photography (landing page)
 Real people at real events: dance floors, weddings, toasts, birthday parties, festival crowds, conference networking. Candid, warm and joyful, with lots of faces. Source: licensed stock (Envato Elements: *party*, *wedding guests*, *event crowd*, *friends celebrating*). No obviously staged studio shots, no empty venues.

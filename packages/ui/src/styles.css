@@ -5,6 +5,8 @@
   /* Body/UI: Plus Jakarta Sans. Headings + wordmark: Baloo 2, rounded and friendly (docs/BRAND.md). */
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-display: "Baloo 2", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  /* The wordmark is always Baloo 2, in every language. */
+  --font-brand: "Baloo 2", ui-sans-serif, system-ui, sans-serif;
 
   /* Navy · coral (docs/BRAND.md). Navy is the ink and the logo tile; coral is the face and every action. */
   --color-ink: #0f1f3d;
@@ -47,6 +49,18 @@ h1, h2, h3 {
   font-family: var(--font-display);
   font-weight: 700;
   letter-spacing: -0.015em;
+}
+
+/* Baloo 2 and Plus Jakarta Sans have no Cyrillic: Russian and Ukrainian get the closest matches,
+   Nunito (rounded, chunky at 800-900) for headings and Manrope for body. */
+html:lang(ru),
+html:lang(uk) {
+  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Nunito", "Manrope", ui-sans-serif, system-ui, sans-serif;
+}
+html:lang(ru) :is(h1, h2, h3),
+html:lang(uk) :is(h1, h2, h3) {
+  font-weight: 800;
 }
 
 body {
