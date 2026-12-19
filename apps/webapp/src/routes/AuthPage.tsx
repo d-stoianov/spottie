@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { Button, ErrorNote, Input, Logo } from "@/components/ui";
+import { GoogleLogo } from "@/components/GoogleLogo";
 import { authClient } from "@/lib/auth";
 import { LANDING_URL, appUrl } from "@/lib/urls";
 import { useMe } from "@/lib/queries";
@@ -70,7 +71,7 @@ export function AuthPage({ mode }: { mode: "sign-in" | "sign-up" }) {
               className="w-full"
               onClick={() => authClient.signIn.social({ provider: "google", callbackURL: appUrl(next) })}
             >
-              <GoogleIcon /> {t("auth.google")}
+              <GoogleLogo /> {t("auth.google")}
             </Button>
             <div className="my-5 flex items-center gap-3 text-xs text-muted">
               <span className="h-px flex-1 bg-line" /> {t("auth.or")} <span className="h-px flex-1 bg-line" />
@@ -173,13 +174,5 @@ function CodeStep({ email, onDone, onBack }: { email: string; onDone: () => Prom
         </div>
       </div>
     </div>
-  );
-}
-
-function GoogleIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="size-4" aria-hidden>
-      <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.4-1.7 4.1-5.5 4.1-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.5 14.6 2.5 12 2.5 6.8 2.5 2.6 6.7 2.6 12s4.2 9.5 9.4 9.5c5.4 0 9-3.8 9-9.2 0-.6-.1-1.1-.2-1.6H12z" />
-    </svg>
   );
 }
