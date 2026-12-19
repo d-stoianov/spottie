@@ -409,7 +409,12 @@
     },
     "orBrowse": "Geen zin in een selfie?",
     "browseAll_one": "Bekijk alle {{count, number}} foto's",
-    "browseAll_other": "Bekijk alle {{count, number}} foto's"
+    "browseAll_other": "Bekijk alle {{count, number}} foto's",
+    "view": {
+      "label": "Weergave",
+      "grid": "Raster",
+      "list": "Lijst"
+    }
   },
   "errors": {
     "WORKER_STARTING": "Gezichtsherkenning start op, probeer het over een minuutje opnieuw.",

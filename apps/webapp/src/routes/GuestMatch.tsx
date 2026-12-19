@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { ChevronLeft, Download } from "lucide-react";
+import { ChevronLeft, Download, LayoutGrid, List } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import type { MatchDto, PublicAlbumDto, PublicPhotosDto } from "@spottie/shared";
@@ -10,9 +10,11 @@ import { Lightbox } from "@/components/Lightbox";
 import { Logo, Mark, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
 import { API_URL } from "@/lib/urls";
+import { formatBytes } from "@/lib/upload";
+import { fmt } from "@/i18n";
 import { NotFound } from "./NotFound";
 
-type GuestPhoto = { id: string; url: string; thumbUrl: string; width: number | null; height: number | null; takenAt: string | null };
+type GuestPhoto = { id: string; url: string; thumbUrl: string; width: number | null; height: number | null; takenAt: string | null; name: string; size: number };
 
 /** Event order: capture time, photos without one last. */
 const byTakenAt = <T extends { takenAt: string | null }>(list: T[]) => {
@@ -45,6 +47,12 @@ export function GuestMatch() {
   const everyone = useMemo(() => all.data?.pages.flatMap((p) => p.photos) ?? [], [all.data]);
   const photos: GuestPhoto[] = showAll ? everyone : mine;
   const [open, setOpen] = useState<number | null>(null);
+  // Grid of thumbnails, or a list like a file browser (icon, name, size, date). Remembered per device.
+  const [view, setView] = useState<"grid" | "list">(() => (localStorage.getItem("spottie:guest-view") === "list" ? "list" : "grid"));
+  const pickView = (v: "grid" | "list") => {
+    setView(v);
+    localStorage.setItem("spottie:guest-view", v);
+  };
   // Display sizes from the API (s: grid tile, l: viewer), never the multi-megabyte original.
   const img = (id: string, size: "s" | "l") => `${API_URL}/api/public/photos/${id}/img?size=${size}${matchId ? `&m=${matchId}` : ""}`;
 
@@ -101,8 +109,8 @@ export function GuestMatch() {
       </header>
 
       <main className="flex-1 p-3 sm:p-5">
-        {matchId && canBrowse && (
-          <div className="mb-4 flex justify-center">
+        <div className="mb-4 flex items-center justify-center gap-3 sm:justify-between sm:px-4">
+          {matchId && canBrowse ? (
             <div className="flex items-center gap-1 rounded-xl bg-white/[0.06] p-0.5" role="tablist">
               {(
                 [
@@ -124,8 +132,30 @@ export function GuestMatch() {
                 </button>
               ))}
             </div>
-          </div>
-        )}
+          ) : (
+            <span className="hidden sm:block" />
+          )}
+          {photos.length > 0 && (
+            <div className="flex items-center gap-1 rounded-xl bg-white/[0.06] p-0.5" role="group" aria-label={t("guest.view.label")}>
+              {(
+                [
+                  ["grid", LayoutGrid, t("guest.view.grid")],
+                  ["list", List, t("guest.view.list")],
+                ] as const
+              ).map(([key, Icon, label]) => (
+                <button
+                  key={key}
+                  onClick={() => pickView(key)}
+                  aria-pressed={view === key}
+                  title={label}
+                  className={`btn btn-sm ${view === key ? "bg-white/15 text-white" : "text-night-muted hover:text-white"}`}
+                >
+                  <Icon className="size-4" /> <span className="hidden sm:inline">{label}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
 
         {!showAll && total === 0 ? (
           <div className="fade-up mx-auto max-w-md px-6 py-24 text-center">
@@ -149,7 +179,31 @@ export function GuestMatch() {
           </div>
         ) : (
           <>
-            {/* A dense grid of small squares (hundreds of photos stay light); tap one for the viewer. */}
+            {view === "list" ? (
+              <ul className="mx-auto max-w-4xl divide-y divide-night-line overflow-hidden rounded-xl border border-night-line sm:mx-4 lg:mx-auto">
+                {photos.map((p, i) => (
+                  <li key={p.id} className="flex items-center gap-3 px-3 py-2 hover:bg-white/[0.04] [content-visibility:auto] [contain-intrinsic-size:56px]">
+                    <button onClick={() => setOpen(i)} className="focus-ring flex min-w-0 flex-1 items-center gap-3 rounded-md text-left">
+                      <span className="size-10 shrink-0 overflow-hidden rounded-md bg-night-2">
+                        <FadeImg src={img(p.id, "s")} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-sm text-night-text">{p.name}</span>
+                      <span className="hidden w-36 shrink-0 text-xs text-night-muted sm:block">{p.takenAt ? fmt.captureTime(p.takenAt) : ""}</span>
+                      <span className="w-16 shrink-0 text-right text-xs tabular-nums text-night-muted">{p.size ? formatBytes(p.size) : ""}</span>
+                    </button>
+                    <a
+                      href={`${API_URL}/api/public/photos/${p.id}/download${showAll ? "" : `?m=${matchId}`}`}
+                      className="focus-ring grid size-8 shrink-0 place-items-center rounded-md text-night-muted hover:bg-white/10 hover:text-white"
+                      aria-label={t("common.download")}
+                      title={t("common.download")}
+                    >
+                      <Download className="size-4" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+            /* A dense grid of small squares (hundreds of photos stay light); tap one for the viewer. */
             <div className="grid grid-cols-3 gap-1 px-1 sm:grid-cols-4 sm:gap-1.5 sm:px-4 md:grid-cols-6 lg:grid-cols-8">
               {photos.map((p, i) => (
                 <button
@@ -162,6 +216,7 @@ export function GuestMatch() {
                 </button>
               ))}
             </div>
+            )}
             {showAll && <div ref={sentinel} className="grid h-16 place-items-center">{all.isFetchingNextPage && <Spinner />}</div>}
           </>
         )}

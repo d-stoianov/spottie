@@ -455,7 +455,12 @@
     "browseAll_one": "Переглянути всі фото ({{count, number}})",
     "browseAll_few": "Переглянути всі фото ({{count, number}})",
     "browseAll_many": "Переглянути всі фото ({{count, number}})",
-    "browseAll_other": "Переглянути всі фото ({{count, number}})"
+    "browseAll_other": "Переглянути всі фото ({{count, number}})",
+    "view": {
+      "label": "Вигляд",
+      "grid": "Сітка",
+      "list": "Список"
+    }
   },
   "errors": {
     "WORKER_STARTING": "Розпізнавання облич запускається, спробуйте за хвилину.",

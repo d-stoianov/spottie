@@ -409,7 +409,12 @@
     },
     "orBrowse": "Not in the mood for a selfie?",
     "browseAll_one": "Browse all {{count, number}} photos",
-    "browseAll_other": "Browse all {{count, number}} photos"
+    "browseAll_other": "Browse all {{count, number}} photos",
+    "view": {
+      "label": "View",
+      "grid": "Grid",
+      "list": "List"
+    }
   },
   "errors": {
     "WORKER_STARTING": "Face matching is starting up, try again in a minute.",

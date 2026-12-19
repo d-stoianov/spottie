@@ -455,7 +455,12 @@
     "browseAll_one": "Посмотреть все фото ({{count, number}})",
     "browseAll_few": "Посмотреть все фото ({{count, number}})",
     "browseAll_many": "Посмотреть все фото ({{count, number}})",
-    "browseAll_other": "Посмотреть все фото ({{count, number}})"
+    "browseAll_other": "Посмотреть все фото ({{count, number}})",
+    "view": {
+      "label": "Вид",
+      "grid": "Сетка",
+      "list": "Список"
+    }
   },
   "errors": {
     "WORKER_STARTING": "Распознавание лиц запускается, попробуйте через минуту.",

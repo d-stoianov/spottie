@@ -81,7 +81,7 @@ export interface PublicAlbumDto {
 /** Every photo of an album, for guests when the creator allows it. */
 export interface PublicPhotosDto {
   total: number;
-  photos: { id: string; url: string; thumbUrl: string; width: number | null; height: number | null; takenAt: string | null }[];
+  photos: { id: string; url: string; thumbUrl: string; width: number | null; height: number | null; takenAt: string | null; name: string; size: number }[];
   nextCursor: string | null;
 }
 
@@ -107,6 +107,9 @@ export interface MatchPhotoDto {
   height: number | null;
   score: number;
   takenAt: string | null;
+  /** Original file name and size in bytes, for the guest list view. */
+  name: string;
+  size: number;
 }
 
 export interface MatchDto {

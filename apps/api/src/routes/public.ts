@@ -148,6 +148,8 @@ export const publicRoutes = new Hono<AppEnv>()
           width: p.width,
           height: p.height,
           takenAt: p.takenAt?.toISOString() ?? null,
+          name: p.originalName,
+          size: p.size,
         })),
       ),
     };
@@ -194,6 +196,8 @@ export const publicRoutes = new Hono<AppEnv>()
           height: photo.height,
           score,
           takenAt: photo.takenAt?.toISOString() ?? null,
+          name: photo.originalName,
+          size: photo.size,
         })),
       ),
     };

@@ -409,7 +409,12 @@
     },
     "orBrowse": "Keine Lust auf ein Selfie?",
     "browseAll_one": "Alle {{count, number}} Fotos ansehen",
-    "browseAll_other": "Alle {{count, number}} Fotos ansehen"
+    "browseAll_other": "Alle {{count, number}} Fotos ansehen",
+    "view": {
+      "label": "Ansicht",
+      "grid": "Raster",
+      "list": "Liste"
+    }
   },
   "errors": {
     "WORKER_STARTING": "Die Gesichtserkennung startet gerade, versuch es in einer Minute noch einmal.",
