@@ -56,10 +56,8 @@ export async function runImport(payload: { importId: string }) {
     data: {
       status: "DONE",
       finishedAt: new Date(),
-      error:
-        after.skipped > 0 && remaining <= 0
-          ? `Stopped at the plan limit of ${limit} photos per album.`
-          : after.error,
+      // A code the webapp translates (and offers an upgrade with): the photos that fit were imported.
+      error: after.skipped > 0 && remaining <= 0 ? `PHOTO_LIMIT_REACHED:${limit}` : after.error,
     },
   });
 }

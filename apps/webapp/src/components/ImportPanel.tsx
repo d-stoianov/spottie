@@ -11,9 +11,11 @@ import { formatBytes, usePhotoUpload } from "@/lib/upload";
 import { filesFromDrop } from "./Uploader";
 import { api, putWithProgress } from "@/lib/api";
 import { connectGoogle, DRIVE_SCOPE, PHOTOS_PICKER_SCOPE } from "@/lib/auth";
-import { useImports } from "@/lib/queries";
+import { useAlbum, useImports } from "@/lib/queries";
+import { fmt } from "@/i18n";
+import { Link } from "react-router";
 import { ButtonLink, Button, Card, CardHeader, ErrorNote, Input } from "./ui";
-import { PHOTO_FILE_ACCEPT } from "@spottie/shared";
+import { PHOTO_FILE_ACCEPT, PLAN_LIMITS, PLAN_PRICING } from "@spottie/shared";
 
 type Tab = "drive" | "gphotos" | "dropbox" | "icloud" | "zip" | "links";
 
@@ -100,13 +102,13 @@ export function ImportPanel({ albumId, me }: { albumId: string; me: MeDto }) {
       {tab === "gphotos" && <GooglePhotosImport albumId={albumId} me={me} onDone={refresh} />}
       {tab === "dropbox" && <DropboxImport albumId={albumId} onDone={refresh} />}
       {tab === "icloud" && <ApplePhotosImport albumId={albumId} onDone={refresh} />}
-      {tab === "zip" && <ZipImport albumId={albumId} onDone={refresh} />}
+      {tab === "zip" && <ZipImport albumId={albumId} me={me} onDone={refresh} />}
       {tab === "links" && <LinksImport albumId={albumId} onDone={refresh} />}
       </div>
       {imports && imports.length > 0 && (
         <ul className="mt-5 divide-y divide-line border-t border-line">
           {imports.slice(0, 5).map((i) => (
-            <ImportRow key={i.id} imp={i} />
+            <ImportRow key={i.id} imp={i} tier={me.tier} />
           ))}
         </ul>
       )}
@@ -114,8 +116,10 @@ export function ImportPanel({ albumId, me }: { albumId: string; me: MeDto }) {
   );
 }
 
-function ImportRow({ imp }: { imp: ImportDto }) {
+function ImportRow({ imp, tier }: { imp: ImportDto; tier: MeDto["tier"] }) {
   const { t } = useTranslation();
+  // The album was full: what fit was imported, the rest skipped (PHOTO_LIMIT_REACHED:<limit> from the API).
+  const limitHit = imp.error?.startsWith("PHOTO_LIMIT_REACHED:") ? imp.error.split(":")[1] : null;
   const running = imp.status === "QUEUED" || imp.status === "RUNNING";
   const done = imp.imported + imp.skipped + imp.failed;
   return (
@@ -139,8 +143,18 @@ function ImportRow({ imp }: { imp: ImportDto }) {
               ]
                 .filter(Boolean)
                 .join(" · ")}
-          {imp.error ? ` · ${imp.error}` : ""}
+          {imp.error && !limitHit ? ` · ${imp.error}` : ""}
         </p>
+        {limitHit && (
+          <p className="mt-0.5 text-xs text-danger">
+            {t("imports.limitReached", { count: imp.skipped, limit: fmt.n(Number(limitHit)) })}{" "}
+            {tier !== "PRO" && (
+              <Link to="/settings?upgrade=pro" className="font-medium underline">
+                {t("imports.upgradeForMore")}
+              </Link>
+            )}
+          </p>
+        )}
       </div>
       {running && imp.total > 0 && <span className="tabular-nums text-xs text-muted">{Math.round((done / imp.total) * 100)}%</span>}
     </li>
@@ -189,8 +203,10 @@ function DriveImport({ albumId, me, onDone }: { albumId: string; me: MeDto; onDo
   );
 }
 
-function ZipImport({ albumId, onDone }: { albumId: string; onDone: () => void }) {
+function ZipImport({ albumId, me, onDone }: { albumId: string; me: MeDto; onDone: () => void }) {
   const { t } = useTranslation();
+  const { data: album } = useAlbum(albumId);
+  const room = album ? Math.max(0, me.limits.photosPerAlbum - (album.stats.total - album.stats.duplicates)) : null;
   const input = useRef<HTMLInputElement>(null);
   const [pct, setPct] = useState<number | null>(null);
   const run = useMutation({
@@ -209,6 +225,20 @@ function ZipImport({ albumId, onDone }: { albumId: string; onDone: () => void })
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted">{t("imports.zipHelp")}</p>
+      {room !== null && (
+        <p className="text-sm text-muted">
+          {t("imports.zipRoom", { count: room })}{" "}
+          {me.tier === "PRO" ? (
+            <a href="mailto:support@spottie.co?subject=spottie%20extra%20storage" className="font-medium text-ink underline">
+              {t("imports.moreSpace", { price: fmt.eur(PLAN_PRICING.EXTRA_STORAGE.eurPerMonth) })}
+            </a>
+          ) : (
+            <Link to="/settings?upgrade=pro" className="font-medium text-ink underline">
+              {t("imports.upgradeForLimit", { limit: fmt.n(PLAN_LIMITS.PRO.photosPerAlbum) })}
+            </Link>
+          )}
+        </p>
+      )}
       <input ref={input} type="file" accept=".zip,application/zip" hidden onChange={(e) => e.target.files?.[0] && run.mutate(e.target.files[0])} />
       <ErrorNote error={run.error} />
       <Button variant="secondary" loading={run.isPending} onClick={() => input.current?.click()}>

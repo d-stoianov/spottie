@@ -158,7 +158,14 @@
     "appleMacHelp": "On a Mac, open the Photos app, select the photos and drag them onto this box (iCloud Photos included). Or choose files from a folder.",
     "appleChoose": "Choose photos",
     "icloudLinkToggle": "Have an iCloud shared album link?",
-    "dropboxChoose": "Choose from Dropbox"
+    "dropboxChoose": "Choose from Dropbox",
+    "zipRoom_one": "This album has room for {{count, number}} more photo on your plan; if the zip holds more, we import what fits and tell you what was left out.",
+    "zipRoom_other": "This album has room for {{count, number}} more photos on your plan; if the zip holds more, we import what fits and tell you what was left out.",
+    "upgradeForLimit": "Upgrade to Pro for up to {{limit}} per album.",
+    "moreSpace": "Need more? Extra storage is {{price}}/month per 100 GB; write to us.",
+    "limitReached_one": "Album full: {{count, number}} photo didn't fit (plan limit {{limit}}).",
+    "limitReached_other": "Album full: {{count, number}} photos didn't fit (plan limit {{limit}}).",
+    "upgradeForMore": "Upgrade to Pro"
   },
   "library": {
     "all": "All photos",
@@ -353,7 +360,7 @@
     "createTitle": "Create your account",
     "welcomeBack": "Welcome back",
     "demoMoves": "Your demo album will move to your new account.",
-    "freePitch": "Free: 3 albums, 500 photos each, bulk imports.",
+    "freePitch": "Free: 3 albums, 100 photos each, bulk imports.",
     "signInHint": "Sign in to manage your albums.",
     "google": "Continue with Google",
     "or": "or",

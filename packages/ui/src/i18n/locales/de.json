@@ -158,7 +158,14 @@
     "appleMacHelp": "Auf dem Mac: Öffne die Fotos-App, wähle die Fotos aus und zieh sie in diesen Rahmen (iCloud-Fotos inklusive). Oder wähle Dateien aus einem Ordner.",
     "appleChoose": "Fotos auswählen",
     "icloudLinkToggle": "Hast du einen Link zu einem geteilten iCloud-Album?",
-    "dropboxChoose": "Aus Dropbox auswählen"
+    "dropboxChoose": "Aus Dropbox auswählen",
+    "zipRoom_one": "In diesem Album ist mit deinem Tarif noch Platz für {{count, number}} Foto; enthält die Zip-Datei mehr, importieren wir, was passt, und sagen dir, was fehlt.",
+    "zipRoom_other": "In diesem Album ist mit deinem Tarif noch Platz für {{count, number}} Fotos; enthält die Zip-Datei mehr, importieren wir, was passt, und sagen dir, was fehlt.",
+    "upgradeForLimit": "Mit Pro bis zu {{limit}} pro Album.",
+    "moreSpace": "Mehr nötig? Zusätzlicher Speicher kostet {{price}}/Monat pro 100 GB; schreib uns.",
+    "limitReached_one": "Album voll: {{count, number}} Foto hat nicht mehr gepasst (Tariflimit {{limit}}).",
+    "limitReached_other": "Album voll: {{count, number}} Fotos haben nicht mehr gepasst (Tariflimit {{limit}}).",
+    "upgradeForMore": "Auf Pro upgraden"
   },
   "library": {
     "all": "Alle Fotos",
@@ -353,7 +360,7 @@
     "createTitle": "Konto erstellen",
     "welcomeBack": "Willkommen zurück",
     "demoMoves": "Dein Demo-Album zieht in dein neues Konto um.",
-    "freePitch": "Kostenlos: 3 Alben, je 500 Fotos, Massenimporte.",
+    "freePitch": "Kostenlos: 3 Alben, je 100 Fotos, Massenimporte.",
     "signInHint": "Melde dich an, um deine Alben zu verwalten.",
     "google": "Weiter mit Google",
     "or": "oder",

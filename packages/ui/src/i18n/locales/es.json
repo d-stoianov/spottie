@@ -165,7 +165,16 @@
     "appleMacHelp": "En un Mac, abre la app Fotos, selecciona las fotos y arrástralas a este recuadro (Fotos de iCloud incluidas). O elige archivos de una carpeta.",
     "appleChoose": "Elegir fotos",
     "icloudLinkToggle": "¿Tienes un enlace de un álbum compartido de iCloud?",
-    "dropboxChoose": "Elegir de Dropbox"
+    "dropboxChoose": "Elegir de Dropbox",
+    "zipRoom_one": "Este álbum tiene espacio para {{count, number}} foto más en tu plan; si el zip trae más, importamos lo que cabe y te decimos qué quedó fuera.",
+    "zipRoom_other": "Este álbum tiene espacio para {{count, number}} fotos más en tu plan; si el zip trae más, importamos lo que cabe y te decimos qué quedó fuera.",
+    "upgradeForLimit": "Pásate a Pro para hasta {{limit}} por álbum.",
+    "moreSpace": "¿Necesitas más? El almacenamiento extra cuesta {{price}}/mes por 100 GB; escríbenos.",
+    "limitReached_one": "Álbum lleno: {{count, number}} foto no cupo (límite del plan {{limit}}).",
+    "limitReached_other": "Álbum lleno: {{count, number}} fotos no cupieron (límite del plan {{limit}}).",
+    "upgradeForMore": "Pasar a Pro",
+    "zipRoom_many": "Este álbum tiene espacio para {{count, number}} fotos más en tu plan; si el zip trae más, importamos lo que cabe y te decimos qué quedó fuera.",
+    "limitReached_many": "Álbum lleno: {{count, number}} fotos no cupieron (límite del plan {{limit}})."
   },
   "library": {
     "all": "Todas las fotos",
@@ -370,7 +379,7 @@
     "createTitle": "Crea tu cuenta",
     "welcomeBack": "Hola de nuevo",
     "demoMoves": "Tu álbum demo pasará a tu nueva cuenta.",
-    "freePitch": "Gratis: 3 álbumes, 500 fotos cada uno, importaciones masivas.",
+    "freePitch": "Gratis: 3 álbumes, 100 fotos cada uno, importaciones masivas.",
     "signInHint": "Inicia sesión para gestionar tus álbumes.",
     "google": "Continuar con Google",
     "or": "o",

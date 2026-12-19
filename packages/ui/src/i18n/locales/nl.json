@@ -158,7 +158,14 @@
     "appleMacHelp": "Op een Mac: open de Foto's-app, selecteer de foto's en sleep ze naar dit vak (inclusief iCloud-foto's). Of kies bestanden uit een map.",
     "appleChoose": "Foto's kiezen",
     "icloudLinkToggle": "Heb je een link naar een gedeeld iCloud-album?",
-    "dropboxChoose": "Kiezen uit Dropbox"
+    "dropboxChoose": "Kiezen uit Dropbox",
+    "zipRoom_one": "Dit album heeft op je abonnement nog ruimte voor {{count, number}} foto; staat er meer in de zip, dan importeren we wat past en laten we zien wat niet paste.",
+    "zipRoom_other": "Dit album heeft op je abonnement nog ruimte voor {{count, number}} foto's; staat er meer in de zip, dan importeren we wat past en laten we zien wat niet paste.",
+    "upgradeForLimit": "Upgrade naar Pro voor tot {{limit}} per album.",
+    "moreSpace": "Meer nodig? Extra opslag kost {{price}}/maand per 100 GB; mail ons.",
+    "limitReached_one": "Album vol: {{count, number}} foto paste niet meer (limiet {{limit}}).",
+    "limitReached_other": "Album vol: {{count, number}} foto's pasten niet meer (limiet {{limit}}).",
+    "upgradeForMore": "Upgrade naar Pro"
   },
   "library": {
     "all": "Alle foto's",
@@ -353,7 +360,7 @@
     "createTitle": "Maak je account",
     "welcomeBack": "Welkom terug",
     "demoMoves": "Je demo-album verhuist naar je nieuwe account.",
-    "freePitch": "Gratis: 3 albums, elk 500 foto's, bulkimports.",
+    "freePitch": "Gratis: 3 albums, elk 100 foto's, bulkimports.",
     "signInHint": "Log in om je albums te beheren.",
     "google": "Doorgaan met Google",
     "or": "of",
