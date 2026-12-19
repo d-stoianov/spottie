@@ -20,6 +20,7 @@ import { albumDto, photoDto } from "../lib/serialize";
 import { deleteKeys, deletePrefix, extFor, head, keys, presignPut, putObject } from "../lib/storage";
 import { requireUser, type AppEnv } from "./context";
 import { parse } from "./validate";
+import { variantKey } from "../lib/variants";
 
 const slugId = customAlphabet("abcdefghijkmnpqrstuvwxyz23456789", 10);
 
@@ -172,7 +173,9 @@ export const albums = new Hono<AppEnv>()
     const ids = Array.isArray(body.photoIds) ? body.photoIds.filter((x): x is string => typeof x === "string").slice(0, 5000) : [];
     if (!ids.length) throw new HTTPException(400, { message: "No photos selected" });
     const photos = await prisma.photo.findMany({ where: { albumId: album.id, id: { in: ids } }, select: { id: true, storageKey: true, thumbKey: true } });
-    await deleteKeys(photos.flatMap((p) => [p.storageKey, p.thumbKey]).filter((k): k is string => Boolean(k)));
+    await deleteKeys(
+      photos.flatMap((p) => [p.storageKey, p.thumbKey, variantKey({ albumId: album.id, id: p.id }, "s"), variantKey({ albumId: album.id, id: p.id }, "l")]).filter((k): k is string => Boolean(k)),
+    );
     await prisma.photo.deleteMany({ where: { albumId: album.id, id: { in: photos.map((p) => p.id) } } });
     if (album.coverPhotoId && photos.some((p) => p.id === album.coverPhotoId)) {
       await prisma.album.update({ where: { id: album.id }, data: { coverPhotoId: null } });
@@ -184,7 +187,7 @@ export const albums = new Hono<AppEnv>()
     const album = await ownedAlbum(requireUser(c), c.req.param("id"));
     const photo = await prisma.photo.findFirst({ where: { id: c.req.param("photoId"), albumId: album.id } });
     if (!photo) throw new HTTPException(404, { message: "Photo not found" });
-    await deleteKeys([photo.storageKey, photo.thumbKey].filter((k): k is string => Boolean(k)));
+    await deleteKeys([photo.storageKey, photo.thumbKey, variantKey(photo, "s"), variantKey(photo, "l")].filter((k): k is string => Boolean(k)));
     await prisma.photo.delete({ where: { id: photo.id } });
     if (album.coverPhotoId === photo.id) await prisma.album.update({ where: { id: album.id }, data: { coverPhotoId: null } });
     return c.body(null, 204);

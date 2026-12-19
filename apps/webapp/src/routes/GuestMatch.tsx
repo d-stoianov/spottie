@@ -6,7 +6,6 @@ import { Link, useParams } from "react-router";
 import type { MatchDto, PublicAlbumDto, PublicPhotosDto } from "@spottie/shared";
 import { LanguageSwitcher } from "@spottie/ui";
 import { FadeImg } from "@/components/FadeImg";
-import { JustifiedGrid } from "@/components/JustifiedGrid";
 import { Lightbox } from "@/components/Lightbox";
 import { Logo, Mark, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -46,6 +45,17 @@ export function GuestMatch() {
   const everyone = useMemo(() => all.data?.pages.flatMap((p) => p.photos) ?? [], [all.data]);
   const photos: GuestPhoto[] = showAll ? everyone : mine;
   const [open, setOpen] = useState<number | null>(null);
+  // Display sizes from the API (s: grid tile, l: viewer), never the multi-megabyte original.
+  const img = (id: string, size: "s" | "l") => `${API_URL}/api/public/photos/${id}/img?size=${size}${matchId ? `&m=${matchId}` : ""}`;
+
+  // Viewer: warm the neighbours' large images so swiping feels instant.
+  useEffect(() => {
+    if (open === null) return;
+    for (const i of [open - 1, open + 1, open + 2]) {
+      const p = photos[i];
+      if (p) new Image().src = img(p.id, "l");
+    }
+  }, [open, photos]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Load the next page of "All photos" when the end of the grid scrolls into view.
   const sentinel = useRef<HTMLDivElement>(null);
@@ -139,19 +149,19 @@ export function GuestMatch() {
           </div>
         ) : (
           <>
-            <JustifiedGrid
-              items={photos}
-              rowHeight={240}
-              render={(p, i) => (
+            {/* A dense grid of small squares (hundreds of photos stay light); tap one for the viewer. */}
+            <div className="grid grid-cols-3 gap-1 px-1 sm:grid-cols-4 sm:gap-1.5 sm:px-4 md:grid-cols-6 lg:grid-cols-8">
+              {photos.map((p, i) => (
                 <button
+                  key={p.id}
                   onClick={() => setOpen(i)}
-                  className="focus-ring group absolute inset-0 overflow-hidden rounded-md bg-night-2"
+                  className="focus-ring group relative aspect-square overflow-hidden rounded-[4px] bg-night-2 [content-visibility:auto] [contain-intrinsic-size:160px]"
                   aria-label={t("library.counter", { n: i + 1, total: photos.length })}
                 >
-                  <FadeImg src={p.thumbUrl} alt="" loading="lazy" className="size-full object-cover duration-500 group-hover:scale-[1.03]" />
+                  <FadeImg src={img(p.id, "s")} alt="" loading="lazy" decoding="async" className="size-full object-cover duration-300 group-hover:scale-[1.04]" />
                 </button>
-              )}
-            />
+              ))}
+            </div>
             {showAll && <div ref={sentinel} className="grid h-16 place-items-center">{all.isFetchingNextPage && <Spinner />}</div>}
           </>
         )}
@@ -164,13 +174,11 @@ export function GuestMatch() {
 
       {open !== null && (
         <Lightbox
-          items={photos.map((p) => ({ ...p, src: p.url, thumb: p.thumbUrl }))}
+          items={photos.map((p) => ({ ...p, src: img(p.id, "l"), thumb: img(p.id, "s") }))}
           index={open}
           onIndex={setOpen}
           onClose={() => setOpen(null)}
-          renderPhoto={(p) => (
-            <img src={p.thumbUrl} srcSet={`${p.url} 2x`} alt="" className="max-h-full max-w-full select-none object-contain" draggable={false} />
-          )}
+          renderPhoto={(p) => <ProgressivePhoto key={p.id} placeholder={p.thumbUrl} src={img(p.id, "l")} />}
           actions={(p) => (
             <a href={`${API_URL}/api/public/photos/${p.id}/download${showAll ? "" : `?m=${matchId}`}`} className="btn btn-sm btn-white">
               <Download className="size-3.5" /> {t("common.download")}
@@ -181,3 +189,21 @@ export function GuestMatch() {
     </div>
   );
 }
+
+/** Shows the 800px thumbnail at once, then swaps in the 2048px version when it has loaded. */
+function ProgressivePhoto({ placeholder, src }: { placeholder: string; src: string }) {
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <span className="relative grid max-h-full max-w-full place-items-center">
+      <img src={placeholder} alt="" className="max-h-full max-w-full select-none object-contain" draggable={false} />
+      <img
+        src={src}
+        alt=""
+        onLoad={() => setLoaded(true)}
+        className={`absolute inset-0 m-auto max-h-full max-w-full select-none object-contain transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
+        draggable={false}
+      />
+    </span>
+  );
+}
+

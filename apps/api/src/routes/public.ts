@@ -12,6 +12,7 @@ import { googleEnabled } from "../env";
 import { embedSelfie, findMatches } from "../lib/match";
 import { albumOgImage, albumPreview } from "../lib/og";
 import { getStream, presignGet } from "../lib/storage";
+import { ensureVariant, type VariantSize } from "../lib/variants";
 import type { AppEnv } from "./context";
 
 async function publicAlbum(slug: string) {
@@ -68,6 +69,22 @@ async function loadMatch(id: string) {
   const photos = await prisma.photo.findMany({ where: { id: { in: results.map((r) => r.photoId) }, status: "READY" } });
   const byId = new Map(photos.map((p) => [p.id, p]));
   return { match, ranked: results.flatMap((r) => (byId.has(r.photoId) ? [{ ...r, photo: byId.get(r.photoId)! }] : [])) };
+}
+
+/**
+ * A photo a guest may see: processed, in a public album, and either in the guest's own results
+ * (?m=matchId) or in an album whose creator lets guests browse everything. Else 404.
+ */
+async function guestPhoto(id: string, matchId: string | undefined) {
+  const photo = /^[0-9a-f-]{36}$/i.test(id) ? await prisma.photo.findUnique({ where: { id }, include: { album: true } }) : null;
+  if (!photo || !photo.album.isPublic || !["READY", "NO_FACES"].includes(photo.status)) throw new HTTPException(404, { message: "Photo not found" });
+  let allowed = photo.album.guestBrowse;
+  if (!allowed && matchId) {
+    const match = await prisma.matchSession.findUnique({ where: { id: matchId } });
+    allowed = !!match && match.albumId === photo.albumId && (match.results as { photoId: string }[]).some((r) => r.photoId === photo.id);
+  }
+  if (!allowed) throw new HTTPException(404, { message: "Photo not found" });
+  return photo;
 }
 
 export const publicRoutes = new Hono<AppEnv>()
@@ -192,16 +209,17 @@ export const publicRoutes = new Hono<AppEnv>()
   // One photo, counted, then on to storage. Allowed for a photo in the guest's own results (?m=matchId),
   // or any photo when the album's creator lets guests browse everything.
   .get("/photos/:id/download", async (c) => {
-    const id = c.req.param("id");
-    const photo = /^[0-9a-f-]{36}$/i.test(id) ? await prisma.photo.findUnique({ where: { id }, include: { album: true } }) : null;
-    if (!photo || !photo.album.isPublic || !["READY", "NO_FACES"].includes(photo.status)) throw new HTTPException(404, { message: "Photo not found" });
-    let allowed = photo.album.guestBrowse;
-    const matchId = c.req.query("m");
-    if (!allowed && matchId) {
-      const match = await prisma.matchSession.findUnique({ where: { id: matchId } });
-      allowed = !!match && match.albumId === photo.albumId && (match.results as { photoId: string }[]).some((r) => r.photoId === photo.id);
-    }
-    if (!allowed) throw new HTTPException(404, { message: "Photo not found" });
+    const photo = await guestPhoto(c.req.param("id"), c.req.query("m"));
     void countDownloads(photo.albumId, 1);
     return c.redirect(await presignGet(photo.storageKey, { downloadName: photo.originalName }), 302);
+  })
+
+  // Display sizes for the guest gallery (s: grid tile, l: viewer), same access rules as download.
+  // Made on first request and stored; the redirect is cacheable for most of the signed URL's hour.
+  .get("/photos/:id/img", async (c) => {
+    const size: VariantSize = c.req.query("size") === "l" ? "l" : "s";
+    const photo = await guestPhoto(c.req.param("id"), c.req.query("m"));
+    const url = await presignGet(await ensureVariant(photo, size));
+    c.header("Cache-Control", "private, max-age=3000");
+    return c.redirect(url, 302);
   });
