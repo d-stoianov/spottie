@@ -14,7 +14,7 @@ export const OG_H = 630;
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const apiUrl = () => (env.BETTER_AUTH_URL ?? "").replace(/\/$/, "");
-const landingOg = () => `${(env.LANDING_URL ?? "https://spottie.co").replace(/\/$/, "")}/og-image.png`;
+const landingOg = () => `${(env.LANDING_URL ?? "https://spottie.co").replace(/\/$/, "")}/og-image.jpg`;
 
 export function ogHtml(o: { url: string; title: string; description: string; image: string; imageAlt: string }) {
   return `<!doctype html>

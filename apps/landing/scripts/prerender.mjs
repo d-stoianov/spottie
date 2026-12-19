@@ -50,16 +50,16 @@ for (const lng of languages) {
     <meta property="og:url" content="${url(lng)}" />
     <meta property="og:title" content="${attr(page.title)}" />
     <meta property="og:description" content="${attr(page.description)}" />
-    <meta property="og:image" content="${SITE}/og-image.png" />
-    <meta property="og:image:width" content="2400" />
-    <meta property="og:image:height" content="1260" />
+    <meta property="og:image" content="${SITE}/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="${attr(page.title)}" />
     <meta property="og:locale" content="${OG_LOCALE[lng]}" />
     ${languages.filter((l) => l !== lng).map((l) => `<meta property="og:locale:alternate" content="${OG_LOCALE[l]}" />`).join("\n    ")}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${attr(page.title)}" />
     <meta name="twitter:description" content="${attr(page.description)}" />
-    <meta name="twitter:image" content="${SITE}/og-image.png" />
+    <meta name="twitter:image" content="${SITE}/og-image.jpg" />
     <script type="application/ld+json">${json(structured)}</script>`;
 
   const html = template
@@ -83,7 +83,7 @@ for (const doc of legalDocs) {
     <meta property="og:url" content="${SITE}/${doc}" />
     <meta property="og:title" content="${attr(page.title)}" />
     <meta property="og:description" content="${attr(page.description)}" />
-    <meta property="og:image" content="${SITE}/og-image.png" />
+    <meta property="og:image" content="${SITE}/og-image.jpg" />
     <meta name="twitter:card" content="summary_large_image" />`;
   const html = template
     .replace(/<html lang="[^"]*"/, `<html lang="en"`)
