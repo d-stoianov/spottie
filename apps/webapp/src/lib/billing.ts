@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { api } from "./api";
 
-/** Contact fallback while Stripe isn't configured on the API (me.billing.enabled is false). */
+/** Contact fallback while Polar isn't configured on the API (me.billing.enabled is false). */
 export const PRO_MAILTO = "mailto:support@spottie.co?subject=spottie%20Pro";
 
-/** Start Stripe Checkout for Pro, or open the billing portal. Both redirect to Stripe. */
+/** Start Polar Checkout for Pro, or open the customer portal. Both redirect to Polar. */
 export function useBilling() {
   const [busy, setBusy] = useState<"checkout" | "portal" | null>(null);
   const [error, setError] = useState<unknown>(null);

@@ -74,8 +74,8 @@ export const LEGAL: Record<LegalDoc, { title: string; description: string; intro
               guest can return to their photos; it is not linked to the guest’s name or email.
             </li>
             <li>
-              <strong>Payments:</strong> handled by Stripe. We receive and store your plan, subscription status, renewal date and Stripe customer ID;
-              card details go directly to Stripe and never reach us.
+              <strong>Payments:</strong> handled by Polar (polar.sh), our reseller and merchant of record. We receive and store your plan,
+              subscription status and renewal date; card and billing details go directly to Polar and never reach us.
             </li>
             <li>
               <strong>Emails:</strong> confirmation codes and service emails are sent from noreply@spottie.co through Resend, which processes your
@@ -147,7 +147,7 @@ export const LEGAL: Record<LegalDoc, { title: string; description: string; intro
                 <strong>Resend</strong>: sending emails (EU region).
               </li>
               <li>
-                <strong>Stripe</strong>: payments and subscription billing.
+                <strong>Polar</strong>: payments, subscription billing, invoices and sales tax, as merchant of record.
               </li>
               <li>
                 <strong>PostHog</strong>: product analytics and session recordings (EU cloud).
@@ -290,7 +290,8 @@ export const LEGAL: Record<LegalDoc, { title: string; description: string; intro
               storage costs {eur(PLAN_PRICING.EXTRA_STORAGE.eurPerMonth)} per month per {PLAN_PRICING.EXTRA_STORAGE.storageGb} GB.
             </li>
             <li>
-              Prices are in euros; VAT is added where it applies. Subscriptions are billed monthly in advance through Stripe and renew automatically
+              Prices are in euros; VAT is added where it applies. Orders are processed by our reseller Polar (polar.sh), the merchant of record,
+              which issues your invoices and handles payment and sales tax. Subscriptions are billed monthly in advance and renew automatically
               until you cancel. You can cancel any time in Settings; Pro then stays active until the end of the paid month. Payments already made are
               not refunded except where the law requires.
             </li>

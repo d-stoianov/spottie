@@ -650,7 +650,7 @@
     "manualPro": "Pro is active on your account.",
     "ended": "Your Pro subscription has ended.",
     "none": "You're on the Free plan. Upgrade any time; cancel any time.",
-    "detailsHint": "Card, invoices and billing details (company, address, VAT ID) are handled securely by Stripe."
+    "detailsHint": "Card, invoices and billing details (company, address, VAT ID) are handled securely by Polar, our payment partner."
   },
   "quickImport": {
     "button": "Import",

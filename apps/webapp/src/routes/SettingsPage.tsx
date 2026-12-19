@@ -25,9 +25,9 @@ export function SettingsPage() {
   const returned = params.get("billing");
   const autoUpgrade = useRef(false);
 
-  // Back from Stripe Checkout: the webhook flips the plan within seconds, so refresh until it shows.
+  // Back from Polar Checkout (Pro or extra storage): the webhook lands within seconds, so refresh until it shows.
   useEffect(() => {
-    if (returned !== "success") return;
+    if (returned !== "success" && returned !== "storage") return;
     const timer = setInterval(() => qc.invalidateQueries({ queryKey: ["me"] }), 2000);
     const stop = setTimeout(() => clearInterval(timer), 30_000);
     return () => (clearInterval(timer), clearTimeout(stop));
@@ -160,7 +160,7 @@ export function SettingsPage() {
   );
 }
 
-/** Subscription status, renewal, and Stripe's portal for card, invoices and billing details (address, VAT ID). */
+/** Subscription status, renewal, and Polar's portal for card, invoices and billing details (address, VAT ID). */
 function BillingCard({ me, billing }: { me: MeDto; billing: ReturnType<typeof useBilling> }) {
   const { t } = useTranslation();
   const { status, periodEnd, cancelAtPeriodEnd, hasAccount } = me.billing;

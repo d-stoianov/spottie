@@ -29,6 +29,9 @@ importers:
       '@hono/node-server':
         specifier: ^2.1.13
         version: 2.1.13(hono@5.0.3)
+      '@polar-sh/sdk':
+        specifier: ^1.9.0
+        version: 1.9.0
       '@prisma/adapter-pg':
         specifier: ^7.10.1
         version: 7.10.1
@@ -59,9 +62,6 @@ importers:
       sharp:
         specifier: ^0.35.6
         version: 0.35.6(@types/node@24.19.5)
-      stripe:
-        specifier: ^23.4.0
-        version: 23.4.0(@types/node@24.19.5)
       yauzl:
         specifier: ^3.2.0
         version: 3.4.0
@@ -953,6 +953,39 @@ packages:
   '@pkgjs/parseargs@0.11.0':
     resolution: {integrity: sha512-+1VkjdD0QBLPodGrJUeqarH8VAIvQODIbwh9XpP5Syisf7YoQgsJKPNFoqqLQlu+VQ/tVSshMR6loPMn8U+dPg==}
     engines: {node: '>=14'}
+
+  '@polar-sh/sdk@1.9.0':
+    resolution: {integrity: sha512-XOxzqTlVRM2yV7/6Ptw4KRdOasyxjnBlshQNijST/D9MwmvJpxgSxTifu3yJCuM6L9WCnJpeP7AFZDByIrA05A==}
+    engines: {node: '>=24'}
+    peerDependencies:
+      '@aws-sdk/client-sts': ^3.1185.0
+      '@opentelemetry/api': ^1.9.1
+      '@opentelemetry/otlp-transformer': ^0.223.0
+      '@opentelemetry/resources': ^2.12.0
+      '@opentelemetry/sdk-metrics': ^2.12.0
+      '@opentelemetry/sdk-trace': ^2.12.0
+      '@vercel/oidc': ^5.0.1 || ^6.0.0
+      google-auth-library: ^11.3.4
+      ioredis: ^5.11.0
+    peerDependenciesMeta:
+      '@aws-sdk/client-sts':
+        optional: true
+      '@opentelemetry/api':
+        optional: true
+      '@opentelemetry/otlp-transformer':
+        optional: true
+      '@opentelemetry/resources':
+        optional: true
+      '@opentelemetry/sdk-metrics':
+        optional: true
+      '@opentelemetry/sdk-trace':
+        optional: true
+      '@vercel/oidc':
+        optional: true
+      google-auth-library:
+        optional: true
+      ioredis:
+        optional: true
 
   '@posthog/browser-common@0.16.14':
     resolution: {integrity: sha512-KbeWgQ8TZ8WoLuLFR4hC65T9amcW/YnvlNhm3RQpbs9jbrXIbnmemUBGRhQOrCAhyKlBJluTk+c+rCDnlhnlbA==}
@@ -2803,15 +2836,6 @@ packages:
     resolution: {integrity: sha512-yDPMNjp4WyfYBkHnjIRLfca1i6KMyGCtsVgoKe/z1+6vukgaENdgGBZt+ZmKPc4gavvEZ5OgHfHdrazhgNyG7w==}
     engines: {node: '>=12'}
 
-  stripe@23.4.0:
-    resolution: {integrity: sha512-9TCSxe0M1pQheiq1CwF0at7AOLZn3FWQma5KOk3k239jNZRMbknTsMeNPQO2xCxXEzDAoYn9LNznScfroZq91A==}
-    engines: {node: '>=20'}
-    peerDependencies:
-      '@types/node': '>=20'
-    peerDependenciesMeta:
-      '@types/node':
-        optional: true
-
   sucrase@3.35.1:
     resolution: {integrity: sha512-DhuTmvZWux4H1UOnWMB3sk0sbaCVOoQZjv8u1rDoTV0HTdGem9hkAZtl4JZy8P2z4Bg0nT+YMeOFyVr4zcG5Tw==}
     engines: {node: '>=16 || 14 >=14.17'}
@@ -3581,6 +3605,8 @@ snapshots:
 
   '@pkgjs/parseargs@0.11.0':
     optional: true
+
+  '@polar-sh/sdk@1.9.0': {}
 
   '@posthog/browser-common@0.16.14':
     dependencies:
@@ -5334,10 +5360,6 @@ snapshots:
   strip-ansi@7.2.0:
     dependencies:
       ansi-regex: 6.6.0
-
-  stripe@23.4.0(@types/node@24.19.5):
-    optionalDependencies:
-      '@types/node': 24.19.5
 
   sucrase@3.35.1:
     dependencies:

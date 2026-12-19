@@ -676,7 +676,7 @@
     "manualPro": "Pro está activo en tu cuenta.",
     "ended": "Tu suscripción Pro ha terminado.",
     "none": "Estás en el plan gratuito. Mejora cuando quieras y cancela cuando quieras.",
-    "detailsHint": "Stripe gestiona de forma segura la tarjeta, las facturas y los datos de facturación (empresa, dirección, NIF/IVA)."
+    "detailsHint": "Polar, nuestro socio de pagos, gestiona de forma segura la tarjeta, las facturas y los datos de facturación (empresa, dirección, NIF/IVA)."
   },
   "quickImport": {
     "button": "Importar",

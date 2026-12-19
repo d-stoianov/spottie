@@ -153,17 +153,17 @@ export interface StorageDto {
   extraBlocks: number;
 }
 
-/** Pro subscription state for Settings. `enabled` is false until Stripe is configured on the API. */
+/** Pro subscription state for Settings. `enabled` is false until Polar is configured on the API. */
 export interface BillingDto {
   enabled: boolean;
-  /** Has a Stripe customer, so the billing portal (invoices, card, billing details) is available. */
+  /** Has subscribed through Polar, so the customer portal (invoices, card, billing details) is available. */
   hasAccount: boolean;
-  /** Stripe subscription status (active, past_due, canceled, …), or null if never subscribed. */
+  /** Polar subscription status (active, past_due, canceled, …), or null if never subscribed. */
   status: string | null;
   /** ISO date the current period ends: the renewal date, or when Pro stops if cancelling. */
   periodEnd: string | null;
   cancelAtPeriodEnd: boolean;
-  /** Extra storage can be bought in the app (Stripe has the storage add-on price). */
+  /** Extra storage can be bought in the app (Polar has the storage add-on product). */
   storageAddon: boolean;
 }
 

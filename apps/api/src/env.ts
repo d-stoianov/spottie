@@ -23,15 +23,14 @@ const schema = z.object({
   // We send from noreply@; replies and every "contact us" go to support@.
   EMAIL_FROM: z.string().default("spottie <noreply@spottie.co>"),
   EMAIL_REPLY_TO: z.string().default("spottie support <support@spottie.co>"),
-  // Billing (Stripe). Without the key and price, upgrading falls back to contacting us.
-  STRIPE_SECRET_KEY: z.string().optional(),
-  STRIPE_WEBHOOK_SECRET: z.string().optional(),
-  // The recurring Price of the Pro plan (EUR 29.99/month), e.g. price_123.
-  STRIPE_PRICE_PRO: z.string().optional(),
-  // Recurring price of the storage add-on (EUR 4.99 / month per 100 GB), sold as a quantity on the Pro subscription.
-  STRIPE_PRICE_STORAGE: z.string().optional(),
-  // Let Stripe Tax compute VAT in Checkout (needs Stripe Tax set up in the dashboard).
-  STRIPE_AUTOMATIC_TAX: bool,
+  // Billing through Polar (polar.sh, merchant of record). Without the token and Pro product, upgrading falls back to contacting us.
+  POLAR_ACCESS_TOKEN: z.string().optional(),
+  // "sandbox" for sandbox.polar.sh (its own org, token and products); production otherwise.
+  POLAR_SERVER: z.enum(["production", "sandbox"]).default("production"),
+  POLAR_WEBHOOK_SECRET: z.string().optional(),
+  // Product ids: Pro (EUR 29.99/month) and extra storage (EUR 4.99/month per unit; 1 unit = 100 GB).
+  POLAR_PRODUCT_PRO: z.string().optional(),
+  POLAR_PRODUCT_STORAGE: z.string().optional(),
   // PostHog project key (the same one as VITE_POSTHOG_KEY) for server-side funnel events: sign-ups and payments.
   POSTHOG_KEY: z.string().optional(),
   POSTHOG_HOST: z.string().default("https://eu.i.posthog.com"),

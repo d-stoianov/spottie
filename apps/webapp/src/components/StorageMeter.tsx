@@ -20,7 +20,7 @@ export const isStorageFull = (error: unknown) => error instanceof ApiError && er
 
 /**
  * Photo storage across all albums: used of available, and the way to more. Demo → create an account,
- * Free → Pro (100 GB), Pro → add 100 GB blocks (Stripe add-on; an email to us while it isn't set up).
+ * Free → Pro (100 GB), Pro → add 100 GB blocks (Polar subscription; an email to us while it isn't set up).
  */
 export function StorageMeter({ me, compact = false }: { me: MeDto; compact?: boolean }) {
   const { t } = useTranslation();
@@ -52,8 +52,10 @@ export function MoreStorage({ me }: { me: MeDto }) {
   const block = PLAN_PRICING.EXTRA_STORAGE;
   const price = fmt.eur(block.eurPerMonth);
   const change = useMutation({
-    mutationFn: (blocks: number) => api(`/billing/storage`, { method: "POST", json: { blocks } }),
-    onSuccess: () => {
+    mutationFn: (blocks: number) => api<{ blocks?: number; url?: string }>(`/billing/storage`, { method: "POST", json: { blocks } }),
+    onSuccess: (res) => {
+      // The first block is bought through Polar Checkout; later changes apply straight away.
+      if (res.url) return window.location.assign(res.url);
       setConfirm(false);
       qc.invalidateQueries({ queryKey: ["me"] });
     },

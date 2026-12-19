@@ -14,7 +14,7 @@ import { configureCors, deleteKeys } from "./lib/storage";
 import { sweepAbandonedDemos } from "./lib/demos";
 import { markImportFailed, runImport } from "./imports/runner";
 import { albums } from "./routes/albums";
-import { billing, stripeWebhook } from "./routes/billing";
+import { billing, polarWebhook } from "./routes/billing";
 import { withSession, type AppEnv } from "./routes/context";
 import { imports, recentImports } from "./routes/imports";
 import { me } from "./routes/me";
@@ -33,8 +33,8 @@ app.use("/api/*", jsonEtag);
 app.get("/api/health", (c) => c.json({ ok: true }));
 app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 
-// Stripe calls this server to server: no session, and the raw body must reach the signature check untouched.
-app.post("/api/billing/webhook", stripeWebhook);
+// Polar calls this server to server: no session, and the raw body must reach the signature check untouched.
+app.post("/api/billing/webhook", polarWebhook);
 
 // Local storage driver: signed file URLs (no session); see lib/storage.ts.
 app.route("/api/storage", storageRoutes);

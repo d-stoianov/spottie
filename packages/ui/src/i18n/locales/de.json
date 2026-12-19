@@ -650,7 +650,7 @@
     "manualPro": "Pro ist für dein Konto aktiv.",
     "ended": "Dein Pro-Abo ist beendet.",
     "none": "Du nutzt den kostenlosen Tarif. Jederzeit upgraden, jederzeit kündbar.",
-    "detailsHint": "Karte, Rechnungen und Rechnungsdaten (Firma, Adresse, USt-IdNr.) verwaltet Stripe sicher."
+    "detailsHint": "Karte, Rechnungen und Rechnungsdaten (Firma, Adresse, USt-IdNr.) verwaltet unser Zahlungspartner Polar sicher."
   },
   "quickImport": {
     "button": "Importieren",

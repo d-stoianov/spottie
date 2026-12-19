@@ -81,8 +81,9 @@ iCloud has no public web API: the "iPhone & iCloud" tab opens the system photo p
 | `S3_CONFIGURE_CORS` | ✓ | | apply bucket CORS on boot |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | ✓ | | optional |
 | `RESEND_API_KEY` | ✓ | | Resend API key: sign-up codes and the welcome email. Without it nothing is sent (codes are logged) |
-| `STRIPE_SECRET_KEY`, `STRIPE_PRICE_PRO`, `STRIPE_WEBHOOK_SECRET` | ✓ | | Pro billing (see Billing below). Without them, Upgrade buttons email us instead |
-| `STRIPE_AUTOMATIC_TAX` | ✓ | | `true` once Stripe Tax is set up, so Checkout adds VAT |
+| `POLAR_ACCESS_TOKEN`, `POLAR_PRODUCT_PRO`, `POLAR_WEBHOOK_SECRET` | ✓ | | Pro billing (see Billing below). Without them, Upgrade buttons email us instead |
+| `POLAR_PRODUCT_STORAGE` | ✓ | | optional; the extra-storage product. Without it, Pro users email us for more space |
+| `POLAR_SERVER` | ✓ | | `production` (default) or `sandbox` |
 | `EMAIL_FROM`, `EMAIL_REPLY_TO` | ✓ | | optional; every email is sent from `spottie <noreply@spottie.co>` with replies to `support@spottie.co` (the address customers contact) |
 | `PORT` | 3300 | 8800 | |
 | `WORKER_CONCURRENCY` | | ✓ | job threads per worker (default 1) |
@@ -90,7 +91,7 @@ iCloud has no public web API: the "iPhone & iCloud" tab opens the system photo p
 
 Build variables: **webapp** `VITE_API_URL=https://api.spottie.co`, `VITE_LANDING_URL=https://spottie.co`; **landing** `VITE_APP_URL=https://app.spottie.co`. Both: `VITE_POSTHOG_KEY` (PostHog project token, EU cloud; analytics and session recordings run only in builds that have it, so set it on Railway only; `VITE_POSTHOG_HOST` overrides `https://eu.i.posthog.com`). Caddy listens on `PORT` (Railway sets it).
 
-**Funnel (PostHog):** landing pageviews (`app = landing`) → `demo_started` (webapp) → `signed_up` with `method` email or google (API) → `subscription_started` / `subscription_canceled` (API, from the Stripe webhook). The webapp identifies signed-in users by account id, and the API sends its events with that id, so they join one person. Set **api** `POSTHOG_KEY` to the same project token as `VITE_POSTHOG_KEY` (runtime variable; `POSTHOG_HOST` defaults to the EU cloud); without it the API sends nothing.
+**Funnel (PostHog):** landing pageviews (`app = landing`) → `demo_started` (webapp) → `signed_up` with `method` email or google (API) → `subscription_started` / `subscription_canceled` (API, from the Polar webhook). The webapp identifies signed-in users by account id, and the API sends its events with that id, so they join one person. Set **api** `POSTHOG_KEY` to the same project token as `VITE_POSTHOG_KEY` (runtime variable; `POSTHOG_HOST` defaults to the EU cloud); without it the API sends nothing.
 
 ## Scaling
 - Face throughput: raise the `face` service's CPU, `WORKER_CONCURRENCY`, or replicas. Jobs are claimed with `FOR UPDATE SKIP LOCKED`, so replicas never double-process.
@@ -109,20 +110,20 @@ Sign-up with email and password asks for a 6-digit code (valid 10 minutes) befor
 2. Recommended: a DMARC record, `TXT` at `_dmarc`: `v=DMARC1; p=none;`.
 3. Set `RESEND_API_KEY` on `api` and redeploy.
 
-## Billing (Stripe)
+## Billing (Polar)
 
-Pro is a Stripe subscription. Upgrade opens Stripe Checkout (card and other methods, required billing address, optional VAT / tax ID, promo codes); the webhook sets `user.plan` (active, trialing and past_due keep Pro; anything else is Free); Settings → Billing shows the renewal date and opens Stripe's customer portal for card, invoices, billing details and cancelling. Code: `apps/api/src/routes/billing.ts`. The landing page's Pro button opens `app.spottie.co/settings?upgrade=pro`, which goes straight to Checkout (after sign-in if needed).
+Polar (polar.sh) is our merchant of record: it sells to the customer, charges and files VAT / sales tax, issues invoices and pays us out. Pro is a Polar subscription. Upgrade opens Polar Checkout (card, Apple/Google Pay, billing address, optional VAT ID, discount codes); the webhook sets `user.plan` (active, trialing and past_due keep Pro; anything else is Free); Settings → Billing shows the renewal date and opens Polar's customer portal for card, invoices, billing details and cancelling. Customers are keyed by our user id (Polar's external customer id). Code: `apps/api/src/routes/billing.ts`. The landing page's Pro button opens `app.spottie.co/settings?upgrade=pro`, which goes straight to Checkout (after sign-in if needed).
 
-1. Stripe dashboard → Product catalog → **Add product** "spottie Pro", recurring price **EUR 29.99 / month**. Copy the price ID (`price_…`) into `STRIPE_PRICE_PRO`.
-2. Developers → API keys → secret key into `STRIPE_SECRET_KEY` (`sk_live_…` in production, `sk_test_…` locally).
-3. Developers → Webhooks → **Add endpoint** `https://api.spottie.co/api/billing/webhook`, events `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`. Copy its signing secret into `STRIPE_WEBHOOK_SECRET`.
-4. Settings → Billing → **Customer portal**: turn on invoice history, updating payment methods and billing details (name, address, tax ID), and cancelling (at the end of the period).
-5. Optional: Settings → Tax → set up Stripe Tax for the EU, then `STRIPE_AUTOMATIC_TAX=true`.
-6. Locally: `stripe listen --forward-to localhost:7102/api/billing/webhook` prints a `whsec_…` for `.env`; pay with card `4242 4242 4242 4242`.
+Extra storage is a second subscription on the storage product (unit-based, 1 unit = 100 GB). The first block goes through Checkout; after that the storage meter changes its units (prorated), and removing the last block revokes it. It follows Pro: it stops renewing when Pro is cancelled and is revoked when Pro ends.
 
-7. Storage add-on: Product catalog → **Add product** "spottie extra storage 100 GB", recurring price **EUR 4.99 / month**; its price ID goes in `STRIPE_PRICE_STORAGE`. Pro users then add or remove 100 GB blocks from the storage meter (a quantity on their subscription, prorated). Without it they're asked to email us.
+1. Polar dashboard (org `spottie`) → Products: **spottie Pro** (EUR 29.99 / month) and **spottie extra storage** (EUR 4.99 / month per unit). Their ids go in `POLAR_PRODUCT_PRO` and `POLAR_PRODUCT_STORAGE`.
+2. Settings → Developers → **New token** (organization access token) into `POLAR_ACCESS_TOKEN`.
+3. Settings → Webhooks → **Add endpoint** `https://api.spottie.co/api/billing/webhook`, format **Raw**, events `subscription.*` (created, updated, active, canceled, uncanceled, revoked, past_due). Copy its secret into `POLAR_WEBHOOK_SECRET`.
+4. Settings → Subscriptions: turn on **Allow multiple subscriptions** (Pro and extra storage are two subscriptions).
+5. Finance → Account: identity check and payout account, so Polar can pay out.
+6. Locally: use the sandbox (`POLAR_SERVER=sandbox`, a sandbox token and sandbox products) and `polar webhook listen http://localhost:7102/api/billing/webhook` for events; pay with card `4242 4242 4242 4242`.
 
 Storage: Demo 0.5 GB, Free 1 GB, Pro 100 GB plus blocks (`packages/shared/src/plans.ts`). Usage is the sum of photo sizes across the account's albums; uploads and imports stop with STORAGE_FULL when it's used up.
 
-Pro users set by hand (no Stripe subscription) keep Pro; the webhook only touches users linked to a Stripe customer. The EUR 4.99 / 100 GB storage add-on is not sold yet.
+Pro users set by hand (no Polar subscription) keep Pro; the webhook only touches users with a Polar subscription.
 

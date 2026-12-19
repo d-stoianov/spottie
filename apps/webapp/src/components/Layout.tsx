@@ -136,7 +136,7 @@ function PlanCard({ me }: { me: MeDto }) {
   );
 }
 
-/** Stripe Checkout when billing is set up; otherwise the contact fallback. */
+/** Polar Checkout when billing is set up; otherwise the contact fallback. */
 function UpgradeButton({ me }: { me: MeDto }) {
   const { t } = useTranslation();
   const { busy, upgrade } = useBilling();

@@ -1,6 +1,6 @@
 import { Hono, type Context } from "hono";
 import { HTTPException } from "hono/http-exception";
-import Stripe from "stripe";
+import { createPolar, webhooks } from "@polar-sh/sdk/2026-10";
 import { prisma } from "@spottie/db";
 import { env } from "../env";
 import { AppError } from "../lib/errors";
@@ -8,164 +8,201 @@ import { requireUser, type AppEnv } from "./context";
 import { track } from "../lib/analytics";
 
 /**
- * Pro subscription through Stripe. Checkout collects card, billing address and VAT ID; the billing portal
- * handles card changes, invoices and cancelling. The webhook is the only place that changes `user.plan`.
- * Without STRIPE_SECRET_KEY + STRIPE_PRICE_PRO billing is off and the UI falls back to "contact us".
+ * Billing through Polar (polar.sh), our merchant of record: Polar sells to the customer, charges VAT and pays us out.
+ * - Pro is a monthly subscription (POLAR_PRODUCT_PRO), started through Polar Checkout.
+ * - Extra storage is a second subscription (POLAR_PRODUCT_STORAGE, unit-based: 1 unit = 100 GB). The first block goes
+ *   through Checkout; after that the API changes its units (prorated). It follows Pro: it is cancelled and revoked with it.
+ * - Polar's customer portal handles card, invoices, billing details and cancelling.
+ * Customers are keyed by our user id (Polar's external customer id), so we store no Polar customer id.
+ * The webhook is the only place that changes `user.plan`. Without POLAR_ACCESS_TOKEN + POLAR_PRODUCT_PRO billing is
+ * off and the UI falls back to "contact us".
  */
-const stripe = env.STRIPE_SECRET_KEY ? new Stripe(env.STRIPE_SECRET_KEY) : null;
-export const billingEnabled = Boolean(stripe && env.STRIPE_PRICE_PRO);
+const polar = env.POLAR_ACCESS_TOKEN ? createPolar({ accessToken: env.POLAR_ACCESS_TOKEN, environment: env.POLAR_SERVER }) : null;
+type PolarClient = NonNullable<typeof polar>;
+type Subscription = Awaited<ReturnType<PolarClient["subscriptions"]["get"]>>;
+
+export const billingEnabled = Boolean(polar && env.POLAR_PRODUCT_PRO);
 /** Extra storage (100 GB blocks) can be bought on top of Pro. */
-export const storageAddonEnabled = billingEnabled && Boolean(env.STRIPE_PRICE_STORAGE);
+export const storageAddonEnabled = billingEnabled && Boolean(env.POLAR_PRODUCT_STORAGE);
 const MAX_EXTRA_BLOCKS = 50;
 
-/** Subscription states that keep Pro. past_due keeps it while Stripe retries the card. */
-const PRO_STATUSES: Stripe.Subscription.Status[] = ["active", "trialing", "past_due"];
+/** Subscription states that keep Pro (and paid storage). past_due keeps it while Polar retries the card. */
+const PAID_STATUSES = ["active", "trialing", "past_due"];
+const isPaid = (status: string | null | undefined) => Boolean(status && PAID_STATUSES.includes(status));
 
 const settingsUrl = (query = "") => `${env.APP_URL.replace(/\/$/, "")}/settings${query}`;
 
-function requireStripe(): Stripe {
-  if (!stripe || !env.STRIPE_PRICE_PRO) throw new HTTPException(503, { message: "Billing is not set up" });
-  return stripe;
+function requirePolar(): PolarClient {
+  if (!polar || !env.POLAR_PRODUCT_PRO) throw new HTTPException(503, { message: "Billing is not set up" });
+  return polar;
 }
 
-/** The user's Stripe customer, created on first use and remembered. */
-async function customerFor(s: Stripe, user: { id: string; email: string; name: string; stripeCustomerId: string | null }) {
-  if (user.stripeCustomerId) return user.stripeCustomerId;
-  const customer = await s.customers.create({ email: user.email, name: user.name, metadata: { userId: user.id } });
-  await prisma.user.update({ where: { id: user.id }, data: { stripeCustomerId: customer.id } });
-  return customer.id;
+/** The buyer's IP, so Polar shows the right currency and tax from the start. */
+function clientIp(c: Context): string | undefined {
+  const ip = c.req.header("cf-connecting-ip") ?? c.req.header("x-forwarded-for")?.split(",")[0]?.trim();
+  return ip || undefined;
+}
+
+type CheckoutBody = Parameters<PolarClient["checkouts"]["create"]>[0];
+/** Polar refuses emails it can't deliver to (422); then let the buyer type one in Checkout instead. */
+async function createCheckout(p: PolarClient, body: CheckoutBody) {
+  try {
+    return await p.checkouts.create(body);
+  } catch (e) {
+    if (!body.customer_email || (e as { statusCode?: number }).statusCode !== 422) throw e;
+    return await p.checkouts.create({ ...body, customer_email: undefined });
+  }
+}
+
+async function portalUrl(p: PolarClient, userId: string) {
+  const session = await p.customerSessions.create({ external_customer_id: userId, return_url: settingsUrl() });
+  return session.customer_portal_url;
 }
 
 export const billing = new Hono<AppEnv>()
-  /** Start a Pro subscription: returns the Stripe Checkout URL (or the portal, if already subscribed). */
+  /** Start a Pro subscription: returns the Polar Checkout URL (or the customer portal, if already subscribed). */
   .post("/checkout", async (c) => {
-    const s = requireStripe();
+    const p = requirePolar();
     const sessionUser = requireUser(c);
     if (sessionUser.isAnonymous) throw new HTTPException(403, { message: "Create an account before upgrading" });
     const user = await prisma.user.findUniqueOrThrow({ where: { id: sessionUser.id } });
-    const customer = await customerFor(s, user);
 
-    if (user.stripeSubscriptionId && user.subscriptionStatus && PRO_STATUSES.includes(user.subscriptionStatus as Stripe.Subscription.Status)) {
-      const portal = await s.billingPortal.sessions.create({ customer, return_url: settingsUrl() });
-      return c.json({ url: portal.url });
-    }
+    if (user.subscriptionId && isPaid(user.subscriptionStatus)) return c.json({ url: await portalUrl(p, user.id) });
 
-    const checkout = await s.checkout.sessions.create({
-      mode: "subscription",
-      customer,
-      client_reference_id: user.id,
-      line_items: [{ price: env.STRIPE_PRICE_PRO!, quantity: 1 }],
-      // Billing details for invoices: address (required) and an optional VAT / tax ID, saved on the customer.
-      billing_address_collection: "required",
-      tax_id_collection: { enabled: true },
-      customer_update: { name: "auto", address: "auto" },
-      ...(env.STRIPE_AUTOMATIC_TAX ? { automatic_tax: { enabled: true } } : {}),
-      allow_promotion_codes: true,
-      subscription_data: { metadata: { userId: user.id } },
+    const checkout = await createCheckout(p, {
+      products: [env.POLAR_PRODUCT_PRO!],
+      external_customer_id: user.id,
+      customer_email: user.email,
+      customer_name: user.name,
+      customer_ip_address: clientIp(c),
+      allow_discount_codes: true,
       metadata: { userId: user.id },
       success_url: settingsUrl("?billing=success"),
-      cancel_url: settingsUrl("?billing=cancelled"),
+      return_url: settingsUrl("?billing=cancelled"),
     });
-    if (!checkout.url) throw new HTTPException(502, { message: "Stripe did not return a checkout URL" });
     return c.json({ url: checkout.url });
   })
-  /** Set how many extra 100 GB storage blocks the Pro subscription carries (0 removes the add-on). Prorated. */
+  /**
+   * Set how many extra 100 GB blocks the account has (0 removes the add-on). Without a storage subscription yet,
+   * answers `{ url }`: Polar Checkout for that many blocks. Otherwise changes the subscription's units, prorated.
+   */
   .post("/storage", async (c) => {
-    const s = requireStripe();
-    if (!env.STRIPE_PRICE_STORAGE) throw new HTTPException(503, { message: "Extra storage is not set up" });
+    const p = requirePolar();
+    if (!env.POLAR_PRODUCT_STORAGE) throw new HTTPException(503, { message: "Extra storage is not set up" });
     const body = (await c.req.json().catch(() => ({}))) as { blocks?: unknown };
     const blocks = Number(body.blocks);
     if (!Number.isInteger(blocks) || blocks < 0 || blocks > MAX_EXTRA_BLOCKS) throw new HTTPException(400, { message: "Choose 0 to 50 blocks" });
     const user = await prisma.user.findUniqueOrThrow({ where: { id: requireUser(c).id } });
-    if (user.plan !== "PRO" || !user.stripeSubscriptionId) throw new AppError(402, "STORAGE_NEEDS_PRO", "Extra storage is available on Pro.");
-    const sub = await s.subscriptions.retrieve(user.stripeSubscriptionId);
-    const item = sub.items.data.find((i) => i.price.id === env.STRIPE_PRICE_STORAGE);
-    if (blocks === 0 && item) await s.subscriptionItems.del(item.id, { proration_behavior: "create_prorations" });
-    else if (item) await s.subscriptionItems.update(item.id, { quantity: blocks, proration_behavior: "create_prorations" });
-    else if (blocks > 0) await s.subscriptionItems.create({ subscription: sub.id, price: env.STRIPE_PRICE_STORAGE, quantity: blocks, proration_behavior: "create_prorations" });
+    if (user.plan !== "PRO" || !user.subscriptionId) throw new AppError(402, "STORAGE_NEEDS_PRO", "Extra storage is available on Pro.");
+
+    const current = user.storageSubscriptionId ? await p.subscriptions.get(user.storageSubscriptionId).catch(() => null) : null;
+    if (!current || !isPaid(current.status)) {
+      if (blocks === 0) {
+        await prisma.user.update({ where: { id: user.id }, data: { extraStorageBlocks: 0 } });
+        return c.json({ blocks: 0 });
+      }
+      const checkout = await createCheckout(p, {
+        products: [env.POLAR_PRODUCT_STORAGE],
+        units: blocks,
+        external_customer_id: user.id,
+        customer_email: user.email,
+        customer_name: user.name,
+        customer_ip_address: clientIp(c),
+        metadata: { userId: user.id },
+        success_url: settingsUrl("?billing=storage"),
+        return_url: settingsUrl(),
+      });
+      return c.json({ url: checkout.url });
+    }
+
+    if (blocks === 0) await p.subscriptions.revoke(current.id);
+    else await p.subscriptions.update(current.id, { units: blocks, proration_behavior: "prorate" });
     // The webhook confirms it too; update now so the new space shows straight away.
     await prisma.user.update({ where: { id: user.id }, data: { extraStorageBlocks: blocks } });
     track(user.id, "storage_changed", { blocks });
     return c.json({ blocks });
   })
-  /** Stripe's customer portal: card, billing details, invoices, cancel. */
+  /** Polar's customer portal: card, billing details, invoices, cancel. */
   .post("/portal", async (c) => {
-    const s = requireStripe();
+    const p = requirePolar();
     const user = await prisma.user.findUniqueOrThrow({ where: { id: requireUser(c).id } });
-    if (!user.stripeCustomerId) throw new HTTPException(404, { message: "No billing account yet" });
-    const portal = await s.billingPortal.sessions.create({ customer: user.stripeCustomerId, return_url: settingsUrl() });
-    return c.json({ url: portal.url });
+    if (!user.subscriptionId) throw new HTTPException(404, { message: "No billing account yet" });
+    return c.json({ url: await portalUrl(p, user.id) });
   });
 
-/** Copy a subscription onto its user: plan, status, renewal date, cancel flag. */
-async function syncSubscription(sub: Stripe.Subscription, userIdHint?: string | null) {
-  const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
-  const userId = sub.metadata?.userId || userIdHint;
-  const user = userId
-    ? await prisma.user.findUnique({ where: { id: userId } })
-    : await prisma.user.findUnique({ where: { stripeCustomerId: customerId } });
-  if (!user) {
-    console.warn(`[billing] no user for subscription ${sub.id} (customer ${customerId})`);
-    return;
-  }
-  // A newer subscription replaced this one (e.g. re-subscribed): ignore events about the old one.
-  if (user.stripeSubscriptionId && user.stripeSubscriptionId !== sub.id && sub.status === "canceled") return;
+async function userFor(sub: Subscription) {
+  const userId = sub.customer?.external_id || (typeof sub.metadata?.userId === "string" ? sub.metadata.userId : null);
+  const user = userId ? await prisma.user.findUnique({ where: { id: userId } }) : null;
+  if (!user) console.warn(`[billing] no user for subscription ${sub.id} (customer ${sub.customer_id})`);
+  return user;
+}
 
-  // The billing period end moved from the subscription to its items in newer Stripe API versions.
-  // The Pro item (a subscription may also carry the storage add-on).
-  const items = sub.items?.data ?? [];
-  const item = (items.find((i) => i.price.id === env.STRIPE_PRICE_PRO) ?? items[0]) as (Stripe.SubscriptionItem & { current_period_end?: number }) | undefined;
-  const storageItem = env.STRIPE_PRICE_STORAGE ? items.find((i) => i.price.id === env.STRIPE_PRICE_STORAGE) : undefined;
-  const periodEnd = item?.current_period_end ?? (sub as Stripe.Subscription & { current_period_end?: number }).current_period_end;
-  const pro = PRO_STATUSES.includes(sub.status);
+/** Copy the Pro subscription onto its user: plan, status, renewal date, cancel flag. */
+async function syncPro(p: PolarClient, sub: Subscription) {
+  const user = await userFor(sub);
+  if (!user) return;
+  // A newer subscription replaced this one (e.g. re-subscribed): ignore news about the old one.
+  if (user.subscriptionId && user.subscriptionId !== sub.id && !isPaid(sub.status)) return;
+
+  const pro = isPaid(sub.status);
   // Funnel: the moment an account starts or stops paying (Pro set by hand never passes through here).
-  const price = item?.price;
-  const value = { plan: "pro", value: (price?.unit_amount ?? 0) / 100, currency: price?.currency?.toUpperCase() };
+  const value = { plan: "pro", value: sub.amount / 100, currency: sub.currency.toUpperCase() };
   if (pro && user.plan !== "PRO") track(user.id, "subscription_started", { ...value, status: sub.status });
-  if (!pro && user.plan === "PRO" && user.stripeSubscriptionId === sub.id) track(user.id, "subscription_canceled", { ...value, status: sub.status });
+  if (!pro && user.plan === "PRO" && user.subscriptionId === sub.id) track(user.id, "subscription_canceled", { ...value, status: sub.status });
   await prisma.user.update({
     where: { id: user.id },
     data: {
       plan: pro ? "PRO" : "FREE",
-      stripeCustomerId: customerId,
-      stripeSubscriptionId: sub.id,
+      subscriptionId: sub.id,
       subscriptionStatus: sub.status,
-      currentPeriodEnd: periodEnd ? new Date(periodEnd * 1000) : null,
-      cancelAtPeriodEnd: Boolean(sub.cancel_at_period_end || sub.cancel_at),
-      extraStorageBlocks: pro ? (storageItem?.quantity ?? 0) : 0,
+      currentPeriodEnd: sub.current_period_end ? new Date(sub.current_period_end) : null,
+      cancelAtPeriodEnd: sub.cancel_at_period_end,
+      ...(pro ? {} : { extraStorageBlocks: 0 }),
     },
   });
   console.info(`[billing] ${user.id}: ${sub.status} → ${pro ? "PRO" : "FREE"}`);
+
+  // Extra storage follows Pro: it ends when Pro ends, and stops renewing when Pro does.
+  if (!user.storageSubscriptionId) return;
+  const storage = await p.subscriptions.get(user.storageSubscriptionId).catch(() => null);
+  if (!storage || !isPaid(storage.status)) return;
+  if (!pro) await p.subscriptions.revoke(storage.id);
+  else if (storage.cancel_at_period_end !== sub.cancel_at_period_end) await p.subscriptions.update(storage.id, { cancel_at_period_end: sub.cancel_at_period_end });
 }
 
-/** POST /api/billing/webhook: Stripe events, verified with STRIPE_WEBHOOK_SECRET. Mounted before the session middleware. */
-export async function stripeWebhook(c: Context) {
-  if (!stripe || !env.STRIPE_WEBHOOK_SECRET) return c.json({ error: "Billing is not set up" }, 503);
-  const signature = c.req.header("stripe-signature");
-  if (!signature) return c.json({ error: "Missing signature" }, 400);
-  let event: Stripe.Event;
+/** Copy the storage subscription onto its user: how many 100 GB blocks are paid for. */
+async function syncStorage(sub: Subscription) {
+  const user = await userFor(sub);
+  if (!user) return;
+  if (user.storageSubscriptionId && user.storageSubscriptionId !== sub.id && !isPaid(sub.status)) return;
+  const blocks = isPaid(sub.status) && user.plan === "PRO" ? Math.min(sub.units ?? 0, MAX_EXTRA_BLOCKS) : 0;
+  await prisma.user.update({ where: { id: user.id }, data: { storageSubscriptionId: sub.id, extraStorageBlocks: blocks } });
+  console.info(`[billing] ${user.id}: storage ${sub.status} → ${blocks} block(s)`);
+}
+
+/** POST /api/billing/webhook: Polar events, verified with POLAR_WEBHOOK_SECRET. Mounted before the session middleware. */
+export async function polarWebhook(c: Context) {
+  if (!polar || !env.POLAR_WEBHOOK_SECRET) return c.json({ error: "Billing is not set up" }, 503);
+  let event: Awaited<ReturnType<typeof webhooks.validateEvent>>;
   try {
     // The signature covers the exact raw body, so read it as text before anything parses it.
-    event = await stripe.webhooks.constructEventAsync(await c.req.text(), signature, env.STRIPE_WEBHOOK_SECRET);
+    event = await webhooks.validateEvent(await c.req.text(), Object.fromEntries(c.req.raw.headers), env.POLAR_WEBHOOK_SECRET);
   } catch (e) {
-    console.warn("[billing] webhook signature check failed:", e instanceof Error ? e.message : e);
-    return c.json({ error: "Invalid signature" }, 400);
+    if (e instanceof webhooks.PolarWebhookUnknownTypeError) return c.json({ ignored: true }, 202);
+    if (e instanceof webhooks.PolarWebhookVerificationError) {
+      console.warn("[billing] webhook signature check failed:", e.message);
+      return c.json({ error: "Invalid signature" }, 403);
+    }
+    console.warn("[billing] bad webhook:", e instanceof Error ? e.message : e);
+    return c.json({ error: "Bad webhook" }, 400);
   }
 
-  switch (event.type) {
-    case "checkout.session.completed": {
-      const session = event.data.object;
-      if (session.mode === "subscription" && session.subscription) {
-        const subId = typeof session.subscription === "string" ? session.subscription : session.subscription.id;
-        await syncSubscription(await stripe.subscriptions.retrieve(subId), session.client_reference_id);
-      }
-      break;
-    }
-    case "customer.subscription.created":
-    case "customer.subscription.updated":
-    case "customer.subscription.deleted":
-      await syncSubscription(event.data.object);
-      break;
+  if (event.type.startsWith("subscription.")) {
+    // Polar doesn't promise delivery order: read the subscription as it is now rather than trust the payload.
+    const payload = event.data as Subscription;
+    const sub = await polar.subscriptions.get(payload.id).catch(() => payload);
+    if (sub.product_id === env.POLAR_PRODUCT_PRO) await syncPro(polar, sub);
+    else if (sub.product_id === env.POLAR_PRODUCT_STORAGE) await syncStorage(sub);
   }
   return c.json({ received: true });
 }

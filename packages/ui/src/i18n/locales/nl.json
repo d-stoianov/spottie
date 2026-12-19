@@ -650,7 +650,7 @@
     "manualPro": "Pro is actief op je account.",
     "ended": "Je Pro-abonnement is beëindigd.",
     "none": "Je zit op het gratis abonnement. Upgrade wanneer je wilt, opzeggen kan altijd.",
-    "detailsHint": "Kaart, facturen en factuurgegevens (bedrijf, adres, btw-nummer) worden veilig afgehandeld door Stripe."
+    "detailsHint": "Kaart, facturen en factuurgegevens (bedrijf, adres, btw-nummer) worden veilig afgehandeld door Polar, onze betaalpartner."
   },
   "quickImport": {
     "button": "Importeren",

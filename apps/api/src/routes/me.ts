@@ -34,7 +34,7 @@ export const me = new Hono<AppEnv>().get("/", async (c) => {
     hasPassword: Boolean(password),
     billing: {
       enabled: billingEnabled,
-      hasAccount: Boolean(dbUser.stripeCustomerId),
+      hasAccount: Boolean(dbUser.subscriptionId),
       status: dbUser.subscriptionStatus,
       periodEnd: dbUser.currentPeriodEnd?.toISOString() ?? null,
       cancelAtPeriodEnd: dbUser.cancelAtPeriodEnd,
