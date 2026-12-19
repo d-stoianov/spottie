@@ -28,7 +28,7 @@ export function DemoBanner({ me, className = "" }: { me: MeDto; className?: stri
       <div className="flex flex-wrap gap-2.5">
         {me.googleEnabled && (
           <Button
-            variant="secondary"
+            variant="white"
             loading={busy}
             onClick={async () => {
               setBusy(true);

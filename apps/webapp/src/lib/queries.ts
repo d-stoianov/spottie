@@ -1,4 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
 import type { AlbumDto, ImportDto, MeDto, PhotoDto, PhotoSort } from "@spottie/shared";
 import { api, ApiError } from "./api";
 
@@ -46,20 +47,39 @@ export function usePhotos(albumId: string, filter: PhotoFilter, sort: PhotoSort,
   });
 }
 
+/**
+ * When imports bring in photos, refetch the albums and their photos: an album that had no photos when the
+ * import started is not polling, so without this the new photos only appear after a reload.
+ */
+function useRefreshOnImport(imports: ImportDto[] | undefined) {
+  const qc = useQueryClient();
+  const progress = imports?.map((i) => `${i.id}:${i.status}:${i.imported}`).join("|");
+  useEffect(() => {
+    if (progress === undefined) return;
+    qc.invalidateQueries({ queryKey: ["albums"] });
+    qc.invalidateQueries({ queryKey: ["album"] });
+    qc.invalidateQueries({ queryKey: ["photos"] });
+  }, [progress, qc]);
+}
+
 export function useImports(albumId: string) {
-  return useQuery({
+  const query = useQuery({
     queryKey: ["imports", albumId],
     queryFn: () => api<ImportDto[]>(`/albums/${albumId}/imports`),
     refetchInterval: (q) => (q.state.data?.some((i) => i.status === "QUEUED" || i.status === "RUNNING") ? 2000 : false),
   });
+  useRefreshOnImport(query.data);
+  return query;
 }
 
 export type RecentImport = ImportDto & { albumId: string; albumName: string };
 
 export function useRecentImports() {
-  return useQuery({
+  const query = useQuery({
     queryKey: ["imports", "recent"],
     queryFn: () => api<RecentImport[]>("/imports"),
     refetchInterval: (q) => (q.state.data?.some((i) => i.status === "QUEUED" || i.status === "RUNNING") ? 3000 : false),
   });
+  useRefreshOnImport(query.data);
+  return query;
 }

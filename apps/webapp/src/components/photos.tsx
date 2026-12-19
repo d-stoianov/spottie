@@ -169,9 +169,16 @@ export function PhotoViewer({
       }
       actions={(p) => (
         <>
-          <Button size="sm" variant="night" loading={cover.isPending} disabled={p.status !== "READY"} onClick={() => cover.mutate(p)}>
-            <Star className="size-3.5" /> <span className="hidden sm:inline">{t("library.useAsCover")}</span>
-          </Button>
+          {album.coverSource === "photo" && album.coverPhotoId === p.id ? (
+            // Already the cover: say so instead of offering to set it again.
+            <span className="btn btn-sm cursor-default text-primary">
+              <Star className="size-3.5" fill="currentColor" /> <span className="hidden sm:inline">{t("library.isCover")}</span>
+            </span>
+          ) : (
+            <Button size="sm" variant="night" loading={cover.isPending} disabled={p.status !== "READY"} onClick={() => cover.mutate(p)}>
+              <Star className="size-3.5" /> <span className="hidden sm:inline">{t("library.useAsCover")}</span>
+            </Button>
+          )}
           <Button size="sm" variant="night" className="text-[#ff8a8d]" loading={del.isPending} onClick={() => del.mutate(p)}>
             <Trash2 className="size-3.5" /> <span className="hidden sm:inline">{t("library.deletePhoto")}</span>
           </Button>

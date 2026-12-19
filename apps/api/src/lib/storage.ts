@@ -79,8 +79,8 @@ export function verifyLocal(method: "GET" | "PUT", key: string, exp: string | un
   return want.length === got.length && timingSafeEqual(want, got);
 }
 
-function localUrl(method: "GET" | "PUT", key: string, expiresIn: number, extra: Record<string, string> = {}) {
-  const exp = Math.floor(Date.now() / 1000) + expiresIn;
+function localUrl(method: "GET" | "PUT", key: string, expiresIn: number, extra: Record<string, string> = {}, from = Math.floor(Date.now() / 1000)) {
+  const exp = from + expiresIn;
   const base = (env.STORAGE_PUBLIC_URL ?? env.APP_URL).replace(/\/$/, "");
   const q = new URLSearchParams({ exp: String(exp), sig: sign(method, key, exp), ...extra });
   return `${base}/api/storage/${key.split("/").map(encodeURIComponent).join("/")}?${q}`;
@@ -111,8 +111,17 @@ export async function presignPut(key: string, contentType: string, expiresIn = 3
 }
 
 // Railway buckets are private; every image is served through a presigned GET.
+/**
+ * Read URLs are signed as of the start of the current hour (and live an hour longer), so the same photo
+ * gets the same URL on every refetch within that hour: the browser reuses its cached image instead of
+ * reloading it (which showed as a blur-then-sharp flash whenever the photo list refetched).
+ */
+const SIGN_WINDOW = 3600;
+const signedAt = () => Math.floor(Date.now() / 1000 / SIGN_WINDOW) * SIGN_WINDOW;
+
 export async function presignGet(key: string, opts: { expiresIn?: number; downloadName?: string } = {}) {
-  if (DRIVER === "local") return localUrl("GET", key, opts.expiresIn ?? 6 * 3600, opts.downloadName ? { dl: opts.downloadName } : {});
+  const expiresIn = (opts.expiresIn ?? 6 * 3600) + SIGN_WINDOW;
+  if (DRIVER === "local") return localUrl("GET", key, expiresIn, opts.downloadName ? { dl: opts.downloadName } : {}, signedAt());
   return getSignedUrl(
     signer,
     new GetObjectCommand({
@@ -122,7 +131,7 @@ export async function presignGet(key: string, opts: { expiresIn?: number; downlo
         ? `attachment; filename="${opts.downloadName.replace(/"/g, "")}"`
         : undefined,
     }),
-    { expiresIn: opts.expiresIn ?? 6 * 3600 },
+    { expiresIn, signingDate: new Date(signedAt() * 1000) },
   );
 }
 

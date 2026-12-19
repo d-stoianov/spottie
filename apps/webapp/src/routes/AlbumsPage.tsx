@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import type { AlbumDto } from "@spottie/shared";
@@ -35,11 +34,6 @@ export function AlbumsPage() {
             {t("albums.quota", { used: albums.length, limit: me.limits.albums >= 1000 ? t("albums.unlimited") : me.limits.albums })}
           </p>
         </div>
-        {!creating && (
-          <Button onClick={() => setCreating(true)} disabled={atLimit} title={atLimit ? t("albums.limitReached") : undefined}>
-            <Plus className="size-4" /> {t("shell.newAlbum")}
-          </Button>
-        )}
       </div>
       {creating && (atLimit ? <LimitNote isDemo={me.isAnonymous} limit={me.limits.albums} /> : <CreateAlbum onCancel={() => setCreating(false)} />)}
       <div className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
