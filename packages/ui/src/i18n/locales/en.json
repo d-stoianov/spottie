@@ -591,6 +591,44 @@
         }
       }
     },
+    "home": {
+      "kicker": "Your photo home",
+      "title": "Keep every event here. Share it with one link.",
+      "body": "spottie isn't only for one party. Keep all your events in one place, sorted by when each photo was taken, and share any album with a link or a QR code. Bring them over from Google Drive in one step, and nobody has to dig through a shared folder again.",
+      "features": {
+        "storage": {
+          "title": "Storage made for event photos",
+          "body": "{{storage}} GB on Pro, just for photos, and more whenever you need it. Every album keeps its photos in event order, with a cover and its own guest link."
+        },
+        "sharing": {
+          "title": "Sharing that beats a folder link",
+          "body": "One link or QR code per album. Guests find their own photos with a selfie, or browse everything if you allow it, and download in one tap."
+        },
+        "private": {
+          "title": "Private by default",
+          "body": "Photos stay in a private store and are shown only through links that expire within minutes. Turn an album's link off whenever you like."
+        }
+      },
+      "compare": {
+        "driveTitle": "Shared Drive folder",
+        "spottieTitle": "spottie album",
+        "drive": [
+          "Guests scroll through every photo to find theirs",
+          "Anyone with the link sees everything",
+          "Free space shared with your email and phone backups",
+          "Files sorted by name",
+          "A link to copy and paste"
+        ],
+        "spottie": [
+          "One selfie, and each guest sees only their photos",
+          "You choose: guests see only themselves, or the whole album",
+          "{{storage}} GB just for photos, more whenever you need it",
+          "Photos in event order, by when each was taken",
+          "A link, a QR code and a printable table poster"
+        ]
+      },
+      "cta": "Move your event photos to spottie"
+    },
     "howLink": "See how it works",
     "pricing": {
       "kicker": "Pricing",

@@ -591,6 +591,44 @@
         }
       }
     },
+    "home": {
+      "kicker": "Het thuis van je foto's",
+      "title": "Bewaar elk event hier. Deel het met één link.",
+      "body": "spottie is niet alleen voor één feest. Bewaar al je events op één plek, gesorteerd op het moment dat elke foto is gemaakt, en deel elk album met een link of QR-code. Haal ze in één stap over uit Google Drive, en niemand hoeft ooit nog door een gedeelde map te spitten.",
+      "features": {
+        "storage": {
+          "title": "Opslag gemaakt voor eventfoto's",
+          "body": "{{storage}} GB met Pro, alleen voor foto's, en meer wanneer je het nodig hebt. Elk album houdt de foto's op volgorde van het event, met een cover en een eigen gastenlink."
+        },
+        "sharing": {
+          "title": "Delen dat beter is dan een maplink",
+          "body": "Eén link of QR-code per album. Gasten vinden hun eigen foto's met een selfie, of bekijken alles als jij dat toestaat, en downloaden met één tik."
+        },
+        "private": {
+          "title": "Standaard privé",
+          "body": "Foto's staan in een privé-opslag en worden alleen getoond via links die binnen een paar minuten verlopen. Zet de link van een album uit wanneer je wilt."
+        }
+      },
+      "compare": {
+        "driveTitle": "Gedeelde Drive-map",
+        "spottieTitle": "spottie-album",
+        "drive": [
+          "Gasten scrollen door alle foto's om die van hen te vinden",
+          "Iedereen met de link ziet alles",
+          "Gratis ruimte gedeeld met je mail en telefoonback-ups",
+          "Bestanden gesorteerd op naam",
+          "Een link om te kopiëren en plakken"
+        ],
+        "spottie": [
+          "Eén selfie, en elke gast ziet alleen zijn eigen foto's",
+          "Jij kiest: gasten zien alleen zichzelf, of het hele album",
+          "{{storage}} GB alleen voor foto's, meer wanneer je het nodig hebt",
+          "Foto's in de volgorde van het event, op opnametijd",
+          "Een link, een QR-code en een printbare tafelposter"
+        ]
+      },
+      "cta": "Zet je eventfoto's op spottie"
+    },
     "howLink": "Zo werkt het",
     "pricing": {
       "kicker": "Prijzen",

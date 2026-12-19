@@ -28,7 +28,7 @@ const schema = z.object({
   // "sandbox" for sandbox.polar.sh (its own org, token and products); production otherwise.
   POLAR_SERVER: z.enum(["production", "sandbox"]).default("production"),
   POLAR_WEBHOOK_SECRET: z.string().optional(),
-  // Product ids: Pro (EUR 29.99/month) and extra storage (EUR 4.99/month per unit; 1 unit = 100 GB).
+  // Product ids: Pro (EUR 24.99/month) and extra storage (EUR 4.99/month per unit; 1 unit = 100 GB).
   POLAR_PRODUCT_PRO: z.string().optional(),
   POLAR_PRODUCT_STORAGE: z.string().optional(),
   // PostHog project key (the same one as VITE_POSTHOG_KEY) for server-side funnel events: sign-ups and payments.

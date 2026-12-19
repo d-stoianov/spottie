@@ -591,6 +591,44 @@
         }
       }
     },
+    "home": {
+      "kicker": "Das Zuhause deiner Fotos",
+      "title": "Bewahre jedes Event hier auf. Teile es mit einem Link.",
+      "body": "spottie ist nicht nur für eine Party. Bewahre alle deine Events an einem Ort auf, sortiert nach Aufnahmezeit, und teile jedes Album per Link oder QR-Code. Hol sie mit einem Schritt aus Google Drive, und niemand muss sich je wieder durch einen geteilten Ordner wühlen.",
+      "features": {
+        "storage": {
+          "title": "Speicher für Eventfotos gemacht",
+          "body": "{{storage}} GB mit Pro, nur für Fotos, und mehr, wann immer du es brauchst. Jedes Album hält die Fotos in Event-Reihenfolge, mit Titelbild und eigenem Gästelink."
+        },
+        "sharing": {
+          "title": "Teilen, besser als ein Ordnerlink",
+          "body": "Ein Link oder QR-Code pro Album. Gäste finden ihre Fotos per Selfie oder sehen alles, wenn du es erlaubst, und laden mit einem Tipp herunter."
+        },
+        "private": {
+          "title": "Standardmäßig privat",
+          "body": "Fotos liegen in einem privaten Speicher und werden nur über Links gezeigt, die nach wenigen Minuten ablaufen. Schalte den Link eines Albums jederzeit ab."
+        }
+      },
+      "compare": {
+        "driveTitle": "Geteilter Drive-Ordner",
+        "spottieTitle": "spottie-Album",
+        "drive": [
+          "Gäste scrollen durch alle Fotos, um ihre zu finden",
+          "Jeder mit dem Link sieht alles",
+          "Gratis-Speicher geteilt mit Mails und Handy-Backups",
+          "Dateien nach Namen sortiert",
+          "Ein Link zum Kopieren und Einfügen"
+        ],
+        "spottie": [
+          "Ein Selfie, und jeder Gast sieht nur seine Fotos",
+          "Du entscheidest: Gäste sehen nur sich selbst oder das ganze Album",
+          "{{storage}} GB nur für Fotos, mehr, wann immer du es brauchst",
+          "Fotos in Event-Reihenfolge, nach Aufnahmezeit",
+          "Ein Link, ein QR-Code und ein druckbares Tischplakat"
+        ]
+      },
+      "cta": "Bring deine Eventfotos zu spottie"
+    },
     "howLink": "So funktioniert’s",
     "pricing": {
       "kicker": "Preise",

@@ -618,6 +618,44 @@
         }
       }
     },
+    "home": {
+      "kicker": "El hogar de tus fotos",
+      "title": "Guarda aquí cada evento. Compártelo con un enlace.",
+      "body": "spottie no es solo para una fiesta. Guarda todos tus eventos en un solo lugar, ordenados por el momento en que se hizo cada foto, y comparte cualquier álbum con un enlace o un código QR. Tráelos desde Google Drive en un paso, y nadie tendrá que rebuscar en una carpeta compartida nunca más.",
+      "features": {
+        "storage": {
+          "title": "Almacenamiento pensado para fotos de eventos",
+          "body": "{{storage}} GB con Pro, solo para fotos, y más cuando lo necesites. Cada álbum mantiene sus fotos en el orden del evento, con portada y su propio enlace para invitados."
+        },
+        "sharing": {
+          "title": "Compartir mejor que con un enlace a una carpeta",
+          "body": "Un enlace o código QR por álbum. Los invitados encuentran sus fotos con un selfie, o ven todo si lo permites, y descargan con un toque."
+        },
+        "private": {
+          "title": "Privado por defecto",
+          "body": "Las fotos están en un almacén privado y solo se muestran con enlaces que caducan en minutos. Desactiva el enlace de un álbum cuando quieras."
+        }
+      },
+      "compare": {
+        "driveTitle": "Carpeta compartida de Drive",
+        "spottieTitle": "Álbum de spottie",
+        "drive": [
+          "Los invitados revisan todas las fotos para encontrar las suyas",
+          "Cualquiera con el enlace lo ve todo",
+          "Espacio gratis compartido con tu correo y las copias del móvil",
+          "Archivos ordenados por nombre",
+          "Un enlace para copiar y pegar"
+        ],
+        "spottie": [
+          "Un selfie, y cada invitado ve solo sus fotos",
+          "Tú eliges: los invitados se ven solo a sí mismos, o el álbum entero",
+          "{{storage}} GB solo para fotos, y más cuando lo necesites",
+          "Fotos en el orden del evento, por hora de captura",
+          "Un enlace, un código QR y un cartel de mesa para imprimir"
+        ]
+      },
+      "cta": "Lleva tus fotos de eventos a spottie"
+    },
     "howLink": "Cómo funciona",
     "pricing": {
       "kicker": "Precios",

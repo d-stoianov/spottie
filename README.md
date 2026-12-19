@@ -31,7 +31,7 @@ After every event the same thing happens. Someone shares a 1,500-photo folder, a
 | Area | Details |
 |---|---|
 | Accounts | Email + password and Google sign-in (Better Auth). "Try it free, no signup" starts an anonymous demo with a pre-filled sample album; signing up keeps it. |
-| Plans | Demo (1 album, 50 photos), Free (3 albums, 500 photos each, all imports), Pro (€29.99/month, unlimited albums, 20,000 photos each, 100 GB; extra storage €4.99/month per 100 GB). Billing comes later. See `packages/shared/src/plans.ts`. |
+| Plans | Demo (1 album, 20 photos of your own next to the samples, deleted after 3 days), Free (3 albums, 100 photos each, 500 MB, all imports), Pro (€24.99/month, unlimited albums and photos, 100 GB; extra storage €4.99/month per 100 GB), billed through Polar. See `packages/shared/src/plans.ts`. |
 | Uploads and imports | Direct-to-bucket uploads with progress; background imports from Drive, Google Photos (Picker), Dropbox, iCloud Shared Albums, zip (up to 5 GB) and URL lists. |
 | Faces | Python worker with InsightFace (buffalo_l): EXIF rotation, thumbnails, duplicate detection, quality filter, NudeNet content filter. |
 | Matching | Exact cosine search with pgvector within one album, with per-album strictness. |

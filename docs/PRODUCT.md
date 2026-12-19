@@ -23,7 +23,7 @@ After every event the same thing happens. Someone shares a 1,500-photo Google Dr
 - **Plans** (`packages/shared/src/plans.ts`):
   - Demo: 1 album with the 18 sample photos plus up to 20 of your own, 100 MB, photos up to 5 MB, browser uploads only, deleted after 3 days.
   - Free: 3 albums, 100 photos each, **500 MB of photo storage**, all imports (zips up to 1 GB); guests' "download all" comes in zips of up to 500 MB each.
-  - Pro: **€29.99/month**, full access: **unlimited albums and photos**, **100 GB of photo storage**, zip imports up to 20 GB, guest zips up to 10 GB each. Extra storage: **€4.99/month per 100 GB**, as many blocks as needed. Billed through Polar, our merchant of record (Checkout, webhook, customer portal; see `DEPLOY.md`), or set manually.
+  - Pro: **€24.99/month**, full access: **unlimited albums and photos**, **100 GB of photo storage**, zip imports up to 20 GB, guest zips up to 10 GB each. Extra storage: **€4.99/month per 100 GB**, as many blocks as needed. Billed through Polar, our merchant of record (Checkout, webhook, customer portal; see `DEPLOY.md`), or set manually.
   - Prices live in `PLAN_PRICING` (`packages/shared/src/plans.ts`) and show on the landing page (#pricing), the sidebar upgrade card and Settings.
 - **Uploads**: go directly from the browser to storage (presigned URLs), in parallel and in batches, with progress, folder drag-and-drop, and JPEG/PNG/WebP/HEIC up to 40 MB.
 - **Imports** run as background jobs with live progress (`apps/api/src/imports/`):

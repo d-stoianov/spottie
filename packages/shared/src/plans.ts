@@ -36,12 +36,12 @@ export const DEMO_LIFETIME_DAYS = 3;
 
 /**
  * What we charge (docs/PRODUCT.md). Free has the limits above; Pro is full access
- * for EUR 29.99/month with 100 GB of photo storage; extra storage is EUR 4.99/month per 100 GB.
+ * for EUR 24.99/month with 100 GB of photo storage; extra storage is EUR 4.99/month per 100 GB.
  * Pro and extra storage are billed through Polar, our merchant of record (apps/api/src/routes/billing.ts).
  */
 export const PLAN_PRICING = {
   FREE: { eurPerMonth: 0 },
-  PRO: { eurPerMonth: 29.99, storageGb: 100 },
+  PRO: { eurPerMonth: 24.99, storageGb: 100 },
   /** Add-on for Pro, bought in blocks. */
   EXTRA_STORAGE: { eurPerMonth: 4.99, storageGb: 100 },
 } as const;

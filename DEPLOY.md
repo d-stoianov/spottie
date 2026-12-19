@@ -116,7 +116,7 @@ Polar (polar.sh) is our merchant of record: it sells to the customer, charges an
 
 Extra storage is a second subscription on the storage product (unit-based, 1 unit = 100 GB). The first block goes through Checkout; after that the storage meter changes its units (prorated), and removing the last block revokes it. It follows Pro: it stops renewing when Pro is cancelled and is revoked when Pro ends.
 
-1. Polar dashboard (org `spottie`) → Products: **spottie Pro** (EUR 29.99 / month) and **spottie extra storage** (EUR 4.99 / month per unit). Their ids go in `POLAR_PRODUCT_PRO` and `POLAR_PRODUCT_STORAGE`.
+1. Polar dashboard (org `spottie`) → Products: **spottie Pro** (EUR 24.99 / month) and **spottie extra storage** (EUR 4.99 / month per unit). Their ids go in `POLAR_PRODUCT_PRO` and `POLAR_PRODUCT_STORAGE`.
 2. Settings → Developers → **New token** (organization access token) into `POLAR_ACCESS_TOKEN`.
 3. Settings → Webhooks → **Add endpoint** `https://api.spottie.co/api/billing/webhook`, format **Raw**, events `subscription.*` (created, updated, active, canceled, uncanceled, revoked, past_due). Copy its secret into `POLAR_WEBHOOK_SECRET`.
 4. Settings → Subscriptions: turn on **Allow multiple subscriptions** (Pro and extra storage are two subscriptions).

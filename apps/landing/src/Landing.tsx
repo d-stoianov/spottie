@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { ArrowRight, Check, CheckCircle2, HardDrive, Download, FileArchive, FolderInput, FolderUp, Link2, QrCode, ScanFace } from "lucide-react";
+import { ArrowRight, Check, CheckCircle2, HardDrive, Lock, Share2, X, Download, FileArchive, FolderInput, FolderUp, Link2, QrCode, ScanFace } from "lucide-react";
 import { siDropbox, siIcloud, siWhatsapp, siInstagram, siTelegram, type SimpleIcon } from "simple-icons";
 import { useEffect, useRef, useState } from "react";
 import { DEMO_LIFETIME_DAYS, DEMO_SAMPLE_PHOTOS, PLAN_LIMITS, PLAN_PRICING } from "@spottie/shared";
@@ -209,6 +209,8 @@ export function Landing() {
         </section>
 
         <Integrations />
+
+        <PhotoHome />
 
         {/* ── How it works ─────────────────────────────────────────────────── */}
         <section id="how" className="scroll-mt-20 px-6 py-20 sm:px-10">
@@ -611,6 +613,78 @@ function Integrations() {
               <p className="mt-0.5 text-[13px] text-muted">{t(`landing.integrations.sources.${src.key}.note`, { gb: fmt.n(PLAN_LIMITS.PRO.zipImportGb) })}</p>
             </div>
           ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * spottie as the place event photos live, not only a search: storage, sharing and privacy, and a
+ * side-by-side with the usual shared Drive folder it replaces.
+ */
+function PhotoHome() {
+  const { t } = useTranslation();
+  const storage = fmt.n(PLAN_PRICING.PRO.storageGb);
+  const drive = t("landing.home.compare.drive", { returnObjects: true }) as string[];
+  const ours = t("landing.home.compare.spottie", { returnObjects: true, storage }) as string[];
+  const features = [
+    ["storage", HardDrive],
+    ["sharing", Share2],
+    ["private", Lock],
+  ] as const;
+  return (
+    <section id="storage" className="scroll-mt-20 px-6 py-20 sm:px-10">
+      <div className="mx-auto grid max-w-6xl items-start gap-12 lg:grid-cols-[0.95fr_1.05fr]">
+        <div>
+          <p className="text-sm font-semibold text-coral">{t("landing.home.kicker")}</p>
+          <h2 className="mt-3 text-[44px] leading-[1.02]">{t("landing.home.title")}</h2>
+          <p className="mt-4 text-lg text-muted">{t("landing.home.body")}</p>
+          <ul className="mt-8 space-y-5">
+            {features.map(([key, Icon]) => (
+              <li key={key} className="flex gap-4">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-soft text-coral">
+                  <Icon className="size-5" strokeWidth={2} />
+                </span>
+                <span>
+                  <span className="block font-semibold text-ink">{t(`landing.home.features.${key}.title`)}</span>
+                  <span className="mt-0.5 block text-[15px] text-muted">{t(`landing.home.features.${key}.body`, { storage })}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <a href={appUrl("/sign-up")} className="btn btn-lg btn-primary mt-9">
+            {t("landing.home.cta")} <ArrowRight className="size-4" />
+          </a>
+        </div>
+
+        {/* Side by side: what guests and hosts get from a shared folder, and from a spottie album.
+            Phones stack each row instead: the spottie answer first, the folder's below it, smaller. */}
+        <div className="overflow-hidden rounded-[28px] border border-line bg-white lg:sticky lg:top-24">
+          <div className="grid border-b border-line text-sm font-semibold sm:grid-cols-2">
+            <p className="flex items-center gap-2 bg-canvas px-5 py-4 text-muted max-sm:hidden sm:px-6">
+              <GoogleDriveLogo className="size-5 shrink-0 opacity-70 grayscale" /> {t("landing.home.compare.driveTitle")}
+            </p>
+            <p className="flex items-center gap-2 px-5 py-4 text-ink sm:px-6">
+              <Mark className="size-5 shrink-0" />
+              <span>
+                {t("landing.home.compare.spottieTitle")}
+                <span className="font-medium text-muted sm:hidden"> · {t("landing.home.compare.driveTitle")}</span>
+              </span>
+            </p>
+          </div>
+          <ul className="divide-y divide-line">
+            {drive.map((d, i) => (
+              <li key={d} className="grid text-[14.5px] leading-snug sm:grid-cols-2">
+                <span className="flex gap-2.5 bg-canvas px-5 py-4 text-muted max-sm:order-last max-sm:bg-transparent max-sm:pb-4 max-sm:pt-0 max-sm:text-[13px] sm:px-6">
+                  <X className="mt-0.5 size-4 shrink-0 text-muted/70" strokeWidth={2.5} /> {d}
+                </span>
+                <span className="flex gap-2.5 px-5 py-4 text-ink max-sm:pb-1.5 sm:px-6">
+                  <Check className="mt-0.5 size-4 shrink-0 text-coral" strokeWidth={2.75} /> {ours[i]}
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
