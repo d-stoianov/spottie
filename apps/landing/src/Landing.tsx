@@ -4,7 +4,7 @@ import { siDropbox, siIcloud, siWhatsapp, siInstagram, siTelegram, type SimpleIc
 import { useEffect, useRef, useState } from "react";
 import { DEMO_LIFETIME_DAYS, DEMO_SAMPLE_PHOTOS, PLAN_LIMITS, PLAN_PRICING } from "@spottie/shared";
 import { fmt, GoogleDriveLogo, GooglePhotosLogo, LanguageSwitcher, Logo, Mark } from "@spottie/ui";
-import { appUrl } from "./urls";
+import { appUrl, langPath } from "./urls";
 import { Footer } from "./Footer";
 
 /** Photos: public/landing (Unsplash License, see README there). Boxes are % [x1, y1, x2, y2], measured by the face worker. */
@@ -92,14 +92,14 @@ const WALL = [
 
 /** spottie.co: the marketing site. Static; every action links into the app (app.spottie.co). */
 export function Landing() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const SLOGANS = t("landing.slogans", { returnObjects: true }) as string[];
   return (
     <div className="min-h-dvh bg-white">
       <div>
         <header className="glass sticky top-0 z-40 flex items-center justify-between gap-2 rounded-none px-4 py-3 shadow-none max-[359px]:px-3 sm:px-10">
           {/* Phones: the mark alone, tighter buttons and the short sign-up label, so long words (German, Ukrainian) fit in one row. */}
-          <a href="#" className="focus-ring shrink-0 rounded-lg" aria-label="spottie">
+          <a href={langPath(i18n.resolvedLanguage ?? "en")} className="focus-ring shrink-0 rounded-lg" aria-label="spottie">
             <Mark className="size-8 min-[440px]:hidden" />
             <Logo className="max-[439px]:hidden" />
           </a>
