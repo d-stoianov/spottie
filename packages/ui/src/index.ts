@@ -4,4 +4,4 @@ export * from "./ui";
 export { GoogleDriveLogo, GooglePhotosLogo } from "./BrandLogos";
 export { LanguageSwitcher } from "./LanguageSwitcher";
 export { default as i18n, fmt, LANGUAGES, type LanguageCode } from "./i18n";
-export { initAnalytics, identifyUser, resetAnalytics } from "./analytics";
+export { initAnalytics, identifyUser, resetAnalytics, track } from "./analytics";

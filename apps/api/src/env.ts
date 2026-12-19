@@ -30,6 +30,9 @@ const schema = z.object({
   STRIPE_PRICE_PRO: z.string().optional(),
   // Let Stripe Tax compute VAT in Checkout (needs Stripe Tax set up in the dashboard).
   STRIPE_AUTOMATIC_TAX: bool,
+  // PostHog project key (the same one as VITE_POSTHOG_KEY) for server-side funnel events: sign-ups and payments.
+  POSTHOG_KEY: z.string().optional(),
+  POSTHOG_HOST: z.string().default("https://eu.i.posthog.com"),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
   // Browser API key for the Google Picker (Drive imports). Restrict it to the Picker API and our origins.
   GOOGLE_PICKER_API_KEY: z.string().optional(),

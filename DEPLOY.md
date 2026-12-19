@@ -84,6 +84,8 @@ Dropbox and iCloud imports need no keys: they read public shared links.
 
 Build variables: **webapp** `VITE_API_URL=https://api.spottie.co`, `VITE_LANDING_URL=https://spottie.co`; **landing** `VITE_APP_URL=https://app.spottie.co`. Both: `VITE_POSTHOG_KEY` (PostHog project token, EU cloud; analytics and session recordings run only in builds that have it, so set it on Railway only; `VITE_POSTHOG_HOST` overrides `https://eu.i.posthog.com`). Caddy listens on `PORT` (Railway sets it).
 
+**Funnel (PostHog):** landing pageviews (`app = landing`) → `demo_started` (webapp) → `signed_up` with `method` email or google (API) → `subscription_started` / `subscription_canceled` (API, from the Stripe webhook). The webapp identifies signed-in users by account id, and the API sends its events with that id, so they join one person. Set **api** `POSTHOG_KEY` to the same project token as `VITE_POSTHOG_KEY` (runtime variable; `POSTHOG_HOST` defaults to the EU cloud); without it the API sends nothing.
+
 ## Scaling
 - Face throughput: raise the `face` service's CPU, `WORKER_CONCURRENCY`, or replicas. Jobs are claimed with `FOR UPDATE SKIP LOCKED`, so replicas never double-process.
 - The API runs the import job loop in-process. For several API replicas this is still safe (same locking), or set `RUN_JOBS=false` on all but one.

@@ -53,6 +53,9 @@ importers:
       pg:
         specifier: ^8.16.3
         version: 8.23.1
+      posthog-node:
+        specifier: ^6.13.1
+        version: 6.13.1
       sharp:
         specifier: ^0.35.6
         version: 0.35.6(@types/node@24.19.5)
@@ -2538,6 +2541,21 @@ packages:
       react:
         optional: true
 
+  posthog-node@6.13.1:
+    resolution: {integrity: sha512-8OhT2eJda54PXazcsz7OvZj53uCsbvjzWsT652kufP8RcpBuZi4SHjeIQVLzqu6RWwKaOCf2dDuNHc4f9J8egw==}
+    engines: {node: '>=22.22.0'}
+    peerDependencies:
+      '@opentelemetry/api': ^1.2.0
+      '@react-email/render': ^2.1.0
+      rxjs: ^7.0.0
+    peerDependenciesMeta:
+      '@opentelemetry/api':
+        optional: true
+      '@react-email/render':
+        optional: true
+      rxjs:
+        optional: true
+
   preact@10.29.8:
     resolution: {integrity: sha512-ej2aVZ+vZ8WO7tvlQWRM9N63A0KzF9q4mWJfDUHgYaIofWY9hu74QdnQrjoPMmZi2/nZ5gN0bJCQF49xQqx09Q==}
     peerDependencies:
@@ -5005,6 +5023,10 @@ snapshots:
       react: 19.3.1
     transitivePeerDependencies:
       - preact-render-to-string
+
+  posthog-node@6.13.1:
+    dependencies:
+      '@posthog/core': 1.74.0
 
   preact@10.29.8: {}
 

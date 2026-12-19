@@ -29,6 +29,17 @@ export function identifyUser(user: { id: string; email: string; name: string; is
   posthog.identify(user.id, { email: user.email, name: user.name, tier: user.tier });
 }
 
+/**
+ * Funnel events captured in the browser. The rest of the funnel comes from the API with the account id:
+ * signed_up (method email | google), subscription_started, subscription_canceled. Landing visits are the
+ * landing site's own pageviews (app = landing).
+ */
+export type ClientEvent = "demo_started";
+
+export function track(event: ClientEvent, properties: Record<string, unknown> = {}) {
+  if (enabled) posthog.capture(event, properties);
+}
+
 export function resetAnalytics() {
   if (enabled) posthog.reset();
 }

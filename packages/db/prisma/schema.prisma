@@ -108,6 +108,8 @@ model Album {
   // Guests may browse and download every photo in the album, not only the ones they are in.
   guestBrowse    Boolean        @default(false) @map("guest_browse")
   matchCount     Int            @default(0) @map("match_count")
+  // Photos guests downloaded: one per photo, including each photo in a "Download all" zip.
+  downloadCount  Int            @default(0) @map("download_count")
   createdAt      DateTime       @default(now()) @map("created_at")
   updatedAt      DateTime       @updatedAt @map("updated_at")
   owner          User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)

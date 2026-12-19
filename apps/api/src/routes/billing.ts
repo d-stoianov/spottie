@@ -4,6 +4,7 @@ import Stripe from "stripe";
 import { prisma } from "@spottie/db";
 import { env } from "../env";
 import { requireUser, type AppEnv } from "./context";
+import { track } from "../lib/analytics";
 
 /**
  * Pro subscription through Stripe. Checkout collects card, billing address and VAT ID; the billing portal
@@ -91,6 +92,11 @@ async function syncSubscription(sub: Stripe.Subscription, userIdHint?: string | 
   const item = sub.items?.data?.[0] as (Stripe.SubscriptionItem & { current_period_end?: number }) | undefined;
   const periodEnd = item?.current_period_end ?? (sub as Stripe.Subscription & { current_period_end?: number }).current_period_end;
   const pro = PRO_STATUSES.includes(sub.status);
+  // Funnel: the moment an account starts or stops paying (Pro set by hand never passes through here).
+  const price = sub.items?.data?.[0]?.price;
+  const value = { plan: "pro", value: (price?.unit_amount ?? 0) / 100, currency: price?.currency?.toUpperCase() };
+  if (pro && user.plan !== "PRO") track(user.id, "subscription_started", { ...value, status: sub.status });
+  if (!pro && user.plan === "PRO" && user.stripeSubscriptionId === sub.id) track(user.id, "subscription_canceled", { ...value, status: sub.status });
   await prisma.user.update({
     where: { id: user.id },
     data: {

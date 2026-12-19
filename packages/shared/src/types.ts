@@ -54,6 +54,8 @@ export interface AlbumDto {
   guestBrowse: boolean;
   matchThreshold: number;
   matchCount: number;
+  /** Photos guests downloaded (each photo in a zip counts). */
+  downloadCount: number;
   coverUrl: string | null;
   /** Where the cover comes from: an uploaded image, a chosen album photo, or the first photo. */
   coverSource: "upload" | "photo" | "auto" | null;

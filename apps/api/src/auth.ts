@@ -5,6 +5,7 @@ import { prisma } from "@spottie/db";
 import { allowedOrigins, env, googleEnabled } from "./env";
 import { verifyCodeEmail, welcomeEmail } from "./emails/templates";
 import { mailUrls, sendEmailInBackground } from "./lib/mail";
+import { track } from "./lib/analytics";
 import { fetchGooglePicture } from "./lib/avatar";
 
 /** Code lifetime, also shown in the email. */
@@ -33,7 +34,11 @@ export const auth = betterAuth({
     sendOnSignUp: true,
     sendOnSignIn: true,
     autoSignInAfterVerification: true,
-    afterEmailVerification: async (user) => sendWelcome(user),
+    afterEmailVerification: async (user) => {
+      sendWelcome(user);
+      // Email sign-ups count once the address is confirmed (an unconfirmed account can't be used).
+      track(user.id, "signed_up", { method: "email" });
+    },
   },
   databaseHooks: {
     account: {
@@ -41,6 +46,9 @@ export const auth = betterAuth({
         // Linking Google to an email account: take the Google profile picture if the user has no photo yet.
         after: async (account) => {
           if (account.providerId !== "google" || !account.accessToken) return;
+          // A Google sign-up (not linking Google to an existing email account): its first and only account.
+          const accounts = await prisma.account.count({ where: { userId: account.userId } });
+          if (accounts === 1) track(account.userId, "signed_up", { method: "google" });
           const user = await prisma.user.findUnique({ where: { id: account.userId }, select: { image: true, avatarKey: true } });
           if (!user || user.image || user.avatarKey) return;
           const picture = await fetchGooglePicture(account.accessToken).catch(() => null);

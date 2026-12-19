@@ -160,13 +160,22 @@ function Overview({ album, limit }: { album: AlbumDto; limit: number }) {
           [t("album.stat.photos"), fmt.n(s.total), t("album.stat.ofLimit", { limit: fmt.n(limit) })],
           [t("album.stat.faces"), fmt.n(s.faces), t("album.stat.inPhotos", { count: s.ready })],
           [t("album.stat.searches"), fmt.n(album.matchCount), album.isPublic ? t("album.stat.linkActive") : t("album.stat.linkOff")],
+          [t("album.stat.downloads"), fmt.n(album.downloadCount), t("album.stat.downloadsSub")],
+          // Photos guests can't be found in, and why: concrete counts instead of a vague "issues" total.
           [
-            t("album.stat.issues"),
-            fmt.n(s.failed + s.duplicates + s.noFaces + s.flagged),
-            s.flagged ? t("album.stat.hiddenNsfw", { count: s.flagged }) : t("album.stat.withoutFaces", { count: s.noFaces }),
+            t("album.stat.unsearchable"),
+            fmt.n(s.noFaces + s.failed + s.flagged),
+            [
+              s.noFaces && t("album.stat.withoutFaces", { count: s.noFaces }),
+              s.failed && t("album.stat.failed", { count: s.failed }),
+              s.flagged && t("album.stat.hiddenNsfw", { count: s.flagged }),
+              s.duplicates && t("album.stat.duplicates", { count: s.duplicates }),
+            ]
+              .filter(Boolean)
+              .join(" · ") || t("album.stat.allSearchable"),
           ],
-        ].map(([label, value, sub]) => (
-          <div key={label} className="rounded-xl bg-canvas p-3.5">
+        ].map(([label, value, sub], i, all) => (
+          <div key={label} className={`rounded-xl bg-canvas p-3.5 ${i === all.length - 1 && all.length % 2 ? "col-span-2" : ""}`}>
             <dt className="text-[13px] text-muted">{label}</dt>
             <dd className="mt-0.5 text-xl font-semibold tabular-nums">{value}</dd>
             <dd className="text-xs text-subtle">{sub}</dd>

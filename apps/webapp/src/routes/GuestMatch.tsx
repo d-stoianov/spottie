@@ -172,7 +172,7 @@ export function GuestMatch() {
             <img src={p.thumbUrl} srcSet={`${p.url} 2x`} alt="" className="max-h-full max-w-full select-none object-contain" draggable={false} />
           )}
           actions={(p) => (
-            <a href={p.url} className="btn btn-sm btn-white">
+            <a href={`${API_URL}/api/public/photos/${p.id}/download${showAll ? "" : `?m=${matchId}`}`} className="btn btn-sm btn-white">
               <Download className="size-3.5" /> {t("common.download")}
             </a>
           )}

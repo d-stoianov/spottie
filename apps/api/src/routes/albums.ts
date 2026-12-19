@@ -165,6 +165,21 @@ export const albums = new Hono<AppEnv>()
     return c.json({ queued: failed.length });
   })
 
+  /** Delete many photos at once (Library selection): files, thumbnails, rows and their faces. */
+  .post("/:id/photos/delete", async (c) => {
+    const album = await ownedAlbum(requireUser(c), c.req.param("id"));
+    const body = (await c.req.json().catch(() => ({}))) as { photoIds?: unknown };
+    const ids = Array.isArray(body.photoIds) ? body.photoIds.filter((x): x is string => typeof x === "string").slice(0, 5000) : [];
+    if (!ids.length) throw new HTTPException(400, { message: "No photos selected" });
+    const photos = await prisma.photo.findMany({ where: { albumId: album.id, id: { in: ids } }, select: { id: true, storageKey: true, thumbKey: true } });
+    await deleteKeys(photos.flatMap((p) => [p.storageKey, p.thumbKey]).filter((k): k is string => Boolean(k)));
+    await prisma.photo.deleteMany({ where: { albumId: album.id, id: { in: photos.map((p) => p.id) } } });
+    if (album.coverPhotoId && photos.some((p) => p.id === album.coverPhotoId)) {
+      await prisma.album.update({ where: { id: album.id }, data: { coverPhotoId: null } });
+    }
+    return c.json({ deleted: photos.length });
+  })
+
   .delete("/:id/photos/:photoId", async (c) => {
     const album = await ownedAlbum(requireUser(c), c.req.param("id"));
     const photo = await prisma.photo.findFirst({ where: { id: c.req.param("photoId"), albumId: album.id } });

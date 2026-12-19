@@ -36,6 +36,7 @@ export async function albumDto(a: Album, stats: AlbumStats, cover: ResolvedCover
     guestBrowse: a.guestBrowse,
     matchThreshold: a.matchThreshold,
     matchCount: a.matchCount,
+    downloadCount: a.downloadCount,
     coverUrl: cover ? await presignGet(cover.key) : null,
     coverSource: cover?.source ?? null,
     bannerUrl: cover ? await presignGet(cover.fullKey) : null,

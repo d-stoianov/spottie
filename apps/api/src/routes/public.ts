@@ -32,7 +32,9 @@ const eventOrder = [{ takenAt: { sort: "asc" as const, nulls: "last" as const } 
 const BROWSE_PAGE = 60;
 
 /** Stream photos as a zip ("store": JPEGs are already compressed, so it stays fast). */
-function zipResponse(c: Context<AppEnv>, albumName: string, photos: Pick<Photo, "storageKey" | "originalName">[]) {
+function zipResponse(c: Context<AppEnv>, album: { id: string; name: string }, photos: Pick<Photo, "storageKey" | "originalName">[]) {
+  const albumName = album.name;
+  void countDownloads(album.id, photos.length);
   const filename = `${albumName.replace(/[^\w\- ]+/g, "").trim() || "photos"} - spottie.zip`;
   c.header("Content-Type", "application/zip");
   c.header("Content-Disposition", `attachment; filename="${filename}"`);
@@ -51,6 +53,11 @@ function zipResponse(c: Context<AppEnv>, albumName: string, photos: Pick<Photo, 
     await zip.finalize();
     await done;
   });
+}
+
+/** Count photos guests download, for the album's stats. Never blocks or fails a download. */
+function countDownloads(albumId: string, n: number) {
+  return prisma.album.update({ where: { id: albumId }, data: { downloadCount: { increment: n } } }).catch(() => undefined);
 }
 
 async function loadMatch(id: string) {
@@ -131,7 +138,7 @@ export const publicRoutes = new Hono<AppEnv>()
     const album = await browsableAlbum(c.req.param("slug"));
     const photos = await prisma.photo.findMany({ where: visible(album.id), orderBy: eventOrder, select: { storageKey: true, originalName: true } });
     if (!photos.length) throw new HTTPException(404, { message: "No photos to download" });
-    return zipResponse(c, album.name, photos);
+    return zipResponse(c, album, photos);
   })
 
   // The selfie is only held in memory long enough to embed it; it is never stored.
@@ -176,5 +183,22 @@ export const publicRoutes = new Hono<AppEnv>()
   .get("/matches/:id/download", async (c) => {
     const { match, ranked } = await loadMatch(c.req.param("id"));
     if (!ranked.length) throw new HTTPException(404, { message: "No photos to download" });
-    return zipResponse(c, match.album.name, ranked.map((r) => r.photo));
+    return zipResponse(c, match.album, ranked.map((r) => r.photo));
+  })
+
+  // One photo, counted, then on to storage. Allowed for a photo in the guest's own results (?m=matchId),
+  // or any photo when the album's creator lets guests browse everything.
+  .get("/photos/:id/download", async (c) => {
+    const id = c.req.param("id");
+    const photo = /^[0-9a-f-]{36}$/i.test(id) ? await prisma.photo.findUnique({ where: { id }, include: { album: true } }) : null;
+    if (!photo || !photo.album.isPublic || !["READY", "NO_FACES"].includes(photo.status)) throw new HTTPException(404, { message: "Photo not found" });
+    let allowed = photo.album.guestBrowse;
+    const matchId = c.req.query("m");
+    if (!allowed && matchId) {
+      const match = await prisma.matchSession.findUnique({ where: { id: matchId } });
+      allowed = !!match && match.albumId === photo.albumId && (match.results as { photoId: string }[]).some((r) => r.photoId === photo.id);
+    }
+    if (!allowed) throw new HTTPException(404, { message: "Photo not found" });
+    void countDownloads(photo.albumId, 1);
+    return c.redirect(await presignGet(photo.storageKey, { downloadName: photo.originalName }), 302);
   });

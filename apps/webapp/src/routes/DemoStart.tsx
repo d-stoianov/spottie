@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router";
 import type { AlbumDto, MeDto } from "@spottie/shared";
 import { ErrorNote, Mark } from "@/components/ui";
 import { api } from "@/lib/api";
+import { track } from "@spottie/ui";
 import { authClient } from "@/lib/auth";
 
 /**
@@ -28,6 +29,7 @@ export function DemoStart() {
         const res = await authClient.signIn.anonymous();
         if (res.error) throw new Error(res.error.message ?? t("landing.demoError"));
         const album = await api<AlbumDto>("/albums", { method: "POST", json: { name: t("landing.demoAlbumName"), sample: true } });
+        track("demo_started");
         await qc.invalidateQueries({ queryKey: ["me"] });
         navigate(`/albums/${album.id}`, { replace: true });
       } catch (e) {
