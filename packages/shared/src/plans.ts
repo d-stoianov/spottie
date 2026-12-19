@@ -10,13 +10,29 @@ export interface PlanLimits {
   maxPhotoMb: number;
   /** Photo storage included, in GB; Pro can add EXTRA_STORAGE blocks on top. */
   storageGb: number;
+  /** Largest zip archive that can be imported, in GB. */
+  zipImportGb: number;
+  /** Guests' "download all": the photos come as zips of at most this many GB each (part 1, part 2, …). */
+  zipDownloadGb: number;
 }
 
+/** "No limit" for counts (albums, photos per album). A number, not Infinity, so it survives JSON. */
+export const UNLIMITED = 1_000_000;
+export const isUnlimited = (n: number) => n >= UNLIMITED;
+
+/** The demo album starts with this many sample photos (apps/api/seed/first-event); they count against its photo cap. */
+export const DEMO_SAMPLE_PHOTOS = 18;
+
 export const PLAN_LIMITS: Record<PlanTier, PlanLimits> = {
-  DEMO: { albums: 1, photosPerAlbum: 50, imports: false, maxPhotoMb: 10, storageGb: 0.5 },
-  FREE: { albums: 3, photosPerAlbum: 100, imports: true, maxPhotoMb: 10, storageGb: 1 },
-  PRO: { albums: 50, photosPerAlbum: 2_500, imports: true, maxPhotoMb: 20, storageGb: 100 },
+  // The demo costs us storage and face scanning for people who may never sign up: 20 photos of your own
+  // next to the samples, 100 MB, and the account is deleted 3 days after it's made (apps/api/src/lib/demos.ts).
+  DEMO: { albums: 1, photosPerAlbum: DEMO_SAMPLE_PHOTOS + 20, imports: false, maxPhotoMb: 5, storageGb: 0.1, zipImportGb: 0, zipDownloadGb: 0.25 },
+  FREE: { albums: 3, photosPerAlbum: 100, imports: true, maxPhotoMb: 10, storageGb: 0.5, zipImportGb: 1, zipDownloadGb: 0.5 },
+  PRO: { albums: UNLIMITED, photosPerAlbum: UNLIMITED, imports: true, maxPhotoMb: 20, storageGb: 100, zipImportGb: 20, zipDownloadGb: 10 },
 };
+
+/** How long an anonymous demo account lives, in days, before it and its album are deleted. */
+export const DEMO_LIFETIME_DAYS = 3;
 
 /**
  * What we charge (docs/PRODUCT.md). Free has the limits above; Pro is full access
@@ -60,4 +76,7 @@ export const photoBytesLimit = (limits: PlanLimits) => limits.maxPhotoMb * 1024 
 const GB = 1024 ** 3;
 /** Total photo storage: the plan's own plus any extra 100 GB blocks (Pro only). */
 export const storageBytesLimit = (limits: PlanLimits, extraBlocks = 0) => Math.round((limits.storageGb + extraBlocks * PLAN_PRICING.EXTRA_STORAGE.storageGb) * GB);
-export const MAX_ZIP_BYTES = 5 * 1024 * 1024 * 1024;
+/** The largest zip any plan may import (Pro); each plan's own cap is PLAN_LIMITS[tier].zipImportGb. */
+export const MAX_ZIP_BYTES = PLAN_LIMITS.PRO.zipImportGb * GB;
+export const zipImportBytesLimit = (limits: PlanLimits) => Math.round(limits.zipImportGb * GB);
+export const zipDownloadBytesLimit = (limits: PlanLimits) => Math.round(limits.zipDownloadGb * GB);

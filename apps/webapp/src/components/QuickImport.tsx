@@ -55,9 +55,15 @@ export function QuickImport({ me }: { me: MeDto }) {
 
   return (
     <div ref={menu} className="relative">
-      <button type="button" className="btn btn-md btn-secondary px-4" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <Download className="size-4" strokeWidth={2.25} /> {t("quickImport.button")}
-        <ChevronDown className={`size-4 text-muted transition-transform ${open ? "rotate-180" : ""}`} />
+      <button
+        type="button"
+        className="btn btn-md btn-secondary px-3 sm:px-4"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <Download className="size-4" strokeWidth={2.25} /> <span className="max-sm:sr-only">{t("quickImport.button")}</span>
+        <ChevronDown className={`size-4 text-muted transition-transform max-sm:hidden ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
         <div role="menu" className="window absolute right-0 top-[calc(100%+8px)] z-40 w-64 p-1.5">

@@ -112,21 +112,25 @@ export async function presignPut(key: string, contentType: string, expiresIn = 3
 
 // Railway buckets are private; every image is served through a presigned GET.
 /**
- * Read URLs are signed as of the start of the current hour (and live an hour longer), so the same photo
- * gets the same URL on every refetch within that hour: the browser reuses its cached image instead of
- * reloading it (which showed as a blur-then-sharp flash whenever the photo list refetched).
+ * Read URLs are short-lived, so a link copied out of the page (or from a guest's results) stops working
+ * within minutes. They are signed as of the start of the current 5-minute window (and live that much longer),
+ * so the same photo gets the same URL on every refetch within the window: the browser reuses its cached image
+ * instead of reloading it (which showed as a blur-then-sharp flash whenever the photo list refetched).
+ * The app refetches lists that carry URLs every 10 minutes (URL_REFRESH_MS in apps/webapp/src/lib/queries.ts).
  */
-const SIGN_WINDOW = 3600;
+export const SIGN_WINDOW = 300;
+/** How long a read URL lives past its sign window by default: 15 to 20 minutes in all. */
+const READ_URL_TTL = 15 * 60;
 const signedAt = () => Math.floor(Date.now() / 1000 / SIGN_WINDOW) * SIGN_WINDOW;
 /**
  * The bucket sends no Cache-Control of its own, so browsers revalidated every image on each view. A URL is
  * handed out for one sign window only, so caching it for that long never shows a replaced file for more than
- * the window, and every image is fetched once per hour at most.
+ * the window, and every image is fetched once per window at most.
  */
 export const IMAGE_CACHE_CONTROL = `private, max-age=${SIGN_WINDOW}`;
 
 export async function presignGet(key: string, opts: { expiresIn?: number; downloadName?: string } = {}) {
-  const expiresIn = (opts.expiresIn ?? 6 * 3600) + SIGN_WINDOW;
+  const expiresIn = (opts.expiresIn ?? READ_URL_TTL) + SIGN_WINDOW;
   if (DRIVER === "local") return localUrl("GET", key, expiresIn, opts.downloadName ? { dl: opts.downloadName } : {}, signedAt());
   return getSignedUrl(
     signer,

@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, ChevronRight, ImageUp, Images, Settings2, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import type { AlbumDto } from "@spottie/shared";
+import { isUnlimited, type AlbumDto } from "@spottie/shared";
 import { ImportPanel } from "@/components/ImportPanel";
 import { CoverPicker } from "@/components/CoverPicker";
 import { FadeImg } from "@/components/FadeImg";
@@ -71,7 +71,7 @@ export function AlbumPage() {
 
       {settings && <AlbumSettings album={album} onClose={() => setSettings(false)} />}
 
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-3">
         <Overview album={album} limit={me.limits.photosPerAlbum} />
         <Uploader ref={uploader} albumId={album.id} remaining={remaining} />
         <div className="space-y-6">
@@ -157,7 +157,7 @@ function Overview({ album, limit }: { album: AlbumDto; limit: number }) {
       </div>
       <dl className="mt-4 grid grid-cols-2 gap-3">
         {[
-          [t("album.stat.photos"), fmt.n(s.total), t("album.stat.ofLimit", { limit: fmt.n(limit) })],
+          [t("album.stat.photos"), fmt.n(s.total), isUnlimited(limit) ? t("album.stat.unlimited") : t("album.stat.ofLimit", { limit: fmt.n(limit) })],
           [t("album.stat.faces"), fmt.n(s.faces), t("album.stat.inPhotos", { count: s.ready })],
           [t("album.stat.searches"), fmt.n(album.matchCount), album.isPublic ? t("album.stat.linkActive") : t("album.stat.linkOff")],
           [t("album.stat.downloads"), fmt.n(album.downloadCount), t("album.stat.downloadsSub")],

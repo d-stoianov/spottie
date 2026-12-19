@@ -3,14 +3,14 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Crown, Images, LayoutGrid, LifeBuoy, LogOut, Plus, Settings } from "lucide-react";
 import { useEffect } from "react";
 import { Link, Navigate, NavLink, Outlet, useLocation } from "react-router";
-import { PLAN_PRICING, type MeDto } from "@spottie/shared";
+import { DEMO_SAMPLE_PHOTOS, PLAN_PRICING, type MeDto } from "@spottie/shared";
 import { authClient } from "@/lib/auth";
 import { LANDING_URL } from "@/lib/urls";
 import { fmt } from "@/i18n";
 import { identifyUser, LanguageSwitcher, resetAnalytics } from "@spottie/ui";
 import { useMe } from "@/lib/queries";
 import { PRO_MAILTO, useBilling } from "@/lib/billing";
-import { Avatar, ButtonLink, Logo, PageSpinner } from "./ui";
+import { Avatar, ButtonLink, Logo, Mark, PageSpinner } from "./ui";
 import { QuickImport } from "./QuickImport";
 
 /** Re-mounts on navigation so each page plays the enter transition. */
@@ -47,12 +47,39 @@ export function AppLayout() {
         <Sidebar me={me} />
         <div className="flex min-w-0 flex-1 flex-col">
           <TopBar me={me} />
-          <main className="flex-1 bg-canvas/60 px-4 py-6 sm:px-8">
+          {/* Phones: room at the bottom for the tab bar. */}
+          <main className="flex-1 bg-canvas/60 px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-6 sm:px-8 md:pb-6">
             <PageTransition />
           </main>
         </div>
       </div>
+      <TabBar />
     </div>
+  );
+}
+
+/** Phones and small tablets have no sidebar: the same pages as a tab bar along the bottom. */
+function TabBar() {
+  const { t } = useTranslation();
+  return (
+    <nav
+      aria-label={t("shell.navigation")}
+      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+    >
+      {nav.map(({ to, label, icon: Icon, end }) => (
+        <NavLink
+          key={to}
+          to={to}
+          end={end}
+          className={({ isActive }) =>
+            `focus-ring flex flex-col items-center gap-0.5 py-2.5 text-[11.5px] font-medium ${isActive ? "text-coral" : "text-ink/60 hover:text-ink"}`
+          }
+        >
+          <Icon className="size-[21px]" strokeWidth={1.75} />
+          {t(label)}
+        </NavLink>
+      ))}
+    </nav>
   );
 }
 
@@ -123,7 +150,7 @@ function PlanCard({ me }: { me: MeDto }) {
       </span>
       <p className="relative mt-3 font-[family-name:var(--font-display)] text-[17px] font-bold leading-tight">{demo ? t("shell.keepAlbum") : t("shell.upgradeToPro")}</p>
       <p className="relative mt-1 max-w-[85%] text-[13px] text-white/70">
-        {demo ? t("shell.demoLimited", { count: me.limits.photosPerAlbum }) : t("shell.proPitch", { price: fmt.eur(PLAN_PRICING.PRO.eurPerMonth), storage: fmt.n(PLAN_PRICING.PRO.storageGb) })}
+        {demo ? t("shell.demoLimited", { count: me.limits.photosPerAlbum - DEMO_SAMPLE_PHOTOS }) : t("shell.proPitch", { price: fmt.eur(PLAN_PRICING.PRO.eurPerMonth), storage: fmt.n(PLAN_PRICING.PRO.storageGb) })}
       </p>
       {demo ? (
         <ButtonLink to="/sign-up" variant="primary" className="relative mt-3 h-auto min-h-9 w-full whitespace-normal py-2 text-center leading-tight">
@@ -156,23 +183,25 @@ function UpgradeButton({ me }: { me: MeDto }) {
 function TopBar({ me }: { me: MeDto }) {
   const { t } = useTranslation();
   return (
-    <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-canvas px-4 py-3 sm:px-8">
-      <Link to="/" className="focus-ring rounded-lg md:hidden">
-        <Logo />
+    <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-line bg-canvas px-4 py-3 sm:gap-3 sm:px-8">
+      {/* Phones: the mark alone and icon buttons, so the bar fits in 320 px. */}
+      <Link to="/" className="focus-ring shrink-0 rounded-lg md:hidden" aria-label="spottie">
+        <Mark className="size-8 sm:hidden" />
+        <Logo className="max-sm:hidden" />
       </Link>
-      <div className="ml-auto flex items-center gap-3 sm:gap-4">
+      <div className="ml-auto flex items-center gap-2 sm:gap-4">
         <QuickImport me={me} />
-        <ButtonLink to="/albums?new=1" className="px-4">
-          <Plus className="size-4" strokeWidth={2.25} /> {t("shell.newAlbum")}
+        <ButtonLink to="/albums?new=1" className="px-3 sm:px-4">
+          <Plus className="size-4" strokeWidth={2.25} /> <span className="max-sm:sr-only">{t("shell.newAlbum")}</span>
         </ButtonLink>
         <LanguageSwitcher />
-        <div className="flex items-center gap-3">
+        <Link to="/settings" className="focus-ring flex shrink-0 items-center gap-3 rounded-full" aria-label={t("nav.settings")}>
           <Avatar name={me.isAnonymous ? t("shell.guest") : me.name} src={me.avatarUrl} />
           <div className="hidden leading-tight lg:block">
             <p className="text-[15px] font-medium text-ink">{me.isAnonymous ? t("shell.demoAccount") : me.name}</p>
             <p className="text-[13px] text-muted">{me.tier === "PRO" ? t("shell.proPlan") : me.tier === "FREE" ? t("shell.freePlan") : t("shell.notSaved")}</p>
           </div>
-        </div>
+        </Link>
       </div>
     </header>
   );

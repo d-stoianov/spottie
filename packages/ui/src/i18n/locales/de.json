@@ -10,6 +10,7 @@
     "save": "Speichern",
     "signIn": "Anmelden",
     "signUp": "Kostenlos registrieren",
+    "signUpShort": "Registrieren",
     "signOut": "Abmelden",
     "support": "Support",
     "createFreeAccount": "Kostenloses Konto erstellen",
@@ -38,7 +39,7 @@
   },
   "shell": {
     "keepAlbum": "Album behalten",
-    "demoLimited": "Die Demo ist auf {{count, number}} Fotos begrenzt",
+    "demoLimited": "Demo: bis zu {{count, number}} eigene Fotos",
     "upgradeToPro": "Auf Pro upgraden",
     "proPitch": "Voller Zugriff, {{storage}} GB, {{price}}/Monat",
     "newAlbum": "Neues Album",
@@ -46,7 +47,8 @@
     "demoAccount": "Demo-Konto",
     "proPlan": "Pro-Tarif",
     "freePlan": "Free-Tarif",
-    "notSaved": "Noch nicht gespeichert"
+    "notSaved": "Noch nicht gespeichert",
+    "navigation": "Navigation"
   },
   "status": {
     "PENDING_UPLOAD": "Wird hochgeladen",
@@ -120,19 +122,22 @@
     "cameraUnavailable": "Kamera nicht verfügbar. Lade stattdessen ein Selfie hoch.",
     "lookStraight": "Schau bei gutem Licht direkt in die Kamera.",
     "take": "Selfie machen",
-    "flashOn": "Blitz an",
-    "flashOff": "Blitz aus",
     "hint": {
       "noFace": "Zeig dein Gesicht",
       "closer": "Etwas näher ran",
       "back": "Etwas weiter weg",
       "center": "Gesicht in die Mitte",
-      "ready": "Perfekt, jetzt auslösen!"
+      "ready": "Geschafft!",
+      "hold": "Stillhalten, wird gescannt…",
+      "dark": "Zu dunkel. Licht einschalten"
     },
     "retake": "Neu aufnehmen",
     "useCamera": "Kamera nutzen",
     "upload": "Hochladen",
-    "privacy": "Dein Selfie wird einmal genutzt, um dich zu finden, und dann gelöscht."
+    "privacy": "Dein Selfie wird einmal genutzt, um dich zu finden, und dann gelöscht.",
+    "lightOn": "Selfie-Licht einschalten",
+    "lightOff": "Selfie-Licht ausschalten",
+    "lightActive": "Das Selfie-Licht ist an"
   },
   "imports": {
     "title": "Importieren",
@@ -155,7 +160,7 @@
     "googleNotConfigured": "Google-Anmeldung ist auf diesem Server nicht eingerichtet (GOOGLE_CLIENT_ID).",
     "driveConnectHint": "Verbinde Google Drive einmal und wähle dann Ordner oder Fotos in Googles eigener Auswahl.",
     "connectDrive": "Google Drive verbinden",
-    "zipHelp": "Lade eine .zip-Datei mit Fotos hoch (bis zu 5 GB). Wir entpacken sie auf dem Server, inklusive Ordnern.",
+    "zipHelp": "Lade eine .zip-Datei mit Fotos hoch (bis zu {{gb}} GB in deinem Tarif). Wir entpacken sie auf dem Server, inklusive Ordnern.",
     "uploadingPct": "Upload {{pct}} %",
     "chooseZip": "Zip-Datei wählen",
     "linksPlaceholder": "Eine Bild-URL pro Zeile",
@@ -179,7 +184,7 @@
     "dropboxChoose": "Aus Dropbox auswählen",
     "zipRoom_one": "In diesem Album ist mit deinem Tarif noch Platz für {{count, number}} Foto; enthält die Zip-Datei mehr, importieren wir, was passt, und sagen dir, was fehlt.",
     "zipRoom_other": "In diesem Album ist mit deinem Tarif noch Platz für {{count, number}} Fotos; enthält die Zip-Datei mehr, importieren wir, was passt, und sagen dir, was fehlt.",
-    "upgradeForLimit": "Mit Pro bis zu {{limit}} pro Album.",
+    "upgradeForLimit": "Mit Pro unbegrenzt viele Fotos pro Album.",
     "moreSpace": "Mehr nötig? Zusätzlicher Speicher kostet {{price}}/Monat pro 100 GB; schreib uns.",
     "limitReached_one": "Album voll: {{count, number}} Foto hat nicht mehr gepasst (Tariflimit {{limit}}).",
     "limitReached_other": "Album voll: {{count, number}} Fotos haben nicht mehr gepasst (Tariflimit {{limit}}).",
@@ -290,7 +295,7 @@
     "limitReached": "Albumlimit deines Tarifs erreicht",
     "noneFound": "Keine Alben gefunden.",
     "demoLimit": "Die Demo umfasst ein Album. Mit einem kostenlosen Konto bekommst du bis zu 3.",
-    "planLimit": "Dein Tarif umfasst {{count, number}} Alben. Mit Pro bis zu {{pro, number}}.",
+    "planLimit": "Dein Tarif umfasst {{count, number}} Alben. Mit Pro unbegrenzt viele.",
     "proLimit": "Pro umfasst {{count, number}} Alben. Lösche ein altes oder schreib an support@spottie.co, wenn du mehr brauchst.",
     "newAlbum": "Neues Album",
     "name": "Name",
@@ -321,7 +326,8 @@
       "failed_other": "{{count, number}} fehlgeschlagen",
       "duplicates_one": "{{count, number}} Duplikat übersprungen",
       "duplicates_other": "{{count, number}} Duplikate übersprungen",
-      "allSearchable": "jedes Foto ist auffindbar"
+      "allSearchable": "jedes Foto ist auffindbar",
+      "unlimited": "unbegrenzt mit Pro"
     },
     "name": "Name",
     "linkActive": "Gästelink aktiv",
@@ -373,7 +379,8 @@
     "photoChange": "Foto ändern",
     "photoUploading": "Wird hochgeladen…",
     "photoRemove": "Foto entfernen",
-    "photoTooBig": "Das Foto muss kleiner als 8 MB sein."
+    "photoTooBig": "Das Foto muss kleiner als 8 MB sein.",
+    "unlimitedPhotos": "Unbegrenzt viele Fotos pro Album"
   },
   "auth": {
     "createTitle": "Konto erstellen",
@@ -436,7 +443,11 @@
       "grid": "Raster",
       "list": "Liste"
     },
-    "findYourself": "Mach ein Selfie, um deine Fotos zu finden"
+    "findYourself": "Mach ein Selfie, um deine Fotos zu finden",
+    "maybeBodyOnly": "Knapp, aber wir sind nicht sicher. Sag uns, ob du das bist.",
+    "downloadPart": "Teil {{n}} von {{total}}",
+    "downloadParts_one": "Zu viel für eine Zip-Datei, darum in {{count}} Teil.",
+    "downloadParts_other": "Zu viel für eine Zip-Datei, darum in {{count}} Teilen."
   },
   "errors": {
     "WORKER_STARTING": "Die Gesichtserkennung startet gerade, versuch es in einer Minute noch einmal.",
@@ -446,7 +457,7 @@
     "ALBUM_NOT_FOUND": "Album nicht gefunden",
     "SELFIE_MISSING": "Füge ein Selfie hinzu",
     "SELFIE_TOO_LARGE": "Das Selfie ist zu groß",
-    "DEMO_PHOTO_LIMIT": "Die Demo ist auf {{limit}} Fotos begrenzt. Erstelle ein kostenloses Konto, um mehr hinzuzufügen.",
+    "DEMO_PHOTO_LIMIT": "In der Demo kannst du bis zu {{limit}} eigene Fotos hinzufügen. Erstelle ein kostenloses Konto für mehr.",
     "PLAN_PHOTO_LIMIT": "Dein Tarif erlaubt {{limit}} Fotos pro Album ({{used}} genutzt).",
     "DEMO_ALBUM_LIMIT": "Die Demo umfasst ein Album. Erstelle ein kostenloses Konto für mehr.",
     "PLAN_ALBUM_LIMIT": "Dein Tarif erlaubt {{limit}} Alben.",
@@ -464,7 +475,8 @@
     "DROPBOX_NOT_CONFIGURED": "Importe aus Dropbox sind auf diesem Server noch nicht eingerichtet.",
     "PHOTO_TOO_LARGE": "In deinem Tarif dürfen Fotos bis {{mb}} MB groß sein.",
     "STORAGE_FULL": "Dein Speicher ist voll ({{used}} von {{limit}} GB).",
-    "STORAGE_NEEDS_PRO": "Zusatzspeicher gibt es mit Pro."
+    "STORAGE_NEEDS_PRO": "Zusatzspeicher gibt es mit Pro.",
+    "ZIP_TOO_LARGE": "Zip-Archive dürfen in deinem Tarif bis zu {{gb}} GB groß sein."
   },
   "landing": {
     "slogans": [
@@ -483,7 +495,7 @@
     "h1b": "Einfach finden.",
     "lead": "Jedes Foto des Abends. Ein Selfie. spottie findet jedes Foto von dir, ob Party, Hochzeit oder Konferenz, in unter einer Sekunde.",
     "cta": "Gratis testen, ohne Anmeldung",
-    "demoNote": "Demo-Album · bis zu 50 Fotos",
+    "demoNote": "Demo-Album · bis zu {{count}} Fotos · {{days}} Tage gespeichert",
     "trust": [
       "Keine App, kein Konto für Gäste",
       "Selfies werden nie gespeichert",
@@ -575,7 +587,7 @@
         },
         "zip": {
           "name": "Zip-Archiv",
-          "note": "Bis zu 5 GB, wir entpacken für dich"
+          "note": "Bis zu {{gb}} GB, wir entpacken für dich"
         }
       }
     },
@@ -592,7 +604,7 @@
         "features": [
           "{{albums}} Alben mit je {{photos}} Fotos",
           "Fotos bis {{mb}} MB",
-          "{{gb}} GB Fotospeicher",
+          "{{storage}} Fotospeicher",
           "Import aus Google Drive, Google Photos, Dropbox, iCloud und Zip",
           "Unbegrenzte Selfie-Suchen für Gäste",
           "QR-Code und Gästelink"
@@ -604,15 +616,23 @@
         "badge": "Voller Zugriff",
         "note": "Für Fotografen und viel beschäftigte Gastgeber",
         "features": [
-          "{{albums}} Alben",
-          "Bis zu {{photos}} Fotos pro Album",
+          "Unbegrenzt viele Alben und Fotos",
           "Fotos bis {{mb}} MB",
           "{{storage}} GB Fotospeicher",
+          "Zip-Importe bis {{zip}} GB",
+          "Gäste laden bis zu {{download}} GB in einer Zip-Datei",
           "Alle Importe, unbegrenzte Gästesuchen"
         ],
         "cta": "Pro holen",
         "moreSpace": "Mehr als {{storage}} GB nötig? Zusätzlicher Speicher kostet {{extraPrice}}/Monat pro {{extraGb}} GB. Buch so viel dazu, wie du brauchst."
       }
+    },
+    "pages": {
+      "label": "Mehr über spottie",
+      "about": "Über uns",
+      "faq": "FAQ",
+      "contact": "Kontakt",
+      "cookies": "Cookies"
     }
   },
   "cover": {
@@ -635,7 +655,7 @@
   "demo": {
     "preparing": "Dein Demo-Album wird vorbereitet…",
     "bannerTitle": "Behalte dieses Album",
-    "bannerBody": "Du probierst spottie als Gast. Registriere dich kostenlos und deine Alben, Fotos und gefundenen Gesichter kommen mit.",
+    "bannerBody": "Du probierst spottie als Gast. Demo-Alben werden nach 3 Tagen gelöscht. Registriere dich kostenlos und deine Alben, Fotos und gefundenen Gesichter kommen mit.",
     "signUpEmail": "Mit E-Mail registrieren"
   },
   "billing": {
@@ -676,7 +696,7 @@
   "storage": {
     "title": "Speicher",
     "used": "{{used}} von {{limit}} belegt",
-    "createAccount": "Kostenloses Konto für {{gb}} GB erstellen",
+    "createAccount": "Kostenloses Konto für {{storage}} erstellen",
     "upgrade": "Mit Pro {{gb}} GB",
     "askMore": "Mehr nötig? {{gb}} GB mehr kosten {{price}}/Monat: schreib uns",
     "extra": "Inklusive +{{gb}} GB Zusatzspeicher ({{price}}/Monat)",

@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { PLAN_LIMITS, type AlbumDto } from "@spottie/shared";
+import { isUnlimited, type AlbumDto } from "@spottie/shared";
 import { AlbumTile } from "@/components/AlbumTile";
 import { StorageMeter } from "@/components/StorageMeter";
 import { Button, Card, ErrorNote, Input, PageSpinner } from "@/components/ui";
@@ -32,7 +32,7 @@ export function AlbumsPage() {
         <div>
           <h1 className="text-2xl font-semibold">{t("albums.title")}</h1>
           <p className="mt-1 text-[15px] text-muted">
-            {t("albums.quota", { used: albums.length, limit: me.limits.albums >= 1000 ? t("albums.unlimited") : me.limits.albums })}
+            {t("albums.quota", { used: albums.length, limit: isUnlimited(me.limits.albums) ? t("albums.unlimited") : me.limits.albums })}
           </p>
         </div>
         <div className="w-full rounded-2xl bg-white p-4 shadow-[0_0_0_1px_var(--color-line)] sm:w-80">
@@ -54,7 +54,7 @@ function LimitNote({ isDemo, pro, limit }: { isDemo: boolean; pro: boolean; limi
   const { t } = useTranslation();
   return (
     <Card className="p-5 text-[15px] text-muted">
-      {isDemo ? t("albums.demoLimit") : pro ? t("albums.proLimit", { count: limit }) : t("albums.planLimit", { count: limit, pro: PLAN_LIMITS.PRO.albums })}
+      {isDemo ? t("albums.demoLimit") : pro ? t("albums.proLimit", { count: limit }) : t("albums.planLimit", { count: limit })}
     </Card>
   );
 }

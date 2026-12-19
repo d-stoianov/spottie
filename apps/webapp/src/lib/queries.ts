@@ -3,6 +3,12 @@ import { useEffect } from "react";
 import type { AlbumDto, ImportDto, MeDto, PhotoDto, PhotoSort } from "@spottie/shared";
 import { api, ApiError } from "./api";
 
+/**
+ * Image URLs are signed for 15 to 20 minutes (apps/api/src/lib/storage.ts), so queries that carry them refetch
+ * at least this often, or lazy-loaded images further down a long-open page would hit expired links.
+ */
+export const URL_REFRESH_MS = 10 * 60_000;
+
 export function useMe() {
   return useQuery({
     queryKey: ["me"],
@@ -22,7 +28,7 @@ export function useAlbums() {
   return useQuery({
     queryKey: ["albums"],
     queryFn: () => api<AlbumDto[]>("/albums"),
-    refetchInterval: (q) => (q.state.data?.some((a) => a.stats.processing > 0) ? 4000 : false),
+    refetchInterval: (q) => (q.state.data?.some((a) => a.stats.processing > 0) ? 4000 : URL_REFRESH_MS),
   });
 }
 
@@ -30,7 +36,7 @@ export function useAlbum(id: string) {
   return useQuery({
     queryKey: ["album", id],
     queryFn: () => api<AlbumDto>(`/albums/${id}`),
-    refetchInterval: (q) => (q.state.data?.stats.processing ? 2500 : false),
+    refetchInterval: (q) => (q.state.data?.stats.processing ? 2500 : URL_REFRESH_MS),
   });
 }
 
@@ -42,7 +48,7 @@ export function usePhotos(albumId: string, filter: PhotoFilter, sort: PhotoSort,
     queryKey: ["photos", albumId, filter, sort, limit, version],
     queryFn: () =>
       api<{ total: number; photos: PhotoDto[] }>(`/albums/${albumId}/photos?limit=${limit}&sort=${sort}${filter === "issues" ? "&status=issues" : ""}`),
-    refetchInterval: processing ? 3000 : false,
+    refetchInterval: processing ? 3000 : URL_REFRESH_MS,
     placeholderData: (prev) => prev,
   });
 }

@@ -64,7 +64,7 @@ export function MoreStorage({ me }: { me: MeDto }) {
   if (me.isAnonymous)
     return (
       <Link to="/sign-up" className="text-[13px] font-medium text-primary hover:underline">
-        {t("storage.createAccount", { gb: fmt.n(PLAN_LIMITS.FREE.storageGb) })}
+        {t("storage.createAccount", { storage: fmt.storage(PLAN_LIMITS.FREE.storageGb) })}
       </Link>
     );
   if (me.tier !== "PRO")

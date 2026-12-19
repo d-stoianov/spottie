@@ -17,7 +17,7 @@ import { useAlbum, useImports, useMe } from "@/lib/queries";
 import { fmt } from "@/i18n";
 import { Link } from "react-router";
 import { ButtonLink, Button, Card, CardHeader, ErrorNote, Input } from "./ui";
-import { PHOTO_FILE_ACCEPT, PLAN_LIMITS, PLAN_PRICING } from "@spottie/shared";
+import { PHOTO_FILE_ACCEPT, PLAN_PRICING, isUnlimited, zipImportBytesLimit } from "@spottie/shared";
 
 type Tab = "drive" | "gphotos" | "dropbox" | "icloud" | "zip" | "links";
 
@@ -216,11 +216,12 @@ function DriveImport({ albumId, me, onDone }: { albumId: string; me: MeDto; onDo
 function ZipImport({ albumId, me, onDone }: { albumId: string; me: MeDto; onDone: () => void }) {
   const { t } = useTranslation();
   const { data: album } = useAlbum(albumId);
-  const room = album ? Math.max(0, me.limits.photosPerAlbum - (album.stats.total - album.stats.duplicates)) : null;
+  const room = album && !isUnlimited(me.limits.photosPerAlbum) ? Math.max(0, me.limits.photosPerAlbum - (album.stats.total - album.stats.duplicates)) : null;
   const input = useRef<HTMLInputElement>(null);
   const [pct, setPct] = useState<number | null>(null);
   const run = useMutation({
     mutationFn: async (file: File) => {
+      if (file.size > zipImportBytesLimit(me.limits)) throw new Error(t("errors.ZIP_TOO_LARGE", { gb: me.limits.zipImportGb }));
       const target = await api<{ key: string; url: string; headers: Record<string, string> }>(`/albums/${albumId}/imports/zip-upload`, {
         method: "POST",
         json: { name: file.name, size: file.size },
@@ -234,7 +235,7 @@ function ZipImport({ albumId, me, onDone }: { albumId: string; me: MeDto; onDone
   });
   return (
     <div className="space-y-3">
-      <p className="text-sm text-muted">{t("imports.zipHelp")}</p>
+      <p className="text-sm text-muted">{t("imports.zipHelp", { gb: me.limits.zipImportGb })}</p>
       {room !== null && (
         <p className="text-sm text-muted">
           {t("imports.zipRoom", { count: room })}{" "}
@@ -244,7 +245,7 @@ function ZipImport({ albumId, me, onDone }: { albumId: string; me: MeDto; onDone
             </a>
           ) : (
             <Link to="/settings?upgrade=pro" className="font-medium text-ink underline">
-              {t("imports.upgradeForLimit", { limit: fmt.n(PLAN_LIMITS.PRO.photosPerAlbum) })}
+              {t("imports.upgradeForLimit")}
             </Link>
           )}
         </p>

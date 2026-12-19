@@ -10,6 +10,7 @@
     "save": "Opslaan",
     "signIn": "Inloggen",
     "signUp": "Gratis aanmelden",
+    "signUpShort": "Aanmelden",
     "signOut": "Uitloggen",
     "support": "Support",
     "createFreeAccount": "Gratis account maken",
@@ -38,7 +39,7 @@
   },
   "shell": {
     "keepAlbum": "Bewaar je album",
-    "demoLimited": "De demo is beperkt tot {{count, number}} foto's",
+    "demoLimited": "Demo: max. {{count, number}} eigen foto's",
     "upgradeToPro": "Upgrade naar Pro",
     "proPitch": "Volledige toegang, {{storage}} GB, {{price}}/maand",
     "newAlbum": "Nieuw album",
@@ -46,7 +47,8 @@
     "demoAccount": "Demo-account",
     "proPlan": "Pro-abonnement",
     "freePlan": "Gratis abonnement",
-    "notSaved": "Nog niet opgeslagen"
+    "notSaved": "Nog niet opgeslagen",
+    "navigation": "Navigatie"
   },
   "status": {
     "PENDING_UPLOAD": "Uploaden",
@@ -120,19 +122,22 @@
     "cameraUnavailable": "Camera niet beschikbaar. Upload in plaats daarvan een selfie.",
     "lookStraight": "Kijk recht in de camera, in goed licht.",
     "take": "Selfie maken",
-    "flashOn": "Flits aan",
-    "flashOff": "Flits uit",
     "hint": {
       "noFace": "Laat je gezicht zien",
       "closer": "Kom iets dichterbij",
       "back": "Ga iets verder weg",
       "center": "Zet je gezicht in het midden",
-      "ready": "Perfect, maak hem nu!"
+      "ready": "Gelukt!",
+      "hold": "Stilhouden, even scannen…",
+      "dark": "Te donker. Zet het licht aan"
     },
     "retake": "Opnieuw",
     "useCamera": "Camera gebruiken",
     "upload": "Uploaden",
-    "privacy": "Je selfie wordt één keer gebruikt om je te vinden en daarna gewist."
+    "privacy": "Je selfie wordt één keer gebruikt om je te vinden en daarna gewist.",
+    "lightOn": "Selfielicht aanzetten",
+    "lightOff": "Selfielicht uitzetten",
+    "lightActive": "Het selfielicht staat aan"
   },
   "imports": {
     "title": "Importeren",
@@ -155,7 +160,7 @@
     "googleNotConfigured": "Inloggen met Google is niet ingesteld op deze server (GOOGLE_CLIENT_ID).",
     "driveConnectHint": "Koppel Google Drive één keer en kies daarna mappen of foto's in de eigen kiezer van Google.",
     "connectDrive": "Google Drive verbinden",
-    "zipHelp": "Upload een .zip met foto's (max. 5 GB). Wij pakken het uit op de server, inclusief mappen.",
+    "zipHelp": "Upload een .zip met foto's (max. {{gb}} GB met jouw abonnement). Wij pakken het uit op de server, inclusief mappen.",
     "uploadingPct": "Uploaden {{pct}}%",
     "chooseZip": "Zip-bestand kiezen",
     "linksPlaceholder": "Eén afbeeldings-URL per regel",
@@ -179,7 +184,7 @@
     "dropboxChoose": "Kiezen uit Dropbox",
     "zipRoom_one": "Dit album heeft op je abonnement nog ruimte voor {{count, number}} foto; staat er meer in de zip, dan importeren we wat past en laten we zien wat niet paste.",
     "zipRoom_other": "Dit album heeft op je abonnement nog ruimte voor {{count, number}} foto's; staat er meer in de zip, dan importeren we wat past en laten we zien wat niet paste.",
-    "upgradeForLimit": "Upgrade naar Pro voor tot {{limit}} per album.",
+    "upgradeForLimit": "Upgrade naar Pro voor onbeperkt foto's per album.",
     "moreSpace": "Meer nodig? Extra opslag kost {{price}}/maand per 100 GB; mail ons.",
     "limitReached_one": "Album vol: {{count, number}} foto paste niet meer (limiet {{limit}}).",
     "limitReached_other": "Album vol: {{count, number}} foto's pasten niet meer (limiet {{limit}}).",
@@ -290,7 +295,7 @@
     "limitReached": "Albumlimiet van je abonnement bereikt",
     "noneFound": "Geen albums gevonden.",
     "demoLimit": "De demo heeft één album. Maak een gratis account voor maximaal 3.",
-    "planLimit": "Je abonnement heeft {{count, number}} albums. Upgrade naar Pro voor maximaal {{pro, number}}.",
+    "planLimit": "Je abonnement heeft {{count, number}} albums. Upgrade naar Pro voor onbeperkt albums.",
     "proLimit": "Pro heeft {{count, number}} albums. Verwijder een oud album of mail support@spottie.co voor meer.",
     "newAlbum": "Nieuw album",
     "name": "Naam",
@@ -321,7 +326,8 @@
       "failed_other": "{{count, number}} mislukt",
       "duplicates_one": "{{count, number}} duplicaat overgeslagen",
       "duplicates_other": "{{count, number}} duplicaten overgeslagen",
-      "allSearchable": "elke foto is vindbaar"
+      "allSearchable": "elke foto is vindbaar",
+      "unlimited": "geen limiet met Pro"
     },
     "name": "Naam",
     "linkActive": "Gastenlink actief",
@@ -373,7 +379,8 @@
     "photoChange": "Foto wijzigen",
     "photoUploading": "Uploaden…",
     "photoRemove": "Foto verwijderen",
-    "photoTooBig": "De foto moet kleiner zijn dan 8 MB."
+    "photoTooBig": "De foto moet kleiner zijn dan 8 MB.",
+    "unlimitedPhotos": "Onbeperkt foto's per album"
   },
   "auth": {
     "createTitle": "Maak je account",
@@ -436,7 +443,11 @@
       "grid": "Raster",
       "list": "Lijst"
     },
-    "findYourself": "Maak een selfie om je foto's te vinden"
+    "findYourself": "Maak een selfie om je foto's te vinden",
+    "maybeBodyOnly": "Bijna, maar we weten het niet zeker. Laat ons weten of jij het bent.",
+    "downloadPart": "Deel {{n}} van {{total}}",
+    "downloadParts_one": "Te veel voor één zip, dus het komt in {{count}} deel.",
+    "downloadParts_other": "Te veel voor één zip, dus het komt in {{count}} delen."
   },
   "errors": {
     "WORKER_STARTING": "Gezichtsherkenning start op, probeer het over een minuutje opnieuw.",
@@ -446,7 +457,7 @@
     "ALBUM_NOT_FOUND": "Album niet gevonden",
     "SELFIE_MISSING": "Voeg een selfie toe",
     "SELFIE_TOO_LARGE": "Selfie is te groot",
-    "DEMO_PHOTO_LIMIT": "De demo is beperkt tot {{limit}} foto's. Maak een gratis account om meer toe te voegen.",
+    "DEMO_PHOTO_LIMIT": "In de demo kun je max. {{limit}} eigen foto's toevoegen. Maak een gratis account om meer toe te voegen.",
     "PLAN_PHOTO_LIMIT": "Je abonnement staat {{limit}} foto's per album toe ({{used}} gebruikt).",
     "DEMO_ALBUM_LIMIT": "De demo heeft één album. Maak een gratis account voor meer.",
     "PLAN_ALBUM_LIMIT": "Je abonnement staat {{limit}} albums toe.",
@@ -464,7 +475,8 @@
     "DROPBOX_NOT_CONFIGURED": "Importeren uit Dropbox is op deze server nog niet ingesteld.",
     "PHOTO_TOO_LARGE": "Op je abonnement mogen foto's tot {{mb}} MB zijn.",
     "STORAGE_FULL": "Je opslag is vol ({{used}} van {{limit}} GB).",
-    "STORAGE_NEEDS_PRO": "Extra opslag is beschikbaar met Pro."
+    "STORAGE_NEEDS_PRO": "Extra opslag is beschikbaar met Pro.",
+    "ZIP_TOO_LARGE": "Zip-bestanden mogen met jouw abonnement max. {{gb}} GB zijn."
   },
   "landing": {
     "slogans": [
@@ -483,7 +495,7 @@
     "h1b": "Start met spotten.",
     "lead": "Elke foto van de avond. Eén selfie. spottie vindt elke foto waar jij op staat, van het feest, de bruiloft of de conferentie, in minder dan een seconde.",
     "cta": "Gratis proberen, zonder account",
-    "demoNote": "Demo-album · max. 50 foto's",
+    "demoNote": "Demo-album · max. {{count}} foto's · {{days}} dagen bewaard",
     "trust": [
       "Geen app of account nodig voor gasten",
       "Selfies worden nooit bewaard",
@@ -575,7 +587,7 @@
         },
         "zip": {
           "name": "Zip-bestand",
-          "note": "Max. 5 GB, wij pakken het voor je uit"
+          "note": "Max. {{gb}} GB, wij pakken het voor je uit"
         }
       }
     },
@@ -592,7 +604,7 @@
         "features": [
           "{{albums}} albums, {{photos}} foto's per album",
           "Foto's tot {{mb}} MB per stuk",
-          "{{gb}} GB opslag voor foto's",
+          "{{storage}} opslag voor foto's",
           "Importeren uit Google Drive, Google Photos, Dropbox, iCloud en zip",
           "Onbeperkt zoeken met een selfie voor gasten",
           "QR-code en gastenlink"
@@ -604,15 +616,23 @@
         "badge": "Volledige toegang",
         "note": "Voor fotografen en drukke gastheren",
         "features": [
-          "{{albums}} albums",
-          "Tot {{photos}} foto's per album",
+          "Onbeperkt albums en foto's",
           "Foto's tot {{mb}} MB per stuk",
           "{{storage}} GB opslag voor foto's",
+          "Zip-imports tot {{zip}} GB",
+          "Gasten downloaden tot {{download}} GB in één zip",
           "Alle imports, onbeperkt zoeken voor gasten"
         ],
         "cta": "Pro nemen",
         "moreSpace": "Meer nodig dan {{storage}} GB? Extra opslag kost {{extraPrice}}/maand per {{extraGb}} GB. Voeg toe wat je nodig hebt."
       }
+    },
+    "pages": {
+      "label": "Meer over spottie",
+      "about": "Over ons",
+      "faq": "Veelgestelde vragen",
+      "contact": "Contact",
+      "cookies": "Cookies"
     }
   },
   "cover": {
@@ -635,7 +655,7 @@
   "demo": {
     "preparing": "Je demo-album wordt klaargezet…",
     "bannerTitle": "Bewaar dit album",
-    "bannerBody": "Je probeert spottie als gast. Meld je gratis aan en je albums, foto's en gevonden gezichten gaan mee.",
+    "bannerBody": "Je probeert spottie als gast. Demo-albums worden na 3 dagen verwijderd. Meld je gratis aan en je albums, foto's en gevonden gezichten gaan mee.",
     "signUpEmail": "Aanmelden met e-mail"
   },
   "billing": {
@@ -676,7 +696,7 @@
   "storage": {
     "title": "Opslag",
     "used": "{{used}} van {{limit}} gebruikt",
-    "createAccount": "Maak een gratis account voor {{gb}} GB",
+    "createAccount": "Maak een gratis account voor {{storage}}",
     "upgrade": "Upgrade naar Pro voor {{gb}} GB",
     "askMore": "Meer nodig? {{gb}} GB extra kost {{price}}/maand: mail ons",
     "extra": "Inclusief +{{gb}} GB extra opslag ({{price}}/maand)",

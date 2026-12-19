@@ -1,16 +1,22 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { PLAN_PRICING } from "@spottie/shared";
+import { DEMO_LIFETIME_DAYS, DEMO_SAMPLE_PHOTOS, PLAN_LIMITS, PLAN_PRICING } from "@spottie/shared";
 import { Logo } from "@spottie/ui";
 import { langPath } from "./urls";
-import { Footer, OPERATOR_PLACE, SUPPORT_EMAIL } from "./Footer";
+import { Footer } from "./Footer";
+import { OPERATOR_PLACE, SUPPORT_EMAIL, usePageLabel, type SitePage } from "./site";
 
 /**
- * spottie.co/privacy and spottie.co/terms (English; linked from the Google OAuth consent screen,
- * the landing footer and the app's sign-up form). Keep them in step with what the product does:
- * data stored, processors, regions. Prerendered by scripts/prerender.mjs.
+ * The site's English pages besides the landing page, all linked from the footer and prerendered by
+ * scripts/prerender.mjs: the legal ones (/privacy and /terms, also linked from the Google OAuth consent screen
+ * and the app's sign-up form, and /cookies) and the info pages (/about, /faq, /contact). Keep them in step with
+ * what the product does: data stored, processors, regions, plan limits.
  */
-export type LegalDoc = "privacy" | "terms";
+export type LegalDoc = SitePage;
+
+/** The two kinds of page get their own header links. */
+const LEGAL_NAV: LegalDoc[] = ["privacy", "terms", "cookies"];
+const INFO_NAV: LegalDoc[] = ["about", "faq", "contact"];
 
 export const LEGAL_UPDATED = "19 December 2026";
 const CONTACT = SUPPORT_EMAIL;
@@ -27,7 +33,15 @@ const Mail = () => (
   </a>
 );
 
-export const LEGAL: Record<LegalDoc, { title: string; description: string; intro: ReactNode; sections: Section[] }> = {
+const A = ({ href, children }: { href: string; children: ReactNode }) => (
+  <a href={href} className="font-semibold text-coral underline-offset-4 hover:underline">
+    {children}
+  </a>
+);
+
+const HACKATHON_REPO = "https://github.com/d-stoianov/spottmee-app";
+
+export const LEGAL: Record<LegalDoc, { title: string; description: string; intro: ReactNode; sections: Section[]; info?: boolean }> = {
   privacy: {
     title: "Privacy Policy",
     description: "How spottie collects, uses and protects personal data, including photos, face data and selfies.",
@@ -182,6 +196,10 @@ export const LEGAL: Record<LegalDoc, { title: string; description: string; intro
             <li>Deleting a photo deletes its face signatures. Deleting an album deletes all of its photos, face data and stored files.</li>
             <li>Selfies are never stored.</li>
             <li>Account data stays while the account exists. Payment records are kept as long as tax law requires.</li>
+            <li>
+              Demo accounts (“Try it free, no signup”) are deleted with their album, photos and face data {DEMO_LIFETIME_DAYS} days after they are
+              created, unless you sign up first.
+            </li>
             <li>Analytics data is kept by PostHog for up to 12 months; server logs for a few weeks.</li>
           </ul>
         ),
@@ -217,6 +235,9 @@ export const LEGAL: Record<LegalDoc, { title: string; description: string; intro
             </li>
             <li>
               <strong>Analytics</strong>: PostHog cookies and local storage that recognise a returning browser across spottie.co and app.spottie.co.
+            </li>
+            <li>
+              Every cookie and stored item is listed in our <A href="/cookies">Cookie Policy</A>.
             </li>
           </ul>
         ),
@@ -408,30 +429,272 @@ export const LEGAL: Record<LegalDoc, { title: string; description: string; intro
       },
     ],
   },
+  cookies: {
+    title: "Cookie Policy",
+    description: "The cookies and browser storage spottie uses, what each one is for and how to control them.",
+    intro: (
+      <>
+        spottie uses as few cookies as it can: one to keep you signed in, a few to remember your choices, and analytics to learn how the product is
+        used. No advertising cookies, no third-party trackers. Questions: <Mail />.
+      </>
+    ),
+    sections: [
+      {
+        h: "1. Strictly necessary",
+        body: (
+          <ul>
+            <li>
+              <strong>Session cookie</strong> (<code>better-auth.session_token</code>, set by api.spottie.co for all spottie.co subdomains): keeps you
+              signed in, including in a demo. It lasts 30 days and is renewed while you use spottie. Without it you cannot sign in, so it needs no
+              consent.
+            </li>
+            <li>
+              <strong>Security cookies</strong> set during Google sign-in (a short-lived state value) protect the sign-in from forgery and expire
+              within minutes.
+            </li>
+          </ul>
+        ),
+      },
+      {
+        h: "2. Preferences (stored in your browser)",
+        body: (
+          <>
+            <p>These never leave your device and are not sent to us:</p>
+            <ul>
+              <li>
+                <code>i18nextLng</code>: the language you chose.
+              </li>
+              <li>
+                <code>spottie:guest-view</code>, <code>spottie:photo-sort</code>, <code>spottie:row-height</code>: how you like to see photo lists.
+              </li>
+              <li>
+                <code>spottie:selfie-flash</code>: whether the selfie light is on.
+              </li>
+              <li>
+                <code>spottie:google-sign-in</code>: whether to show the Google button before the page has checked.
+              </li>
+            </ul>
+          </>
+        ),
+      },
+      {
+        h: "3. Analytics",
+        body: (
+          <p>
+            We use PostHog (EU cloud) to understand which pages are used and where people get stuck, including session recordings with every typed
+            input masked. PostHog stores a <code>ph_…_posthog</code> cookie and local storage entry with a random ID, shared across spottie.co and
+            app.spottie.co so a visit and a later sign-up count as one. Analytics data is kept for up to 12 months. See the{" "}
+            <A href="/privacy">Privacy Policy</A> for the legal basis and your right to object.
+          </p>
+        ),
+      },
+      {
+        h: "4. Your choices",
+        body: (
+          <p>
+            You can delete or block cookies in your browser settings at any time. Blocking the session cookie signs you out; blocking analytics
+            changes nothing about how spottie works. Clearing your browser’s site data removes the preferences above.
+          </p>
+        ),
+      },
+    ],
+  },
+  about: {
+    info: true,
+    title: "About spottie",
+    description: "spottie finds you in the event photos with one selfie. Born at a hackathon in Amsterdam, where it took 3rd place.",
+    intro: (
+      <>
+        After every party, wedding or conference someone shares a folder of 1,500 photos, and every guest scrolls through all of it looking for
+        their own face. spottie ends the scroll: the host uploads the event once, each guest takes one selfie and gets only the photos they are in.
+      </>
+    ),
+    sections: [
+      {
+        h: "Born at a hackathon",
+        body: (
+          <>
+            <p>
+              spottie started as <strong>Spottmee</strong> at <strong>Amsterdam Hack!</strong>, a 30-hour hackathon sponsored by JetBrains. The team
+              built a working prototype in a weekend and won <strong>3rd place</strong> and €1,000.
+            </p>
+            <p>
+              The hackathon prototype is still on GitHub: <A href={HACKATHON_REPO}>github.com/d-stoianov/spottmee-app</A>. spottie is its grown-up
+              version, rebuilt from scratch with better face matching, imports from where photos already live, and privacy built in.
+            </p>
+          </>
+        ),
+      },
+      {
+        h: "What we care about",
+        body: (
+          <ul>
+            <li>
+              <strong>Guests need nothing.</strong> No app, no account: open a link or scan a QR code, take a selfie, download your photos.
+            </li>
+            <li>
+              <strong>Selfies are never stored.</strong> A selfie is used once to search the album and then discarded. Photos stay in a private
+              bucket and are shown only through short-lived links.
+            </li>
+            <li>
+              <strong>Hosts stay in control.</strong> They choose who gets the link, can turn it off, and can delete any photo or album with its face
+              data at any time.
+            </li>
+          </ul>
+        ),
+      },
+      {
+        h: "Who we are",
+        body: (
+          <p>
+            spottie is a small, independent product built and run from {OPERATOR_PLACE}. Ideas, bugs or a story about your event? We read every
+            message: <Mail />.
+          </p>
+        ),
+      },
+    ],
+  },
+  faq: {
+    info: true,
+    title: "Frequently asked questions",
+    description: "How spottie works for guests and hosts: selfies, privacy, imports, plans, downloads and the free demo.",
+    intro: <>The short answers. Something missing? Ask us at <Mail />.</>,
+    sections: [
+      {
+        h: "Do guests need an app or an account?",
+        body: <p>No. Guests open the album link or scan the QR code, take a selfie or upload one, and see the photos they are in.</p>,
+      },
+      {
+        h: "Is my selfie stored?",
+        body: (
+          <p>
+            Never. It is turned into a face signature in memory, compared with the album, and thrown away. We keep only which photos matched, so you
+            can come back to your results.
+          </p>
+        ),
+      },
+      {
+        h: "What if spottie misses some of my photos?",
+        body: (
+          <p>
+            Photos that are close but not certain show up under “Maybe you?”. Tap “That’s me” on the right ones and spottie searches the album again
+            using those photos, which usually finds more. Good light and a straight-on selfie help most; the selfie light in the camera turns your
+            screen into a soft flash.
+          </p>
+        ),
+      },
+      {
+        h: "Where can photos come from?",
+        body: (
+          <p>
+            Drag in photos or whole folders, upload a zip, or import from Google Drive, Google Photos, Dropbox, an iCloud Shared Album, or a list of
+            image links. Imports run in the background, and every face is scanned automatically.
+          </p>
+        ),
+      },
+      {
+        h: "What does it cost?",
+        body: (
+          <p>
+            Free gives you {PLAN_LIMITS.FREE.albums} albums of up to {PLAN_LIMITS.FREE.photosPerAlbum} photos each and{" "}
+            {PLAN_LIMITS.FREE.storageGb * 1000} MB of storage. Pro is {eur(PLAN_PRICING.PRO.eurPerMonth)} a month for unlimited albums and photos with{" "}
+            {PLAN_PRICING.PRO.storageGb} GB of storage, and extra storage is {eur(PLAN_PRICING.EXTRA_STORAGE.eurPerMonth)} a month per{" "}
+            {PLAN_PRICING.EXTRA_STORAGE.storageGb} GB. Guest searches are unlimited on every plan. See <A href="/#pricing">pricing</A>.
+          </p>
+        ),
+      },
+      {
+        h: "How does the free demo work?",
+        body: (
+          <p>
+            “Try it free, no signup” opens a demo album with sample photos, so you can try a selfie search right away. You can add up to{" "}
+            {PLAN_LIMITS.DEMO.photosPerAlbum - DEMO_SAMPLE_PHOTOS} photos of your own. The demo is deleted after {DEMO_LIFETIME_DAYS} days; sign up before then and
+            your album comes with you.
+          </p>
+        ),
+      },
+      {
+        h: "Can guests download all their photos at once?",
+        body: (
+          <p>
+            Yes, as a zip. Large sets come in parts: up to {PLAN_LIMITS.FREE.zipDownloadGb * 1000} MB per zip on Free and up to{" "}
+            {PLAN_LIMITS.PRO.zipDownloadGb} GB on Pro. Single photos can always be downloaded on their own.
+          </p>
+        ),
+      },
+      {
+        h: "Can I turn the guest link off?",
+        body: (
+          <p>
+            Yes, at any time in the album’s settings, and you choose whether guests can browse every photo or only see their own. Deleting a photo or
+            an album deletes its face data too.
+          </p>
+        ),
+      },
+    ],
+  },
+  contact: {
+    info: true,
+    title: "Contact",
+    description: "How to reach spottie: support, privacy requests, press and partnerships.",
+    intro: <>A real person reads every message, usually within one or two working days.</>,
+    sections: [
+      {
+        h: "Support",
+        body: (
+          <p>
+            Questions about your account, an album, an import or billing: <Mail />. Tell us the album link or the email address you sign in with, and
+            we can help faster.
+          </p>
+        ),
+      },
+      {
+        h: "Privacy and data requests",
+        body: (
+          <p>
+            To get a copy of your data, have it deleted, or have your face removed from someone’s event photos, write to <Mail /> with “Privacy” in the
+            subject. We answer within one month, as the GDPR requires. See the <A href="/privacy">Privacy Policy</A>.
+          </p>
+        ),
+      },
+      {
+        h: "Photographers, venues and press",
+        body: (
+          <p>
+            Planning a big event, want spottie for your studio or venue, or writing about us? Say hello at <Mail />.
+          </p>
+        ),
+      },
+      {
+        h: "Where we are",
+        body: <p>spottie™ is run from {OPERATOR_PLACE}.</p>,
+      },
+    ],
+  },
 };
 
-/** A legal page in the landing site's style: header with the logo, a readable article, footer links. */
+/** A page in the landing site's style: header with the logo and its sibling pages, a readable article, footer links. */
 export function LegalPage({ doc }: { doc: LegalDoc }) {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
+  const label = usePageLabel();
   const d = LEGAL[doc];
   return (
     <div className="min-h-dvh bg-canvas">
-      <header className="flex items-center justify-between px-6 py-4 sm:px-10">
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-6 py-4 sm:px-10">
         <a href={langPath(i18n.resolvedLanguage ?? "en")} className="focus-ring rounded-lg" aria-label="spottie">
           <Logo />
         </a>
-        <nav className="flex gap-1 text-sm">
-          <a href="/privacy" className={`btn btn-sm ${doc === "privacy" ? "btn-secondary" : "btn-ghost"}`}>
-            {t("common.privacy")}
-          </a>
-          <a href="/terms" className={`btn btn-sm ${doc === "terms" ? "btn-secondary" : "btn-ghost"}`}>
-            {t("common.terms")}
-          </a>
+        <nav className="-ml-2.5 flex flex-wrap gap-1 text-sm max-sm:w-full sm:ml-0">
+          {(d.info ? INFO_NAV : LEGAL_NAV).map((p) => (
+            <a key={p} href={`/${p}`} aria-current={doc === p ? "page" : undefined} className={`btn btn-sm ${doc === p ? "btn-secondary" : "btn-ghost"}`}>
+              {label(p)}
+            </a>
+          ))}
         </nav>
       </header>
       <main className="mx-auto max-w-3xl px-6 pb-20 pt-6 sm:px-10">
-        <p className="text-sm font-semibold text-coral">Last updated {LEGAL_UPDATED}</p>
-        <h1 className="mt-2 text-5xl leading-[1.02] text-ink">{d.title}</h1>
+        {!d.info && <p className="mb-2 text-sm font-semibold text-coral">Last updated {LEGAL_UPDATED}</p>}
+        <h1 className="text-4xl leading-[1.02] text-ink sm:text-5xl">{d.title}</h1>
         <p className="mt-5 text-lg leading-relaxed text-muted">{d.intro}</p>
         <div className="legal mt-10 space-y-9 rounded-[28px] border border-line bg-white p-6 sm:p-10">
           {d.sections.map((s) => (

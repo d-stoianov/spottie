@@ -1,5 +1,5 @@
 import { prisma, type Album, type Photo } from "@spottie/db";
-import { PLAN_LIMITS, planTier, storageBytesLimit, type AlbumStats } from "@spottie/shared";
+import { DEMO_SAMPLE_PHOTOS, PLAN_LIMITS, planTier, storageBytesLimit, type AlbumStats } from "@spottie/shared";
 import { HTTPException } from "hono/http-exception";
 import type { SessionUser } from "../auth";
 import { AppError } from "./errors";
@@ -25,7 +25,9 @@ export async function assertPhotoCapacity(albumId: string, ownerId: string, addi
   const used = await countedPhotos(albumId);
   if (used + adding > limit) {
     throw owner.isAnonymous
-      ? new AppError(402, "DEMO_PHOTO_LIMIT", `The demo is limited to ${limit} photos. Create a free account to add more.`, { limit })
+      ? new AppError(402, "DEMO_PHOTO_LIMIT", `The demo takes up to ${limit - DEMO_SAMPLE_PHOTOS} photos of your own. Create a free account to add more.`, {
+          limit: limit - DEMO_SAMPLE_PHOTOS,
+        })
       : new AppError(402, "PLAN_PHOTO_LIMIT", `Your plan allows ${limit} photos per album (${used} used).`, { limit, used });
   }
   return limit - used;

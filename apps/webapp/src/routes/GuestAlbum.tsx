@@ -6,13 +6,14 @@ import { LanguageSwitcher } from "@spottie/ui";
 import { SelfieCapture } from "@/components/SelfieCapture";
 import { Chip, ErrorNote, Logo, Mark, PageSpinner, shortDate } from "@/components/ui";
 import { api } from "@/lib/api";
+import { URL_REFRESH_MS } from "@/lib/queries";
 import { NotFound } from "./NotFound";
 
 export function GuestAlbum() {
   const { t } = useTranslation();
   const { slug = "" } = useParams();
   const navigate = useNavigate();
-  const { data: album, isLoading } = useQuery({ queryKey: ["public-album", slug], queryFn: () => api<PublicAlbumDto>(`/public/albums/${slug}`) , staleTime: 5 * 60_000 });
+  const { data: album, isLoading } = useQuery({ queryKey: ["public-album", slug], queryFn: () => api<PublicAlbumDto>(`/public/albums/${slug}`), staleTime: 5 * 60_000, refetchInterval: URL_REFRESH_MS });
 
   const match = useMutation({
     mutationFn: async (selfie: Blob) => {

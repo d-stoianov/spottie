@@ -10,7 +10,7 @@ export const pricing = PLAN_PRICING;
 
 export const legalDocs = Object.keys(LEGAL) as LegalDoc[];
 
-/** /privacy and /terms (English). */
+/** /privacy, /terms, /cookies, /about, /faq and /contact (English). */
 export async function renderLegal(doc: LegalDoc) {
   await i18n.changeLanguage("en");
   return { html: renderToString(<LegalPage doc={doc} />), title: `${LEGAL[doc].title} · spottie`, description: LEGAL[doc].description };

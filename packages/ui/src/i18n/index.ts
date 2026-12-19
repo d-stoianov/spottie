@@ -57,6 +57,9 @@ export const fmt = {
   /** Euro prices: "€29.99", "29,99 €"; whole amounts drop the cents ("€0"). Follows the language. */
   eur: (value: number) =>
     new Intl.NumberFormat(i18n.resolvedLanguage, { style: "currency", currency: "EUR", minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2 }).format(value),
+  /** Plan storage sizes, given in GB: "100 GB", and under 1 GB in MB ("500 MB", "500 МБ"). */
+  storage: (gb: number) =>
+    new Intl.NumberFormat(i18n.resolvedLanguage, { style: "unit", unit: gb < 1 ? "megabyte" : "gigabyte", maximumFractionDigits: 1 }).format(gb < 1 ? gb * 1000 : gb),
   date: (iso: string) => new Date(iso).toLocaleDateString(i18n.resolvedLanguage, { day: "numeric", month: "short", year: "numeric" }),
   /** "14 Jun 2026, 21:37": capture times, where the hour matters. */
   dateTime: (iso: string) => new Date(iso).toLocaleString(i18n.resolvedLanguage, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }),

@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { usePhotoUpload } from "@/lib/upload";
 import { UploadProgress } from "./UploadProgress";
 import { Button, Card, CardHeader, ErrorNote } from "./ui";
-import { PHOTO_FILE_ACCEPT, PLAN_LIMITS } from "@spottie/shared";
+import { PHOTO_FILE_ACCEPT, PLAN_LIMITS, isUnlimited } from "@spottie/shared";
 import { Link } from "react-router";
 import { useMe } from "@/lib/queries";
 import { StorageFullCta } from "./StorageMeter";
@@ -66,7 +66,7 @@ export function Uploader({ albumId, remaining, ref }: { albumId: string; remaini
 
   return (
     <Card className="p-6">
-      <CardHeader title={t("upload.title")} action={<span className="text-[13px] text-muted">{t("upload.leftOnPlan", { count: remaining })}</span>} />
+      <CardHeader title={t("upload.title")} action={isUnlimited(remaining) ? undefined : <span className="text-[13px] text-muted">{t("upload.leftOnPlan", { count: remaining })}</span>} />
       <input ref={input} type="file" multiple accept={PHOTO_FILE_ACCEPT} hidden onChange={(e) => upload([...(e.target.files ?? [])])} />
       <input ref={folder} type="file" hidden {...{ webkitdirectory: "" }} onChange={(e) => upload([...(e.target.files ?? [])])} />
       <div

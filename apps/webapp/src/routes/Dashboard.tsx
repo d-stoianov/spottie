@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { AlertCircle, CheckCircle2, FileArchive, FolderOpen, Link2, Loader2, Plus } from "lucide-react";
 import { Link } from "react-router";
-import type { AlbumDto, MeDto } from "@spottie/shared";
+import { isUnlimited, type AlbumDto, type MeDto } from "@spottie/shared";
 import { AlbumTile } from "@/components/AlbumTile";
 import { ButtonLink, Card, CardHeader, Chip, Mark, PageSpinner, SeeAll } from "@/components/ui";
 import { fmt } from "@/i18n";
@@ -44,11 +44,11 @@ export function Dashboard() {
   );
 
   return (
-    <div className="stagger grid gap-6 xl:grid-cols-[1fr_1fr_minmax(320px,0.9fr)]">
+    <div className="stagger grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[1fr_1fr_minmax(320px,0.9fr)]">
       <DemoBanner me={me} className="xl:col-span-3" />
       <Card className="p-6 xl:col-span-2">
         <CardHeader title={t("dashboard.yourAlbums")} count={albums.length} action={<SeeAll to="/albums" />} />
-        <div className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="stagger grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {albums.slice(0, 3).map((a, i) => (
             <AlbumTile key={a.id} album={a} index={i} />
           ))}
@@ -147,6 +147,7 @@ function SearchesDonut({ albums, total }: { albums: AlbumDto[]; total: number })
 function PlanUsage({ me, albums }: { me: MeDto; albums: AlbumDto[] }) {
   const { t } = useTranslation();
   const biggest = Math.max(0, ...albums.map((a) => a.stats.total - a.stats.duplicates));
+  if (isUnlimited(me.limits.photosPerAlbum)) return null;
   const pct = Math.round((biggest / me.limits.photosPerAlbum) * 100);
   return (
     <div className="mt-5">

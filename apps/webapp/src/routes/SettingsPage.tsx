@@ -14,7 +14,7 @@ import { LANDING_URL } from "@/lib/urls";
 import { authClient, connectGoogle, DRIVE_SCOPE, PHOTOS_PICKER_SCOPE } from "@/lib/auth";
 import { useMe } from "@/lib/queries";
 import { fmt } from "@/i18n";
-import { PLAN_PRICING, PHOTO_FILE_ACCEPT } from "@spottie/shared";
+import { PLAN_PRICING, PHOTO_FILE_ACCEPT, isUnlimited } from "@spottie/shared";
 
 export function SettingsPage() {
   const { t } = useTranslation();
@@ -84,8 +84,8 @@ export function SettingsPage() {
         <CardHeader title={t("settings.plan")} action={<Chip>{t(`settings.tier.${me.tier}`)}</Chip>} />
         <ul className="space-y-2 text-[15px]">
           {[
-            me.limits.albums >= 1000 ? t("settings.unlimitedAlbums") : t("settings.albums", { count: me.limits.albums }),
-            t("settings.photosPerAlbum", { count: me.limits.photosPerAlbum }),
+            isUnlimited(me.limits.albums) ? t("settings.unlimitedAlbums") : t("settings.albums", { count: me.limits.albums }),
+            isUnlimited(me.limits.photosPerAlbum) ? t("settings.unlimitedPhotos") : t("settings.photosPerAlbum", { count: me.limits.photosPerAlbum }),
             me.limits.imports ? t("settings.importsAll") : t("settings.browserOnly"),
             t("settings.unlimitedSearches"),
           ].map((t) => (

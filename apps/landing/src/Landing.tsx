@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { ArrowRight, Check, CheckCircle2, HardDrive, Download, FileArchive, FolderInput, FolderUp, Link2, QrCode, ScanFace } from "lucide-react";
-import { siDropbox, siIcloud, siWhatsapp, siInstagram, type SimpleIcon } from "simple-icons";
+import { siDropbox, siIcloud, siWhatsapp, siInstagram, siTelegram, type SimpleIcon } from "simple-icons";
 import { useEffect, useRef, useState } from "react";
-import { PLAN_LIMITS, PLAN_PRICING } from "@spottie/shared";
+import { DEMO_LIFETIME_DAYS, DEMO_SAMPLE_PHOTOS, PLAN_LIMITS, PLAN_PRICING } from "@spottie/shared";
 import { fmt, GoogleDriveLogo, GooglePhotosLogo, LanguageSwitcher, Logo, Mark } from "@spottie/ui";
 import { appUrl } from "./urls";
 import { Footer } from "./Footer";
@@ -97,17 +97,22 @@ export function Landing() {
   return (
     <div className="min-h-dvh bg-white">
       <div>
-        <header className="glass sticky top-0 z-40 flex items-center justify-between rounded-none px-6 py-3 shadow-none sm:px-10">
-          <Logo />
-          <nav className="flex items-center gap-2">
+        <header className="glass sticky top-0 z-40 flex items-center justify-between gap-2 rounded-none px-4 py-3 shadow-none max-[359px]:px-3 sm:px-10">
+          {/* Phones: the mark alone, tighter buttons and the short sign-up label, so long words (German, Ukrainian) fit in one row. */}
+          <a href="#" className="focus-ring shrink-0 rounded-lg" aria-label="spottie">
+            <Mark className="size-8 min-[440px]:hidden" />
+            <Logo className="max-[439px]:hidden" />
+          </a>
+          <nav className="flex shrink-0 items-center gap-1 sm:gap-2">
             <a href="#pricing" className="btn btn-md btn-ghost hidden sm:inline-flex">
               {t("landing.pricing.navLink")}
             </a>
-            <a href={appUrl("/sign-in")} className="btn btn-md btn-ghost">
+            <a href={appUrl("/sign-in")} className="btn btn-md btn-ghost px-2.5 sm:px-4">
               {t("common.signIn")}
             </a>
-            <a href={appUrl("/sign-up")} className="btn btn-md btn-primary">
-              {t("common.signUp")}
+            <a href={appUrl("/sign-up")} className="btn btn-md btn-primary px-3 max-[359px]:px-2.5 sm:px-4">
+              <span className="sm:hidden">{t("common.signUpShort")}</span>
+              <span className="hidden sm:inline">{t("common.signUp")}</span>
             </a>
             <LanguageSwitcher />
           </nav>
@@ -137,7 +142,7 @@ export function Landing() {
                   {t("landing.howLink")}
                 </a>
               </div>
-              <p className="fade-up mt-3 text-sm text-white/65">{t("landing.demoNote")}</p>
+              <p className="fade-up mt-3 text-sm text-white/65">{t("landing.demoNote", { count: PLAN_LIMITS.DEMO.photosPerAlbum - DEMO_SAMPLE_PHOTOS, days: DEMO_LIFETIME_DAYS })}</p>
               <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/75">
                 {(t("landing.trust", { returnObjects: true }) as string[]).map((item) => (
                   <li key={item} className="flex items-center gap-1.5">
@@ -582,7 +587,7 @@ function Integrations() {
           <div className="mt-8 rounded-[var(--radius-card)] border border-line bg-white p-5">
             <p className="text-sm font-medium text-ink">{t("landing.integrations.shareAnywhere")}</p>
             <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-muted">
-              {[siWhatsapp, siInstagram].map((ic) => (
+              {[siWhatsapp, siTelegram, siInstagram].map((ic) => (
                 <span key={ic.slug} className="inline-flex items-center gap-2 rounded-lg bg-canvas px-3 py-1.5">
                   <svg viewBox="0 0 24 24" className="size-4" aria-hidden>
                     <path d={ic.path} fill={`#${ic.hex}`} />
@@ -603,7 +608,7 @@ function Integrations() {
                 <SourceIcon icon={src.icon} />
               </span>
               <p className="mt-4 font-semibold text-ink">{t(`landing.integrations.sources.${src.key}.name`)}</p>
-              <p className="mt-0.5 text-[13px] text-muted">{t(`landing.integrations.sources.${src.key}.note`)}</p>
+              <p className="mt-0.5 text-[13px] text-muted">{t(`landing.integrations.sources.${src.key}.note`, { gb: fmt.n(PLAN_LIMITS.PRO.zipImportGb) })}</p>
             </div>
           ))}
         </div>
@@ -618,8 +623,8 @@ function Pricing() {
   const free = PLAN_LIMITS.FREE;
   const pro = PLAN_LIMITS.PRO;
   const storage = fmt.n(PLAN_PRICING.PRO.storageGb);
-  const freeFeatures = t("landing.pricing.free.features", { returnObjects: true, albums: fmt.n(free.albums), photos: fmt.n(free.photosPerAlbum), mb: fmt.n(free.maxPhotoMb), gb: fmt.n(free.storageGb) }) as string[];
-  const proFeatures = t("landing.pricing.pro.features", { returnObjects: true, albums: fmt.n(pro.albums), photos: fmt.n(pro.photosPerAlbum), mb: fmt.n(pro.maxPhotoMb), storage }) as string[];
+  const freeFeatures = t("landing.pricing.free.features", { returnObjects: true, albums: fmt.n(free.albums), photos: fmt.n(free.photosPerAlbum), mb: fmt.n(free.maxPhotoMb), storage: fmt.storage(free.storageGb) }) as string[];
+  const proFeatures = t("landing.pricing.pro.features", { returnObjects: true, mb: fmt.n(pro.maxPhotoMb), storage, zip: fmt.n(pro.zipImportGb), download: fmt.n(pro.zipDownloadGb) }) as string[];
   const Price = ({ eur, dark }: { eur: number; dark?: boolean }) => (
     <p className="mt-5 flex items-baseline gap-1.5">
       <span className="font-[family-name:var(--font-display)] text-5xl font-extrabold leading-none tracking-[-0.02em]">{fmt.eur(eur)}</span>

@@ -9,11 +9,23 @@ import { LANDING_URL, appUrl } from "@/lib/urls";
 import { useMe } from "@/lib/queries";
 import { api } from "@/lib/api";
 
+const GOOGLE_HINT_KEY = "spottie:google-sign-in";
+
 export function AuthPage({ mode }: { mode: "sign-in" | "sign-up" }) {
   const { t } = useTranslation();
   const { data: me } = useMe();
   // Signed-out visitors have no /me, so ask the public endpoint whether Google sign-in is on.
-  const { data: options } = useQuery({ queryKey: ["auth-options"], queryFn: () => api<{ google: boolean }>("/public/auth-options"), staleTime: Infinity });
+  // Until it answers, assume what it said last time (Google is on in production), so the button doesn't pop in a moment after the page.
+  const { data: options } = useQuery({
+    queryKey: ["auth-options"],
+    queryFn: async () => {
+      const res = await api<{ google: boolean }>("/public/auth-options");
+      localStorage.setItem(GOOGLE_HINT_KEY, res.google ? "1" : "0");
+      return res;
+    },
+    staleTime: Infinity,
+  });
+  const showGoogle = options?.google ?? me?.googleEnabled ?? localStorage.getItem(GOOGLE_HINT_KEY) !== "0";
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [name, setName] = useState("");
@@ -67,7 +79,7 @@ export function AuthPage({ mode }: { mode: "sign-in" | "sign-up" }) {
               : t("auth.freePitch")
             : t("auth.signInHint")}
         </p>
-        {(options?.google ?? me?.googleEnabled) && (
+        {showGoogle && (
           <>
             <Button
               variant="secondary"

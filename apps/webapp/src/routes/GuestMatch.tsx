@@ -3,12 +3,13 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tansta
 import { Check, ChevronLeft, Download, LayoutGrid, List, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
-import type { MatchDto, PublicAlbumDto, PublicPhotosDto } from "@spottie/shared";
+import type { MatchDto, PublicAlbumDto, PublicPhotosDto, ZipPartDto } from "@spottie/shared";
 import { LanguageSwitcher } from "@spottie/ui";
 import { FadeImg } from "@/components/FadeImg";
 import { Lightbox } from "@/components/Lightbox";
 import { Logo, Mark, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
+import { URL_REFRESH_MS } from "@/lib/queries";
 import { API_URL } from "@/lib/urls";
 import { formatBytes } from "@/lib/upload";
 import { fmt } from "@/i18n";
@@ -29,8 +30,8 @@ const byTakenAt = <T extends { takenAt: string | null }>(list: T[]) => {
 export function GuestMatch() {
   const { t } = useTranslation();
   const { slug = "", matchId } = useParams();
-  const match = useQuery({ queryKey: ["match", matchId], queryFn: () => api<MatchDto>(`/public/matches/${matchId}`), enabled: !!matchId, staleTime: 5 * 60_000 });
-  const album = useQuery({ queryKey: ["public-album", slug], queryFn: () => api<PublicAlbumDto>(`/public/albums/${slug}`) , staleTime: 5 * 60_000 });
+  const match = useQuery({ queryKey: ["match", matchId], queryFn: () => api<MatchDto>(`/public/matches/${matchId}`), enabled: !!matchId, staleTime: 5 * 60_000, refetchInterval: URL_REFRESH_MS });
+  const album = useQuery({ queryKey: ["public-album", slug], queryFn: () => api<PublicAlbumDto>(`/public/albums/${slug}`), staleTime: 5 * 60_000, refetchInterval: URL_REFRESH_MS });
   const canBrowse = !!album.data?.guestBrowse;
   const [tab, setTab] = useState<"mine" | "all">(matchId ? "mine" : "all");
   const showAll = tab === "all" && canBrowse;
@@ -42,6 +43,7 @@ export function GuestMatch() {
     getNextPageParam: (last) => last.nextCursor,
     enabled: canBrowse,
     staleTime: 5 * 60_000,
+    refetchInterval: URL_REFRESH_MS,
   });
 
   // "Is this you?" on a maybe-photo. "That's me" also searches again with that face, so more photos may appear.
@@ -180,6 +182,7 @@ export function GuestMatch() {
   const total = match.data?.total ?? 0;
   const allTotal = all.data?.pages[0]?.total ?? album.data.photoCount;
   const downloadUrl = showAll ? `${API_URL}/api/public/albums/${slug}/download` : match.data && total > 0 ? `${API_URL}/api/public/matches/${match.data.id}/download` : null;
+  const downloadParts = (showAll ? album.data.downloadParts : match.data?.downloadParts) ?? [];
 
   return (
     <div className="flex min-h-dvh flex-col bg-night text-night-text">
@@ -193,10 +196,8 @@ export function GuestMatch() {
           </p>
           <p className="text-xs text-night-muted">{showAll ? t("guest.photos", { count: allTotal }) : t("guest.foundBy")}</p>
         </div>
-        {downloadUrl ? (
-          <a href={downloadUrl} className="btn btn-md btn-primary justify-self-end">
-            <Download className="size-4" /> <span className="hidden sm:inline">{t("guest.downloadAll")}</span>
-          </a>
+        {downloadUrl && downloadParts.length ? (
+          <DownloadAll url={downloadUrl} parts={downloadParts} />
         ) : (
           <span />
         )}
@@ -280,7 +281,8 @@ export function GuestMatch() {
                   <h2 id="maybe-title" className="font-[family-name:var(--font-display)] text-lg font-bold">
                     {t("guest.maybeTitle")} <span className="tabular-nums text-night-muted">{fmt.n(maybe.length)}</span>
                   </h2>
-                  <p className="text-sm text-night-muted">{t("guest.maybeBody")}</p>
+                  {/* "We'll look for more like them" only when there are other photos left to look through (not in a 1-photo album). */}
+                  <p className="text-sm text-night-muted">{total + maybe.length < album.data.photoCount ? t("guest.maybeBody") : t("guest.maybeBodyOnly")}</p>
                 </div>
                 <div className="opacity-80 transition-opacity hover:opacity-100">{renderPhotos(maybe, mine.length)}</div>
               </section>
@@ -333,3 +335,60 @@ function ProgressivePhoto({ placeholder, src }: { placeholder: string; src: stri
   );
 }
 
+
+/**
+ * "Download all" as one zip, or, when the photos are bigger than the album owner's plan allows in one zip,
+ * a menu of parts (part 1 of 3, …), each its own zip.
+ */
+function DownloadAll({ url, parts }: { url: string; parts: ZipPartDto[] }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const menu = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: PointerEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !menu.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [open]);
+
+  const label = <span className="hidden sm:inline">{t("guest.downloadAll")}</span>;
+  if (parts.length === 1)
+    return (
+      <a href={url} className="btn btn-md btn-primary justify-self-end" aria-label={t("guest.downloadAll")}>
+        <Download className="size-4" /> {label}
+      </a>
+    );
+  return (
+    <div ref={menu} className="relative justify-self-end">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" aria-label={t("guest.downloadAll")} className="btn btn-md btn-primary">
+        <Download className="size-4" /> {label}
+      </button>
+      {open && (
+        <div role="menu" className="absolute right-0 top-full z-30 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-night-line bg-night-2 p-2 shadow-2xl">
+          <p className="px-3 pb-2 pt-1 text-xs text-night-muted">{t("guest.downloadParts", { count: parts.length })}</p>
+          {parts.map((p, i) => (
+            <a
+              key={i}
+              role="menuitem"
+              href={`${url}?part=${i + 1}`}
+              onClick={() => setOpen(false)}
+              className="focus-ring flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-night-text hover:bg-white/10"
+            >
+              <Download className="size-4 shrink-0 text-night-muted" />
+              <span className="flex-1 font-medium">{t("guest.downloadPart", { n: i + 1, total: parts.length })}</span>
+              <span className="text-xs tabular-nums text-night-muted">
+                {t("guest.photos", { count: p.count })} · {formatBytes(p.bytes)}
+              </span>
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

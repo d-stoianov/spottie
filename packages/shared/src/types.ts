@@ -76,6 +76,14 @@ export interface PublicAlbumDto {
   previews: string[];
   /** Guests may browse and download all photos (GET /public/albums/:slug/photos). */
   guestBrowse: boolean;
+  /** "Download all" for every photo, when guestBrowse is on: one zip per part (…/download?part=1, 2, …). */
+  downloadParts: ZipPartDto[];
+}
+
+/** One zip of a "download all": parts are capped by the album owner's plan (PLAN_LIMITS[tier].zipDownloadGb). */
+export interface ZipPartDto {
+  count: number;
+  bytes: number;
 }
 
 /** Every photo of an album, for guests when the creator allows it. */
@@ -121,6 +129,8 @@ export interface MatchDto {
   photos: MatchPhotoDto[];
   /** Near misses just below the threshold, best first: shown apart as "maybe you?". */
   maybe: MatchPhotoDto[];
+  /** "Download all" of the confident matches, one zip per part (…/download?part=1, 2, …). */
+  downloadParts: ZipPartDto[];
 }
 
 export interface MeDto {

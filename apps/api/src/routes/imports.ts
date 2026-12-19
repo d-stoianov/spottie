@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { prisma } from "@spottie/db";
-import { createImportSchema, importToNewAlbumSchema, presignZipSchema } from "@spottie/shared";
+import { createImportSchema, importToNewAlbumSchema, presignZipSchema, zipImportBytesLimit } from "@spottie/shared";
 import { customAlphabet } from "nanoid";
 import { DRIVE_SCOPE, PHOTOS_PICKER_SCOPE, hasGoogleScope } from "../lib/google";
 import { dropboxDownloadUrl, isDropboxDirectLink } from "../imports/dropbox";
@@ -11,12 +11,19 @@ import { assertPhotoCapacity, limitsFor, ownedAlbum } from "../lib/albums";
 import { QUEUES, enqueue } from "../lib/jobs";
 import { AppError } from "../lib/errors";
 import { importDto } from "../lib/serialize";
-import { head, keys, presignPut } from "../lib/storage";
+import { deleteKeys, head, keys, presignPut } from "../lib/storage";
 import { assertFolderReadable, folderName } from "../imports/gdrive";
 import { env } from "../env";
 import { googleToken } from "../lib/google";
 import { requireUser, type AppEnv } from "./context";
 import { parse } from "./validate";
+
+/** Each plan imports zips up to its own size (PLAN_LIMITS[tier].zipImportGb). */
+function assertZipSize(user: Parameters<typeof limitsFor>[0], size: number) {
+  const limits = limitsFor(user);
+  if (size > zipImportBytesLimit(limits))
+    throw new AppError(413, "ZIP_TOO_LARGE", `Zip archives can be up to ${limits.zipImportGb} GB on your plan.`, { gb: limits.zipImportGb });
+}
 
 const slugId = customAlphabet("abcdefghijkmnpqrstuvwxyz23456789", 10);
 
@@ -144,7 +151,8 @@ export const imports = new Hono<AppEnv>()
   .post("/:id/imports/zip-upload", async (c) => {
     const user = requireUser(c);
     await ownedAlbum(user, c.req.param("id"));
-    const { name } = parse(presignZipSchema, await c.req.json());
+    const { name, size } = parse(presignZipSchema, await c.req.json());
+    assertZipSize(user, size);
     const key = keys.importUpload(user.id, crypto.randomUUID());
     return c.json({ key, name, url: await presignPut(key, "application/zip"), headers: { "Content-Type": "application/zip" } });
   })
@@ -178,7 +186,15 @@ export const imports = new Hono<AppEnv>()
     let label: string;
     if (input.source === "ZIP") {
       if (!input.key.startsWith(`imports/${user.id}/`)) throw new HTTPException(400, { message: "Invalid upload" });
-      if (!(await head(input.key))) throw new HTTPException(400, { message: "Upload the zip first" });
+      const uploaded = await head(input.key);
+      if (!uploaded) throw new HTTPException(400, { message: "Upload the zip first" });
+      // A presigned PUT can't cap its size, so check what actually arrived.
+      try {
+        assertZipSize(user, uploaded.size);
+      } catch (e) {
+        await deleteKeys([input.key]);
+        throw e;
+      }
       params = { key: input.key };
       label = input.name ?? "Zip archive";
     } else if (input.source === "URLS") {

@@ -5,13 +5,21 @@ import archiver from "archiver";
 import { once } from "node:events";
 import { prisma } from "@spottie/db";
 import type { Photo } from "@spottie/db";
-import { answerMaybeSchema, type MatchDto, type MatchPhotoDto, type PublicAlbumDto, type PublicPhotosDto } from "@spottie/shared";
-import { coversFor } from "../lib/albums";
+import {
+  answerMaybeSchema,
+  zipDownloadBytesLimit,
+  type MatchDto,
+  type MatchPhotoDto,
+  type PublicAlbumDto,
+  type PublicPhotosDto,
+  type ZipPartDto,
+} from "@spottie/shared";
+import { coversFor, limitsFor } from "../lib/albums";
 import { AppError } from "../lib/errors";
 import { googleEnabled } from "../env";
 import { answerMaybe, embedSelfie, findMatches, type MatchResult } from "../lib/match";
 import { albumOgImage, albumPreview } from "../lib/og";
-import { getStream, presignGet } from "../lib/storage";
+import { SIGN_WINDOW, getStream, presignGet } from "../lib/storage";
 import { ensureVariant, type VariantSize } from "../lib/variants";
 import type { AppEnv } from "./context";
 import { parse } from "./validate";
@@ -34,15 +42,50 @@ const visible = (albumId: string) => ({ albumId, status: { in: ["READY" as const
 const eventOrder = [{ takenAt: { sort: "asc" as const, nulls: "last" as const } }, { createdAt: "asc" as const }, { id: "asc" as const }];
 const BROWSE_PAGE = 60;
 
+type ZipPhoto = Pick<Photo, "storageKey" | "originalName" | "size">;
+
+/** The zip size cap of the album owner's plan: "download all" comes in parts of at most this many bytes. */
+async function zipCap(ownerId: string) {
+  const owner = await prisma.user.findUnique({ where: { id: ownerId }, select: { isAnonymous: true, plan: true } });
+  return zipDownloadBytesLimit(limitsFor(owner ?? {}));
+}
+
+/** Splits photos, in order, into zips of at most `cap` bytes (a single larger photo gets a zip of its own). */
+function splitParts<T extends { size: number }>(photos: T[], cap: number): T[][] {
+  const parts: T[][] = [];
+  let bytes = Infinity;
+  for (const p of photos) {
+    if (bytes + p.size > cap) {
+      parts.push([]);
+      bytes = 0;
+    }
+    parts.at(-1)!.push(p);
+    bytes += p.size;
+  }
+  return parts;
+}
+
+const partsDto = (parts: { size: number }[][]): ZipPartDto[] => parts.map((p) => ({ count: p.length, bytes: p.reduce((n, x) => n + x.size, 0) }));
+
+/** ?part=N (1-based, default 1) of the photos split by the owner's zip cap; 404 past the last part. */
+async function zipPart(c: Context<AppEnv>, album: { id: string; name: string; ownerId: string }, photos: ZipPhoto[]) {
+  const parts = splitParts(photos, await zipCap(album.ownerId));
+  const n = Math.max(1, Math.floor(Number(c.req.query("part")) || 1));
+  const part = parts[n - 1];
+  if (!part) throw new HTTPException(404, { message: "No photos to download" });
+  return zipResponse(c, album, part, parts.length > 1 ? ` (${n} of ${parts.length})` : "");
+}
+
 /** Stream photos as a zip ("store": JPEGs are already compressed, so it stays fast). */
-function zipResponse(c: Context<AppEnv>, album: { id: string; name: string }, photos: Pick<Photo, "storageKey" | "originalName">[]) {
+function zipResponse(c: Context<AppEnv>, album: { id: string; name: string }, photos: ZipPhoto[], suffix = "") {
   const albumName = album.name;
   void countDownloads(album.id, photos.length);
-  const filename = `${albumName.replace(/[^\w\- ]+/g, "").trim() || "photos"} - spottie.zip`;
+  const filename = `${albumName.replace(/[^\w\- ]+/g, "").trim() || "photos"}${suffix} - spottie.zip`;
   c.header("Content-Type", "application/zip");
   c.header("Content-Disposition", `attachment; filename="${filename}"`);
   return stream(c, async (out) => {
-    const zip = archiver("zip", { store: true });
+    // forceZip64: Pro zips can pass 4 GB, and the size isn't known up front.
+    const zip = archiver("zip", { store: true, forceZip64: true });
     zip.on("data", (chunk: Buffer) => void out.write(chunk));
     const done = once(zip, "end");
     const used = new Set<string>();
@@ -106,8 +149,10 @@ async function matchDto(id: string): Promise<MatchDto> {
   const { match, ranked } = await loadMatch(id);
   const dto = ({ photo, score }: (typeof ranked)[number]) => presignMatchPhoto(photo, score);
   const sure = ranked.filter((r) => !r.maybe);
+  const cap = await zipCap(match.album.ownerId);
   return {
     id: match.id,
+    downloadParts: partsDto(splitParts(sure.map((r) => r.photo), cap)),
     albumSlug: match.album.slug,
     createdAt: match.createdAt.toISOString(),
     total: sure.length,
@@ -138,12 +183,14 @@ export const publicRoutes = new Hono<AppEnv>()
   })
   .get("/albums/:slug", async (c) => {
     const album = await publicAlbum(c.req.param("slug"));
-    const [photoCount, previews, cover] = await Promise.all([
+    const [photoCount, previews, cover, sizes, cap] = await Promise.all([
       prisma.photo.count({ where: { albumId: album.id, status: { in: ["READY", "NO_FACES"] } } }),
       prisma.$queryRaw<{ storage_key: string; thumb_key: string | null }[]>`
         SELECT storage_key, thumb_key FROM photos
         WHERE album_id = ${album.id} AND status = 'READY' ORDER BY random() LIMIT 12`,
       coversFor([album]).then((m) => m.get(album.id) ?? null),
+      album.guestBrowse ? prisma.photo.findMany({ where: visible(album.id), orderBy: eventOrder, select: { size: true } }) : [],
+      zipCap(album.ownerId),
     ]);
     const body: PublicAlbumDto = {
       slug: album.slug,
@@ -154,6 +201,7 @@ export const publicRoutes = new Hono<AppEnv>()
       photoCount,
       previews: await Promise.all(previews.map((p) => presignGet(p.thumb_key ?? p.storage_key))),
       guestBrowse: album.guestBrowse,
+      downloadParts: partsDto(splitParts(sizes, cap)),
     };
     return c.json(body);
   })
@@ -187,9 +235,8 @@ export const publicRoutes = new Hono<AppEnv>()
 
   .get("/albums/:slug/download", async (c) => {
     const album = await browsableAlbum(c.req.param("slug"));
-    const photos = await prisma.photo.findMany({ where: visible(album.id), orderBy: eventOrder, select: { storageKey: true, originalName: true } });
-    if (!photos.length) throw new HTTPException(404, { message: "No photos to download" });
-    return zipResponse(c, album, photos);
+    const photos = await prisma.photo.findMany({ where: visible(album.id), orderBy: eventOrder, select: { storageKey: true, originalName: true, size: true } });
+    return zipPart(c, album, photos);
   })
 
   // The selfie is only held in memory long enough to embed it; it is never stored.
@@ -227,8 +274,7 @@ export const publicRoutes = new Hono<AppEnv>()
     const { match, ranked } = await loadMatch(c.req.param("id"));
     // "Download all" takes the confident matches only; maybe-photos are downloaded one by one.
     const sure = ranked.filter((r) => !r.maybe);
-    if (!sure.length) throw new HTTPException(404, { message: "No photos to download" });
-    return zipResponse(c, match.album, sure.map((r) => r.photo));
+    return zipPart(c, match.album, sure.map((r) => r.photo));
   })
 
   // One photo, counted, then on to storage. Allowed for a photo in the guest's own results (?m=matchId),
@@ -240,11 +286,11 @@ export const publicRoutes = new Hono<AppEnv>()
   })
 
   // Display sizes for the guest gallery (s: grid tile, l: viewer), same access rules as download.
-  // Made on first request and stored; the redirect is cacheable for most of the signed URL's hour.
+  // Made on first request and stored; the redirect is cacheable for one sign window (the URL lives longer).
   .get("/photos/:id/img", async (c) => {
     const size: VariantSize = c.req.query("size") === "l" ? "l" : "s";
     const photo = await guestPhoto(c.req.param("id"), c.req.query("m"));
     const url = await presignGet(await ensureVariant(photo, size));
-    c.header("Cache-Control", "private, max-age=3000");
+    c.header("Cache-Control", `private, max-age=${SIGN_WINDOW}`);
     return c.redirect(url, 302);
   });
