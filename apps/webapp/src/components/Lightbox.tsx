@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, Info, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useScrollLock } from "@/lib/useScrollLock";
 import { useTranslation } from "react-i18next";
 
 export interface LightboxItem {
@@ -59,6 +60,7 @@ export function Lightbox<T extends LightboxItem>({
     strip.current?.querySelector<HTMLElement>(`[data-i="${index}"]`)?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
   }, [index]);
 
+  useScrollLock();
   if (!item) return null;
 
   return createPortal(

@@ -44,6 +44,9 @@ The landing build prerenders one page per language (`apps/landing/scripts/preren
 ### Demo photos
 After the first deploy, upload the demo sample photos once (otherwise "Try it free" albums start empty): `railway run --service api pnpm --filter @spottie/api samples:upload`.
 
+### Storage driver
+Production sets `STORAGE_DRIVER=s3` on `api` and `face` (the default whenever `S3_ENDPOINT` is set). Local development uses `STORAGE_DRIVER=local`: files under `.storage/`, same key layout.
+
 ### Bucket CORS
 Browsers upload straight to the bucket. With `S3_CONFIGURE_CORS=true` (set by the script), the API applies a CORS rule for `APP_URL` on boot. Alternatives: bucket → Settings → **Browser access (CORS)**, or `pnpm --filter @spottie/api storage:cors` with production variables (`railway run …`).
 

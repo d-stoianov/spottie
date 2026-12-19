@@ -47,6 +47,7 @@ services:
     env_file: .env
     environment:
       DATABASE_URL: postgresql://spottie:spottie@postgres:5432/spottie
+      STORAGE_DRIVER: s3
       S3_ENDPOINT: http://minio:9000
       # Browsers can't resolve "minio"; presigned URLs are signed for this host.
       S3_PUBLIC_ENDPOINT: http://localhost:7105
@@ -68,6 +69,7 @@ services:
     env_file: .env
     environment:
       DATABASE_URL: postgresql://spottie:spottie@postgres:5432/spottie
+      STORAGE_DRIVER: s3
       S3_ENDPOINT: http://minio:9000
       WORKER_PORT: "7103"
     ports: ["7103:7103"]

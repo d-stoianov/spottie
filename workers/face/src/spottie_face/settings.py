@@ -20,12 +20,25 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=ROOT_ENV, extra="ignore")
 
     database_url: str
-    s3_endpoint: str
+    # Same switch as the API: "local" (files in local_storage_dir, relative to the repo root) or "s3".
+    # Default: s3 when S3_ENDPOINT is set, else local.
+    storage_driver: str | None = None
+    local_storage_dir: str = ".storage"
+    s3_endpoint: str | None = None
     s3_region: str = "auto"
-    s3_bucket: str
-    s3_access_key_id: str
-    s3_secret_access_key: str
+    s3_bucket: str = ""
+    s3_access_key_id: str = ""
+    s3_secret_access_key: str = ""
     s3_force_path_style: bool = False
+
+    @property
+    def driver(self) -> str:
+        return self.storage_driver or ("s3" if self.s3_endpoint else "local")
+
+    @property
+    def local_root(self) -> Path:
+        base = ROOT_ENV.parent if ROOT_ENV else Path.cwd()
+        return (base / self.local_storage_dir).resolve()
 
     worker_token: str
     # WORKER_PORT wins so the worker can share a .env with the API's PORT.

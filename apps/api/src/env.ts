@@ -32,14 +32,21 @@ const schema = z.object({
   STRIPE_AUTOMATIC_TAX: bool,
   GOOGLE_CLIENT_SECRET: z.string().optional(),
 
-  S3_ENDPOINT: z.string().url(),
+  // Storage: "local" (dev; files in LOCAL_STORAGE_DIR) or "s3" (production bucket). Default: s3 if S3_ENDPOINT is set.
+  STORAGE_DRIVER: z.enum(["local", "s3"]).optional(),
+  // Folder for the local driver, relative to the repo root (gitignored).
+  LOCAL_STORAGE_DIR: z.string().default(".storage"),
+  // Origin for local file links (/api/storage/…); default APP_URL, whose /api proxies to this API.
+  STORAGE_PUBLIC_URL: z.string().url().optional(),
+
+  S3_ENDPOINT: z.string().url().optional(),
   // Endpoint browsers use for presigned URLs, when it differs from S3_ENDPOINT
   // (docker-compose: the API talks to "minio:9000", browsers to localhost:7105).
   S3_PUBLIC_ENDPOINT: z.string().url().optional(),
   S3_REGION: z.string().default("auto"),
-  S3_BUCKET: z.string().min(1),
-  S3_ACCESS_KEY_ID: z.string().min(1),
-  S3_SECRET_ACCESS_KEY: z.string().min(1),
+  S3_BUCKET: z.string().min(1).optional(),
+  S3_ACCESS_KEY_ID: z.string().default(""),
+  S3_SECRET_ACCESS_KEY: z.string().default(""),
   S3_FORCE_PATH_STYLE: bool,
   // Set the bucket's CORS rule (allow APP_URL to PUT) on startup.
   S3_CONFIGURE_CORS: bool,

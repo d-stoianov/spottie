@@ -14,3 +14,6 @@ __pycache__
 # Design-tool session cache (local paths)
 .impeccable/hook.cache.json
 dist-ssr
+
+# Local storage driver (dev): uploaded photos, thumbnails, covers
+.storage/

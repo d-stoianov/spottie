@@ -16,6 +16,7 @@ import { withSession, type AppEnv } from "./routes/context";
 import { imports, recentImports } from "./routes/imports";
 import { me } from "./routes/me";
 import { publicRoutes } from "./routes/public";
+import { storageRoutes } from "./routes/storage";
 
 const app = new Hono<AppEnv>();
 
@@ -27,6 +28,9 @@ app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 
 // Stripe calls this server to server: no session, and the raw body must reach the signature check untouched.
 app.post("/api/billing/webhook", stripeWebhook);
+
+// Local storage driver: signed file URLs (no session); see lib/storage.ts.
+app.route("/api/storage", storageRoutes);
 
 app.use("/api/*", withSession);
 app.route("/api/me", me);

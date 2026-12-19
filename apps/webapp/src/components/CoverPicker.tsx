@@ -2,9 +2,11 @@ import { useTranslation } from "react-i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Check, ImageUp, RotateCcw, X } from "lucide-react";
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { COVER_IMAGE_TYPES, MAX_COVER_BYTES, type AlbumDto } from "@spottie/shared";
 import { api } from "@/lib/api";
 import { usePhotos } from "@/lib/queries";
+import { useScrollLock } from "@/lib/useScrollLock";
 import { FadeImg } from "./FadeImg";
 import { Button, ErrorNote, Mark } from "./ui";
 
@@ -41,14 +43,16 @@ export function CoverPicker({ album, onClose }: { album: AlbumDto; onClose: () =
   const reset = useMutation({ mutationFn: () => api<AlbumDto>(`/albums/${album.id}/cover`, { method: "DELETE" }), onSuccess: done });
   const busy = upload.isPending || choose.isPending || reset.isPending;
 
+  useScrollLock();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  return (
-    <div className="overlay-in fixed inset-0 z-[90] grid place-items-center bg-night/60 p-4 backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+  // Portal to <body>: inside the page, ancestors (page transition, sticky header) clip or offset a fixed overlay.
+  return createPortal(
+    <div className="overlay-in fixed inset-0 z-[90] grid place-items-center overflow-y-auto overscroll-contain bg-night/65 p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div role="dialog" aria-modal aria-label={t("cover.title")} className="window modal-in flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden">
         <div className="flex items-center justify-between gap-3 px-6 pt-5">
           <div>
@@ -130,6 +134,7 @@ export function CoverPicker({ album, onClose }: { album: AlbumDto; onClose: () =
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

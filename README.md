@@ -104,7 +104,7 @@ Requirements: Node 22+, pnpm 10, Docker, [uv](https://docs.astral.sh/uv/) (Pytho
 ```bash
 cp .env.example .env
 pnpm install
-pnpm infra:up          # Postgres (pgvector) on :7104, MinIO on :7105 (console :7106)
+pnpm infra:up          # Postgres (pgvector) on :7104 (MinIO on :7105 is only for STORAGE_DRIVER=s3)
 pnpm db:deploy         # apply migrations
 pnpm worker:dev        # face worker on :7103 (first run downloads the ~300 MB model)
 pnpm dev               # landing, app and API (below)
@@ -118,7 +118,10 @@ Local addresses (ports start at 7100):
 | Web app | http://localhost:7101 | https://app.spottie.co |
 | API | http://localhost:7102 (the app also proxies `/api` to it) | https://api.spottie.co |
 | Face worker | :7103 | private network |
-| Postgres / MinIO / MinIO console | :7104 / :7105 / :7106 | Railway |
+| Postgres | :7104 | Railway |
+| Photo storage | `.storage/` at the repo root (gitignored) | Railway Bucket |
+
+Photos, thumbnails, covers and imports are stored locally in `.storage/` with the same keys as the bucket (`albums/<id>/photos/…`); the app serves them through signed `/api/storage/…` links. Production uses the S3 bucket (`STORAGE_DRIVER=s3`). To run against MinIO locally, set `STORAGE_DRIVER=s3` and use the `S3_*` lines in `.env`.
 
 Plain `localhost` on purpose: Google sign-in only accepts `http` redirect URIs on `localhost`, so the Google OAuth client lists `http://localhost:7101` and `http://localhost:7101/api/auth/callback/google`. `localhost` is also a secure context, so the selfie camera works over http.
 
