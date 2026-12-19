@@ -6,12 +6,13 @@ import { GoogleDriveLogo, GooglePhotosLogo } from "@spottie/ui";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ImportDto, MeDto } from "@spottie/shared";
 import { pickFromDrive } from "@/lib/drivePicker";
-import { chooseFromDropbox, prepareDropbox } from "@/lib/dropboxChooser";
+import { chooseFromDropbox, dropboxImports, prepareDropbox } from "@/lib/dropboxChooser";
 import { formatBytes, usePhotoUpload } from "@/lib/upload";
 import { api, putWithProgress } from "@/lib/api";
 import { connectGoogle, DRIVE_SCOPE, PHOTOS_PICKER_SCOPE } from "@/lib/auth";
 import { useImports } from "@/lib/queries";
 import { ButtonLink, Button, Card, CardHeader, ErrorNote, Input } from "./ui";
+import { PHOTO_FILE_ACCEPT } from "@spottie/shared";
 
 type Tab = "drive" | "gphotos" | "dropbox" | "icloud" | "zip" | "links";
 
@@ -259,13 +260,13 @@ function DropboxImport({ albumId, onDone }: { albumId: string; onDone: () => voi
   useEffect(() => {
     prepareDropbox().then(() => setReady(true), setError);
   }, []);
-  const choose = async (mode: "photos" | "folder") => {
+  const choose = async () => {
     setError(null);
     try {
-      const pick = await chooseFromDropbox(mode);
+      const pick = await chooseFromDropbox();
       if (!pick) return;
       setBusy(true);
-      await api(`/albums/${albumId}/imports`, { method: "POST", json: { source: "DROPBOX", ...pick } });
+      for (const sel of dropboxImports(pick)) await api(`/albums/${albumId}/imports`, { method: "POST", json: { source: "DROPBOX", ...sel } });
       onDone();
     } catch (err) {
       setError(err);
@@ -277,14 +278,9 @@ function DropboxImport({ albumId, onDone }: { albumId: string; onDone: () => voi
     <div className="space-y-3">
       <p className="text-sm text-muted">{t("imports.dropboxPickHelp")}</p>
       <ErrorNote error={error} />
-      <div className="flex flex-wrap gap-2">
-        <Button onClick={() => choose("photos")} loading={busy || (!ready && !error)} disabled={!ready}>
-          {t("imports.dropboxPhotos")}
-        </Button>
-        <Button variant="secondary" onClick={() => choose("folder")} disabled={!ready || busy}>
-          {t("imports.dropboxFolder")}
-        </Button>
-      </div>
+      <Button onClick={choose} loading={busy || (!ready && !error)} disabled={!ready}>
+        {t("imports.dropboxChoose")}
+      </Button>
       <details className="group pt-1">
         <summary className="cursor-pointer select-none text-[13px] font-medium text-muted hover:text-ink">{t("imports.orPasteLink")}</summary>
         <div className="pt-3">
@@ -312,7 +308,7 @@ function ApplePhotosImport({ albumId, onDone }: { albumId: string; onDone: () =>
         ref={input}
         type="file"
         multiple
-        accept="image/*,.heic,.heif"
+        accept={PHOTO_FILE_ACCEPT}
         hidden
         onChange={async (e) => {
           const files = [...(e.target.files ?? [])];

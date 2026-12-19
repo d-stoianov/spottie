@@ -23,8 +23,10 @@ const slugId = customAlphabet("abcdefghijkmnpqrstuvwxyz23456789", 10);
 /** A Dropbox Chooser selection (or a pasted shared link) → import params and a label. */
 function dropboxSelection(input: { url?: string; files?: { url: string; name: string }[] }) {
   if (input.files?.length) {
-    if (!input.files.every((f) => isDropboxDirectLink(f.url))) throw new HTTPException(400, { message: "Those aren't Dropbox photo links" });
-    return { params: { files: input.files }, label: `${input.files.length} photos from Dropbox` };
+    // Chooser links: shared file links (…/scl/fi/…, downloaded with dl=1) or direct links.
+    const files = input.files.map((f) => ({ name: f.name, url: isDropboxDirectLink(f.url) ? f.url : dropboxDownloadUrl(f.url) }));
+    if (files.some((f) => !f.url)) throw new HTTPException(400, { message: "Those aren't Dropbox photo links" });
+    return { params: { files }, label: `${files.length} photos from Dropbox` };
   }
   const url = input.url ? dropboxDownloadUrl(input.url) : null;
   if (!url) throw new HTTPException(400, { message: "Paste a Dropbox shared folder or photo link (dropbox.com/scl/fo/…)" });

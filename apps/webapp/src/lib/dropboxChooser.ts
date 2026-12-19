@@ -1,7 +1,16 @@
+import { PHOTO_EXTENSIONS } from "@spottie/shared";
 import { api } from "./api";
 
-/** What came back from the Dropbox Chooser: a folder (shared link) or photos (temporary direct links). */
-export type DropboxPick = { url: string; name: string } | { files: { url: string; name: string }[] };
+/** What came back from the Dropbox Chooser: any mix of folders and photos (shared links). */
+export interface DropboxPick {
+  folders: { url: string; name: string }[];
+  files: { url: string; name: string }[];
+}
+
+/** The import requests for a pick: one per folder (subfolders included), one for all loose photos. */
+export function dropboxImports(pick: DropboxPick): ({ url: string } | { files: { url: string; name: string }[] })[] {
+  return [...pick.folders.map((f) => ({ url: f.url })), ...(pick.files.length ? [{ files: pick.files }] : [])];
+}
 
 interface ChooserFile {
   link: string;
@@ -53,24 +62,24 @@ export function prepareDropbox(): Promise<void> {
 }
 
 /**
- * Open Dropbox's own Chooser (call prepareDropbox first). Dropbox can't offer folder selection
- * and direct links together, so it's either photos (multi-select, direct links valid ~4 hours;
- * the import starts right away) or one folder (its shared link, downloaded as a zip).
- * Resolves null if cancelled.
+ * Open Dropbox's own Chooser (call prepareDropbox first): folders and photos, several at once.
+ * Shared links, because Dropbox refuses folder selection together with direct links; the server
+ * downloads them (folders as a zip). Only our photo types are selectable. Null if cancelled.
  */
-export function chooseFromDropbox(mode: "photos" | "folder"): Promise<DropboxPick | null> {
+export function chooseFromDropbox(): Promise<DropboxPick | null> {
   if (!window.Dropbox) return Promise.reject(new Error("Dropbox is still loading. Try again in a moment."));
   return new Promise((resolve) => {
     window.Dropbox!.choose({
-      ...(mode === "photos"
-        ? { linkType: "direct", multiselect: true, extensions: ["images"], sizeLimit: 40 * 1024 * 1024 }
-        : { linkType: "preview", multiselect: false, folderselect: true }),
-      success: (files) => {
-        const folder = files.find((f) => f.isDir);
-        if (folder) resolve({ url: folder.link, name: folder.name });
-        else if (mode === "folder" && files[0]) resolve({ url: files[0].link, name: files[0].name });
-        else resolve({ files: files.map((f) => ({ url: f.link, name: f.name })) });
-      },
+      linkType: "preview",
+      multiselect: true,
+      folderselect: true,
+      extensions: [...PHOTO_EXTENSIONS],
+      sizeLimit: 40 * 1024 * 1024,
+      success: (picked) =>
+        resolve({
+          folders: picked.filter((f) => f.isDir).map((f) => ({ url: f.link, name: f.name })),
+          files: picked.filter((f) => !f.isDir).map((f) => ({ url: f.link, name: f.name })),
+        }),
       cancel: () => resolve(null),
     });
   });

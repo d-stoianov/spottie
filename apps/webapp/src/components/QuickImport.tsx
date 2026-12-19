@@ -9,7 +9,7 @@ import { GoogleDriveLogo, GooglePhotosLogo } from "@spottie/ui";
 import { Button, ButtonLink, ErrorNote, Input } from "./ui";
 import { api } from "@/lib/api";
 import { pickFromDrive } from "@/lib/drivePicker";
-import { chooseFromDropbox, prepareDropbox } from "@/lib/dropboxChooser";
+import { chooseFromDropbox, dropboxImports, prepareDropbox } from "@/lib/dropboxChooser";
 import { siDropbox } from "simple-icons";
 import { connectGoogle, DRIVE_SCOPE, PHOTOS_PICKER_SCOPE } from "@/lib/auth";
 import { useScrollLock } from "@/lib/useScrollLock";
@@ -295,17 +295,18 @@ function DropboxForm({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     prepareDropbox().then(() => setReady(true), setError);
   }, []);
-  const choose = async (mode: "photos" | "folder") => {
+  const choose = async () => {
     setError(null);
     try {
-      const pick = await chooseFromDropbox(mode);
+      const pick = await chooseFromDropbox();
       if (!pick) return;
+      const [first, ...rest] = dropboxImports(pick);
+      if (!first) return;
       setBusy(true);
-      const albumName = name.trim() || ("name" in pick ? pick.name : undefined);
-      const { albumId } = await api<{ albumId: string }>("/imports/new-album", {
-        method: "POST",
-        json: { source: "DROPBOX", ...("files" in pick ? { files: pick.files } : { url: pick.url }), name: albumName },
-      });
+      // One folder picked: the album takes its name (unless one was typed).
+      const albumName = name.trim() || (pick.folders.length === 1 && !pick.files.length ? pick.folders[0]!.name : undefined);
+      const { albumId } = await api<{ albumId: string }>("/imports/new-album", { method: "POST", json: { source: "DROPBOX", ...first, name: albumName } });
+      for (const sel of rest) await api(`/albums/${albumId}/imports`, { method: "POST", json: { source: "DROPBOX", ...sel } });
       await openAlbum(albumId);
     } catch (err) {
       setError(err);
@@ -317,14 +318,9 @@ function DropboxForm({ onClose }: { onClose: () => void }) {
       <p className="text-[15px] text-muted">{t("quickImport.dropboxHelp")}</p>
       <Input label={t("quickImport.albumName")} value={name} onChange={(e) => setName(e.target.value)} placeholder={t("quickImport.driveNamePlaceholder")} maxLength={120} />
       <ErrorNote error={error} />
-      <div className="grid gap-2 sm:grid-cols-2">
-        <Button onClick={() => choose("folder")} loading={busy || (!ready && !error)} disabled={!ready}>
-          {t("imports.dropboxFolder")}
-        </Button>
-        <Button variant="secondary" onClick={() => choose("photos")} disabled={!ready || busy}>
-          {t("imports.dropboxPhotos")}
-        </Button>
-      </div>
+      <Button className="w-full" onClick={choose} loading={busy || (!ready && !error)} disabled={!ready}>
+        {t("imports.dropboxChoose")}
+      </Button>
     </div>
   );
 }

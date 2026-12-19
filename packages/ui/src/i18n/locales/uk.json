@@ -166,13 +166,12 @@
     "photosWaiting": "Чекаємо на ваш вибір…",
     "photosChoose": "Вибрати в Google Photos",
     "drivePickHelp": "Виберіть папку або фото в Google Диску. spottie бачить лише те, що ви вибрали.",
-    "dropboxPickHelp": "Виберіть фото (кілька одразу) або цілу папку разом із вкладеними у вікні Dropbox.",
+    "dropboxPickHelp": "Виберіть папки, фото або все разом у вікні Dropbox. Вкладені папки теж; імпортуються лише фото.",
     "orPasteLink": "Або вставте спільне посилання",
     "appleHelp": "На iPhone чи iPad відкриється ваша медіатека Фото, разом із Фото iCloud. На Mac виберіть Фото на бічній панелі вікна файлів.",
     "appleChoose": "Вибрати фото",
     "icloudLinkToggle": "Маєте посилання на спільний альбом iCloud?",
-    "dropboxPhotos": "Вибрати фото",
-    "dropboxFolder": "Вибрати папку"
+    "dropboxChoose": "Вибрати з Dropbox"
   },
   "library": {
     "all": "Усі фото",

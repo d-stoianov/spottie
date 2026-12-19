@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "./ui";
 import { detectFace, loadFaceDetector } from "@/lib/faceTracker";
+import { PHOTO_FILE_ACCEPT } from "@spottie/shared";
 
 type Hint = "noFace" | "closer" | "back" | "center" | "ready";
 
@@ -203,7 +204,7 @@ export function SelfieCapture({ onCapture, busy }: { onCapture: (blob: Blob) => 
           </button>
         )}
       </div>
-      <input ref={file} type="file" accept="image/*" capture="user" hidden onChange={(e) => pick(e.target.files?.[0])} />
+      <input ref={file} type="file" accept={PHOTO_FILE_ACCEPT} capture="user" hidden onChange={(e) => pick(e.target.files?.[0])} />
       <div className="grid grid-cols-2 gap-2">
         {stream ? (
           <Button size="lg" className="col-span-2" onClick={snap} disabled={flashing}>

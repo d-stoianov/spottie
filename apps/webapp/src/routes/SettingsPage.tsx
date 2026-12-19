@@ -14,7 +14,7 @@ import { LANDING_URL } from "@/lib/urls";
 import { authClient, connectGoogle, DRIVE_SCOPE, PHOTOS_PICKER_SCOPE } from "@/lib/auth";
 import { useMe } from "@/lib/queries";
 import { fmt } from "@/i18n";
-import { PLAN_PRICING } from "@spottie/shared";
+import { PLAN_PRICING, PHOTO_FILE_ACCEPT } from "@spottie/shared";
 
 export function SettingsPage() {
   const { t } = useTranslation();
@@ -318,7 +318,7 @@ function PhotoActions({ me }: { me: MeDto }) {
       <input
         ref={input}
         type="file"
-        accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif"
+        accept={PHOTO_FILE_ACCEPT}
         className="hidden"
         onChange={(e) => {
           const file = e.target.files?.[0];

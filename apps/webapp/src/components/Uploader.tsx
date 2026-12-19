@@ -3,6 +3,7 @@ import { UploadCloud } from "lucide-react";
 import { useImperativeHandle, useRef, useState, type DragEvent, type Ref } from "react";
 import { formatBytes, usePhotoUpload } from "@/lib/upload";
 import { Button, Card, CardHeader, ErrorNote } from "./ui";
+import { PHOTO_FILE_ACCEPT } from "@spottie/shared";
 
 export interface UploaderHandle {
   pick: (folder: boolean) => void;
@@ -42,7 +43,7 @@ export function Uploader({ albumId, remaining, ref }: { albumId: string; remaini
   return (
     <Card className="p-6">
       <CardHeader title={t("upload.title")} action={<span className="text-[13px] text-muted">{t("upload.leftOnPlan", { count: remaining })}</span>} />
-      <input ref={input} type="file" multiple accept="image/*,.heic,.heif" hidden onChange={(e) => upload([...(e.target.files ?? [])])} />
+      <input ref={input} type="file" multiple accept={PHOTO_FILE_ACCEPT} hidden onChange={(e) => upload([...(e.target.files ?? [])])} />
       <input ref={folder} type="file" hidden {...{ webkitdirectory: "" }} onChange={(e) => upload([...(e.target.files ?? [])])} />
       <div
         onDragOver={(e) => {

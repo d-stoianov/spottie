@@ -159,13 +159,12 @@
     "photosWaiting": "Esperando tu selección…",
     "photosChoose": "Elegir de Google Photos",
     "drivePickHelp": "Elige una carpeta o selecciona fotos en Google Drive. spottie solo ve lo que eliges.",
-    "dropboxPickHelp": "Elige fotos (varias a la vez) o una carpeta entera, con subcarpetas, en la ventana de Dropbox.",
+    "dropboxPickHelp": "Elige carpetas, fotos o ambas en la ventana de Dropbox. Incluye subcarpetas; solo se importan fotos.",
     "orPasteLink": "O pega un enlace compartido",
     "appleHelp": "En iPhone o iPad abre tu fototeca, Fotos de iCloud incluidas. En un Mac, elige Fotos en la barra lateral de la ventana de archivos.",
     "appleChoose": "Elegir fotos",
     "icloudLinkToggle": "¿Tienes un enlace de un álbum compartido de iCloud?",
-    "dropboxPhotos": "Elegir fotos",
-    "dropboxFolder": "Elegir una carpeta"
+    "dropboxChoose": "Elegir de Dropbox"
   },
   "library": {
     "all": "Todas las fotos",

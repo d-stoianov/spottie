@@ -61,8 +61,11 @@ export async function pickFromDrive(title: string): Promise<DrivePick | null> {
       .setCallback((data: { action: string; docs?: { id: string; name: string; mimeType: string }[] }) => {
         if (data.action === picker.Action.PICKED && data.docs?.length) {
           const folder = data.docs.find((d) => d.mimeType === FOLDER);
+          // The view only lists folders and our photo types; drop anything else just in case.
+          const photos = data.docs.filter((d) => IMAGE_MIME.split(",").includes(d.mimeType));
           if (folder) resolve({ folderId: folder.id, name: folder.name });
-          else resolve({ fileIds: data.docs.map((d) => d.id) });
+          else if (photos.length) resolve({ fileIds: photos.map((d) => d.id) });
+          else resolve(null);
         } else if (data.action === picker.Action.CANCEL) resolve(null);
       })
       .build();

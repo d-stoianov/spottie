@@ -40,6 +40,12 @@ export const ACCEPTED_IMAGE_TYPES = [
   "image/heif",
 ] as const;
 
+/** File extensions of the photo formats above (pickers that filter by extension, e.g. Dropbox). */
+export const PHOTO_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif"] as const;
+
+/** `accept` for file inputs: only the photo formats we import (no PDFs, GIFs, videos, …). */
+export const PHOTO_FILE_ACCEPT = [...ACCEPTED_IMAGE_TYPES, ...PHOTO_EXTENSIONS].join(",");
+
 /** Album cover/banner uploads: browser-renderable formats only. */
 export const COVER_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 export const MAX_COVER_BYTES = 15 * 1024 * 1024;
