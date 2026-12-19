@@ -5,15 +5,16 @@ import archiver from "archiver";
 import { once } from "node:events";
 import { prisma } from "@spottie/db";
 import type { Photo } from "@spottie/db";
-import type { MatchDto, MatchPhotoDto, PublicAlbumDto, PublicPhotosDto } from "@spottie/shared";
+import { answerMaybeSchema, type MatchDto, type MatchPhotoDto, type PublicAlbumDto, type PublicPhotosDto } from "@spottie/shared";
 import { coversFor } from "../lib/albums";
 import { AppError } from "../lib/errors";
 import { googleEnabled } from "../env";
-import { embedSelfie, findMatches, type MatchResult } from "../lib/match";
+import { answerMaybe, embedSelfie, findMatches, type MatchResult } from "../lib/match";
 import { albumOgImage, albumPreview } from "../lib/og";
 import { getStream, presignGet } from "../lib/storage";
 import { ensureVariant, type VariantSize } from "../lib/variants";
 import type { AppEnv } from "./context";
+import { parse } from "./validate";
 
 async function publicAlbum(slug: string) {
   const album = await prisma.album.findUnique({ where: { slug } });
@@ -79,7 +80,7 @@ async function presignMatchPhoto(photo: Photo, score: number): Promise<MatchPhot
 async function loadMatch(id: string) {
   const match = await prisma.matchSession.findUnique({ where: { id }, include: { album: true } });
   if (!match || !match.album.isPublic) throw new HTTPException(404, { message: "Match not found" });
-  const results = match.results as unknown as MatchResult[];
+  const results = (match.results as unknown as MatchResult[]).filter((r) => !r.rejected);
   const photos = await prisma.photo.findMany({ where: { id: { in: results.map((r) => r.photoId) }, status: "READY" } });
   const byId = new Map(photos.map((p) => [p.id, p]));
   return { match, ranked: results.flatMap((r) => (byId.has(r.photoId) ? [{ ...r, photo: byId.get(r.photoId)! }] : [])) };
@@ -95,10 +96,24 @@ async function guestPhoto(id: string, matchId: string | undefined) {
   let allowed = photo.album.guestBrowse;
   if (!allowed && matchId) {
     const match = await prisma.matchSession.findUnique({ where: { id: matchId } });
-    allowed = !!match && match.albumId === photo.albumId && (match.results as { photoId: string }[]).some((r) => r.photoId === photo.id);
+    allowed = !!match && match.albumId === photo.albumId && (match.results as unknown as MatchResult[]).some((r) => r.photoId === photo.id && !r.rejected);
   }
   if (!allowed) throw new HTTPException(404, { message: "Photo not found" });
   return photo;
+}
+
+async function matchDto(id: string): Promise<MatchDto> {
+  const { match, ranked } = await loadMatch(id);
+  const dto = ({ photo, score }: (typeof ranked)[number]) => presignMatchPhoto(photo, score);
+  const sure = ranked.filter((r) => !r.maybe);
+  return {
+    id: match.id,
+    albumSlug: match.album.slug,
+    createdAt: match.createdAt.toISOString(),
+    total: sure.length,
+    photos: await Promise.all(sure.map(dto)),
+    maybe: await Promise.all(ranked.filter((r) => r.maybe).map(dto)),
+  };
 }
 
 export const publicRoutes = new Hono<AppEnv>()
@@ -195,19 +210,17 @@ export const publicRoutes = new Hono<AppEnv>()
     return c.json({ id: match.id, total: results.length - maybe, maybe }, 201);
   })
 
-  .get("/matches/:id", async (c) => {
-    const { match, ranked } = await loadMatch(c.req.param("id"));
-    const dto = ({ photo, score }: (typeof ranked)[number]) => presignMatchPhoto(photo, score);
-    const sure = ranked.filter((r) => !r.maybe);
-    const body: MatchDto = {
-      id: match.id,
-      albumSlug: match.album.slug,
-      createdAt: match.createdAt.toISOString(),
-      total: sure.length,
-      photos: await Promise.all(sure.map(dto)),
-      maybe: await Promise.all(ranked.filter((r) => r.maybe).map(dto)),
-    };
-    return c.json(body);
+  .get("/matches/:id", async (c) => c.json(await matchDto(c.req.param("id"))))
+
+  // "Is this you?" on a maybe-photo: "that's me" makes it a match and searches again with that face,
+  // "not me" hides it. Answers the updated results.
+  .post("/matches/:id/answer", async (c) => {
+    const { photoId, isMe } = parse(answerMaybeSchema, await c.req.json());
+    const match = await prisma.matchSession.findUnique({ where: { id: c.req.param("id") }, include: { album: true } });
+    if (!match || !match.album.isPublic) throw new HTTPException(404, { message: "Match not found" });
+    const results = await answerMaybe(match.albumId, match.results as unknown as MatchResult[], photoId, isMe, match.album.matchThreshold);
+    await prisma.matchSession.update({ where: { id: match.id }, data: { results } });
+    return c.json(await matchDto(match.id));
   })
 
   .get("/matches/:id/download", async (c) => {

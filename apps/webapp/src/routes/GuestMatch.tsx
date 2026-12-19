@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { ChevronLeft, Download, LayoutGrid, List } from "lucide-react";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Check, ChevronLeft, Download, LayoutGrid, List, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import type { MatchDto, PublicAlbumDto, PublicPhotosDto } from "@spottie/shared";
@@ -29,8 +29,8 @@ const byTakenAt = <T extends { takenAt: string | null }>(list: T[]) => {
 export function GuestMatch() {
   const { t } = useTranslation();
   const { slug = "", matchId } = useParams();
-  const match = useQuery({ queryKey: ["match", matchId], queryFn: () => api<MatchDto>(`/public/matches/${matchId}`), enabled: !!matchId });
-  const album = useQuery({ queryKey: ["public-album", slug], queryFn: () => api<PublicAlbumDto>(`/public/albums/${slug}`) });
+  const match = useQuery({ queryKey: ["match", matchId], queryFn: () => api<MatchDto>(`/public/matches/${matchId}`), enabled: !!matchId, staleTime: 5 * 60_000 });
+  const album = useQuery({ queryKey: ["public-album", slug], queryFn: () => api<PublicAlbumDto>(`/public/albums/${slug}`) , staleTime: 5 * 60_000 });
   const canBrowse = !!album.data?.guestBrowse;
   const [tab, setTab] = useState<"mine" | "all">(matchId ? "mine" : "all");
   const showAll = tab === "all" && canBrowse;
@@ -41,7 +41,53 @@ export function GuestMatch() {
     initialPageParam: "",
     getNextPageParam: (last) => last.nextCursor,
     enabled: canBrowse,
+    staleTime: 5 * 60_000,
   });
+
+  // "Is this you?" on a maybe-photo. "That's me" also searches again with that face, so more photos may appear.
+  const qc = useQueryClient();
+  const answer = useMutation({
+    mutationFn: (v: { photoId: string; isMe: boolean }) => api<MatchDto>(`/public/matches/${matchId}/answer`, { method: "POST", json: v }),
+    onSuccess: (data) => qc.setQueryData(["match", matchId], data),
+  });
+  const maybeIds = useMemo(() => new Set((match.data?.maybe ?? []).map((p) => p.id)), [match.data]);
+  /** "That's me" / "Not me" for one maybe-photo. */
+  const answerButtons = (id: string, size: "sm" | "xs") => (
+    <span className="flex gap-1">
+      {([[true, Check, t("guest.thatsMe")], [false, X, t("guest.notMe")]] as const).map(([isMe, Icon, label]) => (
+        <button
+          key={label}
+          type="button"
+          disabled={answer.isPending}
+          onClick={(e) => {
+            e.stopPropagation();
+            // In the viewer, go on to the next maybe-photo (the list reorders once answered).
+            const list = match.data?.maybe ?? [];
+            const nextId = list[list.findIndex((p) => p.id === id) + 1]?.id;
+            answer.mutate(
+              { photoId: id, isMe },
+              {
+                onSuccess: (data) => {
+                  if (open === null) return;
+                  const all = [...byTakenAt(data.photos), ...data.maybe];
+                  const i = nextId ? all.findIndex((p) => p.id === nextId) : -1;
+                  setOpen(i >= 0 ? i : null);
+                },
+              },
+            );
+          }}
+          aria-label={label}
+          title={label}
+          className={`focus-ring inline-flex items-center gap-1 rounded-full font-semibold backdrop-blur disabled:opacity-50 ${
+            isMe ? "bg-white text-night hover:bg-white/90" : "bg-black/50 text-white hover:bg-black/70"
+          } ${size === "sm" ? "h-8 px-3 text-xs" : "size-7 justify-center"}`}
+        >
+          <Icon className="size-3.5" />
+          {size === "sm" && label}
+        </button>
+      ))}
+    </span>
+  );
 
   const mine = useMemo(() => byTakenAt(match.data?.photos ?? []), [match.data]);
   // Near misses stay best-first: the likelier ones lead.
@@ -50,8 +96,8 @@ export function GuestMatch() {
   // One list for the viewer: confident matches, then the maybe-photos (rendered as their own section).
   const photos: GuestPhoto[] = useMemo(() => (showAll ? everyone : [...mine, ...maybe]), [showAll, everyone, mine, maybe]);
   const [open, setOpen] = useState<number | null>(null);
-  // Grid of thumbnails, or a list like a file browser (icon, name, size, date). Remembered per device.
-  const [view, setView] = useState<"grid" | "list">(() => (localStorage.getItem("spottie:guest-view") === "list" ? "list" : "grid"));
+  // A list like a file browser (thumbnail, name, date, size) by default, or a grid of thumbnails. Remembered per device.
+  const [view, setView] = useState<"grid" | "list">(() => (localStorage.getItem("spottie:guest-view") === "grid" ? "grid" : "list"));
   const pickView = (v: "grid" | "list") => {
     setView(v);
     localStorage.setItem("spottie:guest-view", v);
@@ -92,6 +138,7 @@ export function GuestMatch() {
                       <span className="hidden w-36 shrink-0 text-xs text-night-muted sm:block">{p.takenAt ? fmt.captureTime(p.takenAt) : ""}</span>
                       <span className="w-16 shrink-0 text-right text-xs tabular-nums text-night-muted">{p.size ? formatBytes(p.size) : ""}</span>
                     </button>
+                    {!showAll && maybeIds.has(p.id) && answerButtons(p.id, "xs")}
                     <a
                       href={`${API_URL}/api/public/photos/${p.id}/download${showAll ? "" : `?m=${matchId}`}`}
                       className="focus-ring grid size-8 shrink-0 place-items-center rounded-md text-night-muted hover:bg-white/10 hover:text-white"
@@ -107,14 +154,16 @@ export function GuestMatch() {
             /* A dense grid of small squares (hundreds of photos stay light); tap one for the viewer. */
             <div className="grid grid-cols-3 gap-1 px-1 sm:grid-cols-4 sm:gap-1.5 sm:px-4 md:grid-cols-6 lg:grid-cols-8">
               {list.map((p, j) => { const i = offset + j; return (
-                <button
-                  key={p.id}
-                  onClick={() => setOpen(i)}
-                  className="focus-ring group relative aspect-square overflow-hidden rounded-[4px] bg-night-2 [content-visibility:auto] [contain-intrinsic-size:160px]"
-                  aria-label={t("library.counter", { n: i + 1, total: photos.length })}
-                >
-                  <FadeImg src={img(p.id, "s")} alt="" loading="lazy" decoding="async" className="size-full object-cover duration-300 group-hover:scale-[1.04]" />
-                </button>
+                <div key={p.id} className="relative [content-visibility:auto] [contain-intrinsic-size:160px]">
+                  <button
+                    onClick={() => setOpen(i)}
+                    className="focus-ring group relative block aspect-square w-full overflow-hidden rounded-[4px] bg-night-2"
+                    aria-label={t("library.counter", { n: i + 1, total: photos.length })}
+                  >
+                    <FadeImg src={img(p.id, "s")} alt="" loading="lazy" decoding="async" className="size-full object-cover duration-300 group-hover:scale-[1.04]" />
+                  </button>
+                  {!showAll && maybeIds.has(p.id) && <span className="absolute bottom-1.5 right-1.5">{answerButtons(p.id, "xs")}</span>}
+                </div>
               ); })}
             </div>
             )
@@ -184,8 +233,8 @@ export function GuestMatch() {
             <div className="flex items-center gap-1 rounded-xl bg-white/[0.06] p-0.5" role="group" aria-label={t("guest.view.label")}>
               {(
                 [
-                  ["grid", LayoutGrid, t("guest.view.grid")],
                   ["list", List, t("guest.view.list")],
+                  ["grid", LayoutGrid, t("guest.view.grid")],
                 ] as const
               ).map(([key, Icon, label]) => (
                 <button
@@ -254,9 +303,12 @@ export function GuestMatch() {
           onClose={() => setOpen(null)}
           renderPhoto={(p) => <ProgressivePhoto key={p.id} placeholder={p.thumbUrl} src={img(p.id, "l")} />}
           actions={(p) => (
+            <>
+            {!showAll && maybeIds.has(p.id) && answerButtons(p.id, "sm")}
             <a href={`${API_URL}/api/public/photos/${p.id}/download${showAll ? "" : `?m=${matchId}`}`} className="btn btn-sm btn-white">
               <Download className="size-3.5" /> {t("common.download")}
             </a>
+            </>
           )}
         />
       )}

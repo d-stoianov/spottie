@@ -71,3 +71,9 @@ export type CreateAlbumInput = z.infer<typeof createAlbumSchema>;
 export type UpdateAlbumInput = z.infer<typeof updateAlbumSchema>;
 export type PresignPhotosInput = z.infer<typeof presignPhotosSchema>;
 export type CreateImportInput = z.infer<typeof createImportSchema>;
+
+/** A guest's answer to "is this you?" on a maybe-photo. */
+export const answerMaybeSchema = z.object({
+  photoId: z.string().uuid(),
+  isMe: z.boolean(),
+});

@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 import numpy as np
+from insightface.utils import face_align
 from PIL import ExifTags, Image, ImageOps
 from pillow_heif import register_heif_opener
 
@@ -63,11 +64,14 @@ class FaceEngine:
             allowed_modules=["detection", "recognition"],
             providers=["CPUExecutionProvider"],
         )
-        self._app.prepare(ctx_id=-1, det_size=(settings.det_size, settings.det_size))
+        self._app.prepare(ctx_id=-1, det_size=(settings.det_sizes[0], settings.det_sizes[0]))
+        self._det = self._app.det_model
+        self._rec = self._app.models["recognition"]
+        self._det_sizes = [(s, s) for s in settings.det_sizes]
         # onnxruntime sessions are thread-safe, but InsightFace's wrapper keeps
         # per-call state; serialize inference and parallelize I/O around it.
         self._lock = threading.Lock()
-        log.info("Loaded InsightFace model %s", settings.model_name)
+        log.info("Loaded InsightFace model %s (detector sizes %s)", settings.model_name, settings.det_sizes)
 
     def detect(self, img: Image.Image, pad_retry: bool = False) -> list[DetectedFace]:
         faces = self._detect(img)
@@ -91,18 +95,28 @@ class FaceEngine:
             img = img.resize((round(img.width * scale), round(img.height * scale)), Image.Resampling.LANCZOS)
         bgr = np.asarray(img)[:, :, ::-1].copy()
         with self._lock:
-            faces = self._app.get(bgr)
+            bboxes, kpss = self._det.detect(bgr, input_size=self._det_sizes, det_thresh=settings.min_det_score)
+            keep = [
+                i
+                for i, b in enumerate(bboxes)
+                if kpss is not None and min(b[2] - b[0], b[3] - b[1]) / scale >= settings.min_face_px
+            ]
+            if not keep:
+                return []
+            crops = [face_align.norm_crop(bgr, landmark=kpss[i], image_size=self._rec.input_size[0]) for i in keep]
+            # Flip test: embed each aligned face and its mirror image, and average. One batch, a steadier signature.
+            feats = self._rec.get_feat(crops + [np.ascontiguousarray(c[:, ::-1]) for c in crops])
 
+        n = len(keep)
         out: list[DetectedFace] = []
-        for f in faces:
-            x1, y1, x2, y2 = (float(v) / scale for v in f.bbox)
-            if f.det_score < settings.min_det_score or min(x2 - x1, y2 - y1) < settings.min_face_px:
-                continue
+        for j, i in enumerate(keep):
+            emb = feats[j] + feats[n + j]
+            x1, y1, x2, y2 = (float(v) / scale for v in bboxes[i][:4])
             out.append(
                 DetectedFace(
                     bbox=[round(x1, 1), round(y1, 1), round(x2, 1), round(y2, 1)],
-                    det_score=float(f.det_score),
-                    embedding=np.asarray(f.normed_embedding, dtype=np.float32),
+                    det_score=float(bboxes[i][4]),
+                    embedding=(emb / np.linalg.norm(emb)).astype(np.float32),
                 )
             )
         return out

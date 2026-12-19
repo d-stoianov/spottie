@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "storage:cors": "tsx --env-file=../../.env src/scripts/storage-cors.ts",
     "samples:upload": "tsx --env-file=../../.env src/scripts/samples.ts",
+    "faces:rescan": "tsx --env-file=../../.env src/scripts/rescan.ts",
     "email:preview": "tsx src/scripts/email-preview.ts"
   },
   "dependencies": {

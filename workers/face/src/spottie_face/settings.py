@@ -47,10 +47,13 @@ class Settings(BaseSettings):
 
     model_name: str = "buffalo_l"
     model_root: str = str(Path.home() / ".insightface")
-    det_size: int = 640
-    # Faces below these are too small or blurry to match reliably.
-    min_det_score: float = 0.5
-    min_face_px: int = 32
+    # Detector input sizes, run together and merged: 640 finds close-ups, 1280 finds the small
+    # faces of group and wide shots (a 40 px face in a 2560 px photo is 10 px at 640 alone).
+    det_sizes: list[int] = [640, 1280]
+    # Faces below these are dropped. Faces kept but under 0.5 / 32 px are "weak": the API counts
+    # their scores for less (see WEAK_FACE_* in apps/api/src/lib/match.ts).
+    min_det_score: float = 0.3
+    min_face_px: int = 20
     max_side: int = 2560
 
     # Content filter (NudeNet). A photo is hidden when any of these labels is
