@@ -545,6 +545,7 @@
     "closingLead": "Every guest. Every photo. Found.",
     "closingCta": "Create your first album free",
     "footer": "Find yourself in every photo. Selfies are never stored.",
+    "copyright": "© {{year}} spottie™. All rights reserved.",
     "integrations": {
       "kicker": "Integrations",
       "title": "Bring photos from wherever they already are.",

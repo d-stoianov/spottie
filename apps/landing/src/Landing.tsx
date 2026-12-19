@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { PLAN_LIMITS, PLAN_PRICING } from "@spottie/shared";
 import { fmt, GoogleDriveLogo, GooglePhotosLogo, LanguageSwitcher, Logo, Mark } from "@spottie/ui";
 import { appUrl } from "./urls";
+import { Footer } from "./Footer";
 
 /** Photos: public/landing (Unsplash License, see README there). Boxes are % [x1, y1, x2, y2], measured by the face worker. */
 type Box = readonly [number, number, number, number];
@@ -256,18 +257,7 @@ export function Landing() {
           </div>
         </section>
 
-        <footer className="flex flex-wrap items-center justify-between gap-4 px-6 py-6 text-sm text-muted sm:px-10">
-          <Logo className="scale-90" />
-          <span className="flex flex-wrap items-center gap-x-5 gap-y-1">
-            <span>{t("landing.footer")}</span>
-            <a href="/privacy" className="hover:text-ink">
-              {t("common.privacy")}
-            </a>
-            <a href="/terms" className="hover:text-ink">
-              {t("common.terms")}
-            </a>
-          </span>
-        </footer>
+        <Footer />
       </div>
     </div>
   );

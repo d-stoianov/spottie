@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { PLAN_PRICING } from "@spottie/shared";
 import { Logo } from "@spottie/ui";
 import { langPath } from "./urls";
+import { Footer, OPERATOR_PLACE, SUPPORT_EMAIL } from "./Footer";
 
 /**
  * spottie.co/privacy and spottie.co/terms (English; linked from the Google OAuth consent screen,
@@ -12,7 +13,7 @@ import { langPath } from "./urls";
 export type LegalDoc = "privacy" | "terms";
 
 export const LEGAL_UPDATED = "19 December 2026";
-const CONTACT = "support@spottie.co";
+const CONTACT = SUPPORT_EMAIL;
 const eur = (n: number) => `€${n.toFixed(2)}`;
 
 interface Section {
@@ -43,7 +44,8 @@ export const LEGAL: Record<LegalDoc, { title: string; description: string; intro
         body: (
           <>
             <p>
-              For <strong>accounts</strong>, billing, emails and analytics, spottie is the data controller. For the <strong>event photos</strong> an
+              spottie™ is run from {OPERATOR_PLACE}; contact: <Mail />. For <strong>accounts</strong>, billing, emails and
+              analytics, spottie is the data controller. For the <strong>event photos</strong> an
               organizer uploads, and the face data we compute from them, the organizer decides what is uploaded and who receives the guest link; we
               process those photos on the organizer’s behalf to provide the service. Organizers must have a lawful basis to share the photos and must
               tell their guests about spottie (see our Terms).
@@ -440,14 +442,7 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
           ))}
         </div>
       </main>
-      <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-line px-6 py-6 text-sm text-muted sm:px-10">
-        <Logo className="scale-90" />
-        <span>
-          <a href={`mailto:${CONTACT}`} className="hover:text-ink">
-            {CONTACT}
-          </a>
-        </span>
-      </footer>
+      <Footer bordered />
     </div>
   );
 }
