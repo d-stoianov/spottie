@@ -561,6 +561,7 @@
         "note": "Für ein, zwei Partys",
         "features": [
           "{{albums}} Alben mit je {{photos}} Fotos",
+          "Fotos bis {{mb}} MB",
           "Import aus Google Drive, Google Photos, Dropbox, iCloud und Zip",
           "Unbegrenzte Selfie-Suchen für Gäste",
           "QR-Code und Gästelink"
@@ -574,6 +575,7 @@
         "features": [
           "{{albums}} Alben",
           "Bis zu {{photos}} Fotos pro Album",
+          "Fotos bis {{mb}} MB",
           "{{storage}} GB Fotospeicher",
           "Alle Importe, unbegrenzte Gästesuchen"
         ],

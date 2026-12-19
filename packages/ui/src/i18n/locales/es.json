@@ -586,6 +586,7 @@
         "note": "Para una o dos fiestas",
         "features": [
           "{{albums}} álbumes de {{photos}} fotos cada uno",
+          "Fotos de hasta {{mb}} MB",
           "Importa desde Google Drive, Google Photos, Dropbox, iCloud y zip",
           "Búsquedas por selfie ilimitadas para invitados",
           "Código QR y enlace para invitados"
@@ -599,6 +600,7 @@
         "features": [
           "{{albums}} álbumes",
           "Hasta {{photos}} fotos por álbum",
+          "Fotos de hasta {{mb}} MB",
           "{{storage}} GB de almacenamiento para fotos",
           "Todas las importaciones, búsquedas ilimitadas"
         ],

@@ -561,6 +561,7 @@
         "note": "Voor een feestje of twee",
         "features": [
           "{{albums}} albums, {{photos}} foto's per album",
+          "Foto's tot {{mb}} MB per stuk",
           "Importeren uit Google Drive, Google Photos, Dropbox, iCloud en zip",
           "Onbeperkt zoeken met een selfie voor gasten",
           "QR-code en gastenlink"
@@ -574,6 +575,7 @@
         "features": [
           "{{albums}} albums",
           "Tot {{photos}} foto's per album",
+          "Foto's tot {{mb}} MB per stuk",
           "{{storage}} GB opslag voor foto's",
           "Alle imports, onbeperkt zoeken voor gasten"
         ],

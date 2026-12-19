@@ -561,6 +561,7 @@
         "note": "For a party or two",
         "features": [
           "{{albums}} albums, {{photos}} photos each",
+          "Photos up to {{mb}} MB each",
           "Google Drive, Google Photos, Dropbox, iCloud and zip imports",
           "Unlimited guest selfie searches",
           "QR code and guest link"
@@ -574,6 +575,7 @@
         "features": [
           "{{albums}} albums",
           "Up to {{photos}} photos per album",
+          "Photos up to {{mb}} MB each",
           "{{storage}} GB of photo storage",
           "All imports, unlimited guest searches"
         ],
