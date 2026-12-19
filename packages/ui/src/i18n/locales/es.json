@@ -161,7 +161,8 @@
     "drivePickHelp": "Elige una carpeta o selecciona fotos en Google Drive. spottie solo ve lo que eliges.",
     "dropboxPickHelp": "Elige carpetas, fotos o ambas en la ventana de Dropbox. Incluye subcarpetas; solo se importan fotos.",
     "orPasteLink": "O pega un enlace compartido",
-    "appleHelp": "En iPhone o iPad abre tu fototeca, Fotos de iCloud incluidas. En un Mac, elige Fotos en la barra lateral de la ventana de archivos.",
+    "appleHelp": "En iPhone o iPad se abre tu fototeca de Fotos, con Fotos de iCloud incluidas.",
+    "appleMacHelp": "En un Mac, abre la app Fotos, selecciona las fotos y arrástralas a este recuadro (Fotos de iCloud incluidas). O elige archivos de una carpeta.",
     "appleChoose": "Elegir fotos",
     "icloudLinkToggle": "¿Tienes un enlace de un álbum compartido de iCloud?",
     "dropboxChoose": "Elegir de Dropbox"

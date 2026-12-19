@@ -154,7 +154,8 @@
     "drivePickHelp": "Wähle einen Ordner oder markiere Fotos in Google Drive. spottie sieht nur, was du auswählst.",
     "dropboxPickHelp": "Wähle Ordner, Fotos oder beides im eigenen Fenster von Dropbox. Unterordner sind dabei; importiert werden nur Fotos.",
     "orPasteLink": "Oder einen geteilten Link einfügen",
-    "appleHelp": "Auf iPhone oder iPad öffnet das deine Fotos-Mediathek, iCloud-Fotos inklusive. Auf dem Mac wähle Fotos in der Seitenleiste des Dateifensters.",
+    "appleHelp": "Auf iPhone oder iPad öffnet sich deine Fotos-Mediathek, iCloud-Fotos inklusive.",
+    "appleMacHelp": "Auf dem Mac: Öffne die Fotos-App, wähle die Fotos aus und zieh sie in diesen Rahmen (iCloud-Fotos inklusive). Oder wähle Dateien aus einem Ordner.",
     "appleChoose": "Fotos auswählen",
     "icloudLinkToggle": "Hast du einen Link zu einem geteilten iCloud-Album?",
     "dropboxChoose": "Aus Dropbox auswählen"

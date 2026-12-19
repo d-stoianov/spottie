@@ -9,7 +9,7 @@ export interface UploaderHandle {
   pick: (folder: boolean) => void;
 }
 
-async function filesFromDrop(e: DragEvent): Promise<File[]> {
+export async function filesFromDrop(e: DragEvent): Promise<File[]> {
   // Walk dropped folders too (webkitGetAsEntry), not just loose files.
   const entries = [...e.dataTransfer.items].map((i) => i.webkitGetAsEntry?.()).filter(Boolean) as FileSystemEntry[];
   if (!entries.length) return [...e.dataTransfer.files];

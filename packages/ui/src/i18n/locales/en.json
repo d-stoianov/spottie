@@ -154,7 +154,8 @@
     "drivePickHelp": "Pick a folder or select photos in Google Drive. spottie only sees what you pick.",
     "dropboxPickHelp": "Pick folders, photos, or both in Dropbox's own window. Subfolders are included; only photos are imported.",
     "orPasteLink": "Or paste a shared link",
-    "appleHelp": "On iPhone or iPad this opens your Photos library, iCloud Photos included. On a Mac, choose Photos in the sidebar of the file window.",
+    "appleHelp": "On iPhone or iPad this opens your Photos library, iCloud Photos included.",
+    "appleMacHelp": "On a Mac, open the Photos app, select the photos and drag them onto this box (iCloud Photos included). Or choose files from a folder.",
     "appleChoose": "Choose photos",
     "icloudLinkToggle": "Have an iCloud shared album link?",
     "dropboxChoose": "Choose from Dropbox"

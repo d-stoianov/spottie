@@ -154,7 +154,8 @@
     "drivePickHelp": "Kies een map of selecteer foto's in Google Drive. spottie ziet alleen wat je kiest.",
     "dropboxPickHelp": "Kies mappen, foto's of allebei in het eigen venster van Dropbox. Submappen gaan mee; alleen foto's worden geïmporteerd.",
     "orPasteLink": "Of plak een gedeelde link",
-    "appleHelp": "Op iPhone of iPad opent dit je Foto's-bibliotheek, inclusief iCloud-foto's. Kies op een Mac Foto's in de zijbalk van het bestandsvenster.",
+    "appleHelp": "Op iPhone of iPad opent dit je Foto's-bibliotheek, inclusief iCloud-foto's.",
+    "appleMacHelp": "Op een Mac: open de Foto's-app, selecteer de foto's en sleep ze naar dit vak (inclusief iCloud-foto's). Of kies bestanden uit een map.",
     "appleChoose": "Foto's kiezen",
     "icloudLinkToggle": "Heb je een link naar een gedeeld iCloud-album?",
     "dropboxChoose": "Kiezen uit Dropbox"

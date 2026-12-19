@@ -3,11 +3,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, FileArchive, Link2, Loader2, XCircle } from "lucide-react";
 import { siDropbox, siIcloud, type SimpleIcon } from "simple-icons";
 import { GoogleDriveLogo, GooglePhotosLogo } from "@spottie/ui";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type DragEvent } from "react";
 import type { ImportDto, MeDto } from "@spottie/shared";
 import { pickFromDrive } from "@/lib/drivePicker";
 import { chooseFromDropbox, dropboxImports, prepareDropbox } from "@/lib/dropboxChooser";
 import { formatBytes, usePhotoUpload } from "@/lib/upload";
+import { filesFromDrop } from "./Uploader";
 import { api, putWithProgress } from "@/lib/api";
 import { connectGoogle, DRIVE_SCOPE, PHOTOS_PICKER_SCOPE } from "@/lib/auth";
 import { useImports } from "@/lib/queries";
@@ -301,9 +302,30 @@ function ApplePhotosImport({ albumId, onDone }: { albumId: string; onDone: () =>
   const input = useRef<HTMLInputElement>(null);
   const { state, upload } = usePhotoUpload(albumId);
   const pct = state.bytesTotal ? Math.round((state.bytesDone / state.bytesTotal) * 100) : 0;
+  // Browsers on a Mac can't open the Photos library (the file window shows Finder only), but photos
+  // dragged out of the Photos app arrive as files, iCloud Photos included. iPadOS also says "Macintosh".
+  const mac = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints < 2;
+  const [over, setOver] = useState(false);
+  const drop = async (e: DragEvent) => {
+    e.preventDefault();
+    setOver(false);
+    const files = (await filesFromDrop(e)).filter((f) => f.type.startsWith("image/") || /\.(heic|heif)$/i.test(f.name));
+    if (files.length) {
+      await upload(files);
+      onDone();
+    }
+  };
   return (
-    <div className="space-y-3">
-      <p className="text-sm text-muted">{t("imports.appleHelp")}</p>
+    <div
+      className={`space-y-3 ${mac ? `rounded-2xl border-2 border-dashed p-4 transition-colors ${over ? "border-primary bg-primary-soft" : "border-line"}` : ""}`}
+      onDragOver={(e) => {
+        e.preventDefault();
+        setOver(true);
+      }}
+      onDragLeave={() => setOver(false)}
+      onDrop={drop}
+    >
+      <p className="text-sm text-muted">{mac ? t("imports.appleMacHelp") : t("imports.appleHelp")}</p>
       <input
         ref={input}
         type="file"
