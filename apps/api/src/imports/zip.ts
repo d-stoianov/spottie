@@ -4,7 +4,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pipeline } from "node:stream/promises";
 import yauzl, { type Entry, type ZipFile } from "yauzl";
-import { MAX_PHOTO_BYTES } from "@spottie/shared";
 import { ingestPhoto } from "../lib/ingest";
 import { deleteKeys, getStream, mimeFromName } from "../lib/storage";
 import type { ImportContext } from "./runner";
@@ -69,7 +68,7 @@ export async function importZipFile(ctx: ImportContext, path: string) {
         try {
           const mime = isImageEntry(entry);
           if (mime) {
-            if (entry.uncompressedSize > MAX_PHOTO_BYTES) await ctx.progress({ failed: 1 });
+            if (entry.uncompressedSize > ctx.maxPhotoBytes) await ctx.progress({ failed: 1 });
             else if (!ctx.reserve()) await ctx.progress({ skipped: 1 });
             else {
               const body = await readEntry(zip, entry);

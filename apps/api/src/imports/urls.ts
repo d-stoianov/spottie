@@ -12,7 +12,7 @@ export async function runUrlImport(ctx: ImportContext) {
       limit(async () => {
         if (!ctx.reserve()) return ctx.progress({ skipped: 1 });
         try {
-          const img = await fetchImage(url);
+          const img = await fetchImage(url, ctx.maxPhotoBytes);
           if (!img) {
             ctx.release();
             return ctx.progress({ skipped: 1 });

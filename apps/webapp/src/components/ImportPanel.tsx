@@ -8,7 +8,7 @@ import type { ImportDto, MeDto } from "@spottie/shared";
 import { pickFromDrive } from "@/lib/drivePicker";
 import { chooseFromDropbox, dropboxImports, prepareDropbox } from "@/lib/dropboxChooser";
 import { formatBytes, usePhotoUpload } from "@/lib/upload";
-import { filesFromDrop } from "./Uploader";
+import { filesFromDrop, TooLargeNote } from "./Uploader";
 import { api, putWithProgress } from "@/lib/api";
 import { connectGoogle, DRIVE_SCOPE, PHOTOS_PICKER_SCOPE } from "@/lib/auth";
 import { useAlbum, useImports } from "@/lib/queries";
@@ -386,6 +386,7 @@ function ApplePhotosImport({ albumId, onDone }: { albumId: string; onDone: () =>
         </div>
       ) : (
         <>
+          <TooLargeNote count={state.tooLarge} />
           {state.error && <ErrorNote error={state.error} />}
           {state.total > 0 && <p className="text-[13px] text-muted">{t("upload.uploaded", { count: state.done })}</p>}
           <Button onClick={() => input.current?.click()}>{t("imports.appleChoose")}</Button>

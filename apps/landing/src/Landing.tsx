@@ -629,7 +629,7 @@ function Pricing() {
   const pro = PLAN_LIMITS.PRO;
   const storage = fmt.n(PLAN_PRICING.PRO.storageGb);
   const freeFeatures = t("landing.pricing.free.features", { returnObjects: true, albums: fmt.n(free.albums), photos: fmt.n(free.photosPerAlbum) }) as string[];
-  const proFeatures = t("landing.pricing.pro.features", { returnObjects: true, photos: fmt.n(pro.photosPerAlbum), storage }) as string[];
+  const proFeatures = t("landing.pricing.pro.features", { returnObjects: true, albums: fmt.n(pro.albums), photos: fmt.n(pro.photosPerAlbum), storage }) as string[];
   const Price = ({ eur, dark }: { eur: number; dark?: boolean }) => (
     <p className="mt-5 flex items-baseline gap-1.5">
       <span className="font-[family-name:var(--font-display)] text-5xl font-extrabold leading-none tracking-[-0.02em]">{fmt.eur(eur)}</span>

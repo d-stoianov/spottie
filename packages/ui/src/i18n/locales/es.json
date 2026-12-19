@@ -78,16 +78,20 @@
     "uploading": "Subiendo {{done}} de {{total}}",
     "keepOpen": "Mantén esta pestaña abierta hasta que termine la subida. El análisis de caras sigue en segundo plano.",
     "dropHere": "Arrastra fotos o carpetas aquí",
-    "formats": "JPEG, PNG, WebP, HEIC · hasta 40 MB cada una",
+    "formats": "JPEG, PNG, WebP, HEIC · hasta {{mb}} MB cada una",
     "folder": "Carpeta",
     "addPhotos": "Añadir fotos",
     "uploaded_one": "{{count, number}} foto subida.",
     "uploaded_many": "{{count, number}} fotos subidas.",
     "uploaded_other": "{{count, number}} fotos subidas.",
     "skipped": "{{count, number}} omitidas",
-    "unsupported": "Solo se admiten fotos JPEG, PNG, WebP y HEIC de menos de 40 MB.",
+    "unsupported": "Solo se admiten fotos JPEG, PNG, WebP y HEIC.",
     "failed": "Error al subir",
-    "corsError": "Error al subir: problema de red o de CORS del almacenamiento"
+    "corsError": "Error al subir: problema de red o de CORS del almacenamiento",
+    "tooLarge_one": "Se omitió {{count, number}} foto de más de {{mb}} MB.",
+    "tooLarge_other": "Se omitieron {{count, number}} fotos de más de {{mb}} MB.",
+    "upgradeForSize": "Pásate a Pro para fotos de hasta {{mb}} MB.",
+    "tooLarge_many": "Se omitieron {{count, number}} fotos de más de {{mb}} MB."
   },
   "share": {
     "title": "Enlace para invitados",
@@ -288,7 +292,8 @@
     "limitReached": "Has alcanzado el límite de álbumes de tu plan",
     "noneFound": "No se encontraron álbumes.",
     "demoLimit": "La demo incluye un álbum. Crea una cuenta gratis para tener hasta 3.",
-    "planLimit": "Tu plan incluye {{count, number}} álbumes. Pásate a Pro para tener álbumes ilimitados.",
+    "planLimit": "Tu plan incluye {{count, number}} álbumes. Pásate a Pro para tener hasta {{pro, number}}.",
+    "proLimit": "Pro incluye {{count, number}} álbumes. Borra uno antiguo o escribe a support@spottie.co si necesitas más.",
     "newAlbum": "Nuevo álbum",
     "name": "Nombre",
     "namePlaceholder": "Boda de Lucía y Mateo",
@@ -452,7 +457,8 @@
     "DRIVE_FOLDER_NO_ACCESS": "Google solo compartió la carpeta, no las fotos que contiene. Abre la carpeta en el selector y selecciona las fotos (Cmd/Ctrl+A).",
     "GOOGLE_PICKER_NOT_CONFIGURED": "Las importaciones desde Google Drive aún no están configuradas en este servidor.",
     "ALBUM_BROWSE_OFF": "El creador del álbum no ha compartido todas las fotos.",
-    "DROPBOX_NOT_CONFIGURED": "Las importaciones desde Dropbox aún no están configuradas en este servidor."
+    "DROPBOX_NOT_CONFIGURED": "Las importaciones desde Dropbox aún no están configuradas en este servidor.",
+    "PHOTO_TOO_LARGE": "En tu plan las fotos pueden ser de hasta {{mb}} MB."
   },
   "landing": {
     "slogans": [
@@ -591,7 +597,7 @@
         "badge": "Acceso completo",
         "note": "Para fotógrafos y anfitriones muy activos",
         "features": [
-          "Álbumes ilimitados",
+          "{{albums}} álbumes",
           "Hasta {{photos}} fotos por álbum",
           "{{storage}} GB de almacenamiento para fotos",
           "Todas las importaciones, búsquedas ilimitadas"

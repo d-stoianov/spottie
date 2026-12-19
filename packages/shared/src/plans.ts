@@ -6,12 +6,14 @@ export interface PlanLimits {
   albums: number;
   photosPerAlbum: number;
   imports: boolean;
+  /** Largest single photo, in MB (uploads and every import). */
+  maxPhotoMb: number;
 }
 
 export const PLAN_LIMITS: Record<PlanTier, PlanLimits> = {
-  DEMO: { albums: 1, photosPerAlbum: 50, imports: false },
-  FREE: { albums: 3, photosPerAlbum: 100, imports: true },
-  PRO: { albums: 1000, photosPerAlbum: 20_000, imports: true },
+  DEMO: { albums: 1, photosPerAlbum: 50, imports: false, maxPhotoMb: 10 },
+  FREE: { albums: 3, photosPerAlbum: 100, imports: true, maxPhotoMb: 10 },
+  PRO: { albums: 50, photosPerAlbum: 2_500, imports: true, maxPhotoMb: 20 },
 };
 
 /**
@@ -50,5 +52,7 @@ export const PHOTO_FILE_ACCEPT = [...ACCEPTED_IMAGE_TYPES, ...PHOTO_EXTENSIONS].
 export const COVER_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 export const MAX_COVER_BYTES = 15 * 1024 * 1024;
 
-export const MAX_PHOTO_BYTES = 40 * 1024 * 1024;
+/** The largest photo any plan accepts (Pro); each plan's own cap is PLAN_LIMITS[tier].maxPhotoMb. */
+export const MAX_PHOTO_BYTES = 20 * 1024 * 1024;
+export const photoBytesLimit = (limits: PlanLimits) => limits.maxPhotoMb * 1024 * 1024;
 export const MAX_ZIP_BYTES = 5 * 1024 * 1024 * 1024;

@@ -7,6 +7,7 @@ import {
   MAX_COVER_BYTES,
   completePhotosSchema,
   createAlbumRequestSchema,
+  photoBytesLimit,
   presignPhotosSchema,
   updateAlbumSchema,
   type PhotoSort,
@@ -128,6 +129,9 @@ export const albums = new Hono<AppEnv>()
     const album = await ownedAlbum(requireUser(c), c.req.param("id"));
     const { files } = parse(presignPhotosSchema, await c.req.json());
     await assertPhotoCapacity(album.id, album.ownerId, files.length);
+    const limits = limitsFor(requireUser(c));
+    if (files.some((f) => f.size > photoBytesLimit(limits)))
+      throw new AppError(413, "PHOTO_TOO_LARGE", `Photos can be up to ${limits.maxPhotoMb} MB on your plan`, { mb: limits.maxPhotoMb });
     const uploads: PresignedUpload[] = [];
     for (const f of files) {
       const id = crypto.randomUUID();
@@ -148,9 +152,16 @@ export const albums = new Hono<AppEnv>()
       where: { id: { in: photoIds }, albumId: album.id, status: "PENDING_UPLOAD" },
     });
     const queued: string[] = [];
+    const maxBytes = photoBytesLimit(limitsFor(requireUser(c)));
     for (const p of pending) {
       const obj = await head(p.storageKey);
       if (!obj) continue;
+      // The size was declared at presign; check what actually arrived.
+      if (obj.size > maxBytes) {
+        await deleteKeys([p.storageKey]);
+        await prisma.photo.delete({ where: { id: p.id } });
+        continue;
+      }
       await prisma.photo.update({ where: { id: p.id }, data: { status: "QUEUED", size: obj.size } });
       queued.push(p.id);
     }

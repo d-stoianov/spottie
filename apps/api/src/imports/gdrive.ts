@@ -2,7 +2,6 @@ import pLimit from "p-limit";
 import { googleToken, googleApiError } from "../lib/google";
 import { AppError } from "../lib/errors";
 import { ingestPhoto } from "../lib/ingest";
-import { MAX_PHOTO_BYTES } from "@spottie/shared";
 import type { ImportContext } from "./runner";
 
 const API = "https://www.googleapis.com/drive/v3";
@@ -89,7 +88,7 @@ export async function runDriveImport(ctx: ImportContext) {
   await Promise.all(
     files.map((f) =>
       limit(async () => {
-        if (Number(f.size ?? 0) > MAX_PHOTO_BYTES) return ctx.progress({ failed: 1 });
+        if (Number(f.size ?? 0) > ctx.maxPhotoBytes) return ctx.progress({ failed: 1 });
         if (!ctx.reserve()) return ctx.progress({ skipped: 1 });
         try {
           const res = await fetch(`${API}/files/${f.id}?alt=media&supportsAllDrives=true`, {

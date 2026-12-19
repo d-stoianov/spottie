@@ -73,15 +73,18 @@
     "uploading": "Lade {{done}} von {{total}} hoch",
     "keepOpen": "Lass diesen Tab offen, bis der Upload fertig ist. Der Gesichtsscan läuft im Hintergrund weiter.",
     "dropHere": "Fotos oder Ordner hierher ziehen",
-    "formats": "JPEG, PNG, WebP, HEIC · bis zu 40 MB pro Datei",
+    "formats": "JPEG, PNG, WebP, HEIC · bis {{mb}} MB pro Foto",
     "folder": "Ordner",
     "addPhotos": "Fotos hinzufügen",
     "uploaded_one": "{{count, number}} Foto hochgeladen.",
     "uploaded_other": "{{count, number}} Fotos hochgeladen.",
     "skipped": "{{count, number}} übersprungen",
-    "unsupported": "Nur JPEG-, PNG-, WebP- und HEIC-Fotos unter 40 MB werden unterstützt.",
+    "unsupported": "Nur JPEG-, PNG-, WebP- und HEIC-Fotos werden unterstützt.",
     "failed": "Upload fehlgeschlagen",
-    "corsError": "Upload fehlgeschlagen: Netzwerk- oder Speicher-CORS-Fehler"
+    "corsError": "Upload fehlgeschlagen: Netzwerk- oder Speicher-CORS-Fehler",
+    "tooLarge_one": "{{count, number}} Foto über {{mb}} MB wurde ausgelassen.",
+    "tooLarge_other": "{{count, number}} Fotos über {{mb}} MB wurden ausgelassen.",
+    "upgradeForSize": "Mit Pro Fotos bis {{mb}} MB."
   },
   "share": {
     "title": "Gästelink",
@@ -272,7 +275,8 @@
     "limitReached": "Albumlimit deines Tarifs erreicht",
     "noneFound": "Keine Alben gefunden.",
     "demoLimit": "Die Demo umfasst ein Album. Mit einem kostenlosen Konto bekommst du bis zu 3.",
-    "planLimit": "Dein Tarif umfasst {{count, number}} Alben. Mit Pro bekommst du unbegrenzt viele.",
+    "planLimit": "Dein Tarif umfasst {{count, number}} Alben. Mit Pro bis zu {{pro, number}}.",
+    "proLimit": "Pro umfasst {{count, number}} Alben. Lösche ein altes oder schreib an support@spottie.co, wenn du mehr brauchst.",
     "newAlbum": "Neues Album",
     "name": "Name",
     "namePlaceholder": "Hochzeit von Emma & Liam",
@@ -430,7 +434,8 @@
     "DRIVE_FOLDER_NO_ACCESS": "Google hat nur den Ordner freigegeben, nicht die Fotos darin. Öffne den Ordner in der Auswahl und markiere die Fotos (Cmd/Strg+A).",
     "GOOGLE_PICKER_NOT_CONFIGURED": "Importe aus Google Drive sind auf diesem Server noch nicht eingerichtet.",
     "ALBUM_BROWSE_OFF": "Der Ersteller des Albums hat nicht alle Fotos freigegeben.",
-    "DROPBOX_NOT_CONFIGURED": "Importe aus Dropbox sind auf diesem Server noch nicht eingerichtet."
+    "DROPBOX_NOT_CONFIGURED": "Importe aus Dropbox sind auf diesem Server noch nicht eingerichtet.",
+    "PHOTO_TOO_LARGE": "In deinem Tarif dürfen Fotos bis {{mb}} MB groß sein."
   },
   "landing": {
     "slogans": [
@@ -567,7 +572,7 @@
         "badge": "Voller Zugriff",
         "note": "Für Fotografen und viel beschäftigte Gastgeber",
         "features": [
-          "Unbegrenzt viele Alben",
+          "{{albums}} Alben",
           "Bis zu {{photos}} Fotos pro Album",
           "{{storage}} GB Fotospeicher",
           "Alle Importe, unbegrenzte Gästesuchen"

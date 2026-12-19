@@ -73,15 +73,18 @@
     "uploading": "Uploading {{done}} of {{total}}",
     "keepOpen": "Keep this tab open until the upload finishes. Face scanning continues in the background.",
     "dropHere": "Drag photos or folders here",
-    "formats": "JPEG, PNG, WebP, HEIC · up to 40 MB each",
+    "formats": "JPEG, PNG, WebP, HEIC · up to {{mb}} MB each",
     "folder": "Folder",
     "addPhotos": "Add photos",
     "uploaded_one": "Uploaded {{count, number}} photo.",
     "uploaded_other": "Uploaded {{count, number}} photos.",
     "skipped": "{{count, number}} skipped",
-    "unsupported": "Only JPEG, PNG, WebP and HEIC photos under 40 MB are supported.",
+    "unsupported": "Only JPEG, PNG, WebP and HEIC photos are supported.",
     "failed": "Upload failed",
-    "corsError": "Upload failed: network or storage CORS error"
+    "corsError": "Upload failed: network or storage CORS error",
+    "tooLarge_one": "{{count, number}} photo over {{mb}} MB was left out.",
+    "tooLarge_other": "{{count, number}} photos over {{mb}} MB were left out.",
+    "upgradeForSize": "Upgrade to Pro for photos up to {{mb}} MB."
   },
   "share": {
     "title": "Guest link",
@@ -272,7 +275,8 @@
     "limitReached": "Album limit reached for your plan",
     "noneFound": "No albums found.",
     "demoLimit": "The demo includes one album. Create a free account for up to 3.",
-    "planLimit": "Your plan includes {{count, number}} albums. Upgrade to Pro for unlimited albums.",
+    "planLimit": "Your plan includes {{count, number}} albums. Upgrade to Pro for up to {{pro, number}}.",
+    "proLimit": "Pro includes {{count, number}} albums. Delete an old one, or write to support@spottie.co for more.",
     "newAlbum": "New album",
     "name": "Name",
     "namePlaceholder": "Emma & Liam's Wedding",
@@ -430,7 +434,8 @@
     "DRIVE_FOLDER_NO_ACCESS": "Google only shared the folder, not the photos in it. Open the folder in the picker and select the photos (Cmd/Ctrl+A).",
     "GOOGLE_PICKER_NOT_CONFIGURED": "Google Drive imports aren't set up on this server yet.",
     "ALBUM_BROWSE_OFF": "The album's creator hasn't shared all photos.",
-    "DROPBOX_NOT_CONFIGURED": "Dropbox imports aren't set up on this server yet."
+    "DROPBOX_NOT_CONFIGURED": "Dropbox imports aren't set up on this server yet.",
+    "PHOTO_TOO_LARGE": "Photos can be up to {{mb}} MB on your plan."
   },
   "landing": {
     "slogans": [
@@ -567,7 +572,7 @@
         "badge": "Full access",
         "note": "For photographers and busy hosts",
         "features": [
-          "Unlimited albums",
+          "{{albums}} albums",
           "Up to {{photos}} photos per album",
           "{{storage}} GB of photo storage",
           "All imports, unlimited guest searches"

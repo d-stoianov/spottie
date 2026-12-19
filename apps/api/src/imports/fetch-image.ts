@@ -30,7 +30,7 @@ async function assertPublicUrl(raw: string) {
 }
 
 /** Download a user-supplied image URL with SSRF checks on every redirect and a size cap. */
-export async function fetchImage(input: string) {
+export async function fetchImage(input: string, maxBytes = MAX_PHOTO_BYTES) {
   let url = await assertPublicUrl(input);
   let res: Response | null = null;
   for (let hop = 0; hop < 5; hop++) {
@@ -47,8 +47,8 @@ export async function fetchImage(input: string) {
   const name = decodeURIComponent(url.pathname.split("/").pop() || "photo");
   const mime = OK_TYPES.has(declared) ? declared : mimeFromName(name);
   if (!mime) return null;
-  if (Number(res.headers.get("content-length") ?? 0) > MAX_PHOTO_BYTES) throw new Error(`Too large: ${input}`);
+  if (Number(res.headers.get("content-length") ?? 0) > maxBytes) throw new Error(`Too large: ${input}`);
   const body = Buffer.from(await res.arrayBuffer());
-  if (body.length > MAX_PHOTO_BYTES) throw new Error(`Too large: ${input}`);
+  if (body.length > maxBytes) throw new Error(`Too large: ${input}`);
   return { body, mime, name };
 }

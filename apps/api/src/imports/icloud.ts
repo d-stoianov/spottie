@@ -85,6 +85,7 @@ export async function runIcloudImport(ctx: ImportContext) {
             const type = (res.headers.get("content-type") ?? "image/jpeg").split(";")[0]!;
             const mimeType = type.startsWith("image/") ? type : "image/jpeg";
             const body = Buffer.from(await res.arrayBuffer());
+            if (body.length > ctx.maxPhotoBytes) throw new Error("Too large");
             await ingestPhoto({ albumId: ctx.imp.albumId, importId: ctx.imp.id, name: `icloud-${i + k + 1}.jpg`, mimeType, body });
             await ctx.progress({ imported: 1 });
           } catch (err) {

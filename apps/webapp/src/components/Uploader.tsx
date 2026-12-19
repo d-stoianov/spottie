@@ -3,7 +3,9 @@ import { UploadCloud } from "lucide-react";
 import { useImperativeHandle, useRef, useState, type DragEvent, type Ref } from "react";
 import { formatBytes, usePhotoUpload } from "@/lib/upload";
 import { Button, Card, CardHeader, ErrorNote } from "./ui";
-import { PHOTO_FILE_ACCEPT } from "@spottie/shared";
+import { PHOTO_FILE_ACCEPT, PLAN_LIMITS } from "@spottie/shared";
+import { Link } from "react-router";
+import { useMe } from "@/lib/queries";
 
 export interface UploaderHandle {
   pick: (folder: boolean) => void;
@@ -30,9 +32,27 @@ export async function filesFromDrop(e: DragEvent): Promise<File[]> {
   return out;
 }
 
+/** "2 photos over 10 MB were left out", with an upgrade link below Pro's bigger limit. */
+export function TooLargeNote({ count }: { count: number }) {
+  const { t } = useTranslation();
+  const { data: me } = useMe();
+  if (!count || !me) return null;
+  return (
+    <p className="mt-3 text-[13px] text-danger">
+      {t("upload.tooLarge", { count, mb: me.limits.maxPhotoMb })}{" "}
+      {me.tier !== "PRO" && (
+        <Link to="/settings?upgrade=pro" className="font-medium underline">
+          {t("upload.upgradeForSize", { mb: PLAN_LIMITS.PRO.maxPhotoMb })}
+        </Link>
+      )}
+    </p>
+  );
+}
+
 export function Uploader({ albumId, remaining, ref }: { albumId: string; remaining: number; ref?: Ref<UploaderHandle> }) {
   const { t } = useTranslation();
   const { state, upload } = usePhotoUpload(albumId);
+  const { data: me } = useMe();
   const [over, setOver] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const folder = useRef<HTMLInputElement>(null);
@@ -80,7 +100,7 @@ export function Uploader({ albumId, remaining, ref }: { albumId: string; remaini
             </span>
             <div>
               <p className="font-medium">{t("upload.dropHere")}</p>
-              <p className="text-[13px] text-muted">{t("upload.formats")}</p>
+              <p className="text-[13px] text-muted">{t("upload.formats", { mb: me?.limits.maxPhotoMb ?? PLAN_LIMITS.FREE.maxPhotoMb })}</p>
             </div>
             <div className="flex gap-2">
               <Button variant="secondary" onClick={() => folder.current?.click()}>
@@ -97,6 +117,7 @@ export function Uploader({ albumId, remaining, ref }: { albumId: string; remaini
           {state.failed ? ` ${t("upload.skipped", { count: state.failed })}` : ""}
         </p>
       )}
+      <TooLargeNote count={state.tooLarge} />
       {state.error && (
         <div className="mt-3">
           <ErrorNote error={state.error} />

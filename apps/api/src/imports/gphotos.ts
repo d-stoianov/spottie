@@ -1,5 +1,4 @@
 import pLimit from "p-limit";
-import { MAX_PHOTO_BYTES } from "@spottie/shared";
 import { googleApiError, googleToken } from "../lib/google";
 import { ingestPhoto } from "../lib/ingest";
 import type { ImportContext } from "./runner";
@@ -71,7 +70,7 @@ export async function runGooglePhotosImport(ctx: ImportContext) {
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const body = Buffer.from(await res.arrayBuffer());
-          if (body.length > MAX_PHOTO_BYTES) throw new Error("Too large");
+          if (body.length > ctx.maxPhotoBytes) throw new Error("Too large");
           await ingestPhoto({ albumId: ctx.imp.albumId, importId: ctx.imp.id, name: m.mediaFile.filename, mimeType: m.mediaFile.mimeType, body });
           await ctx.progress({ imported: 1 });
         } catch (err) {

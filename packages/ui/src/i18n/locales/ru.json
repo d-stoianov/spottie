@@ -83,7 +83,7 @@
     "uploading": "Загружено {{done}} из {{total}}",
     "keepOpen": "Не закрывайте вкладку, пока идёт загрузка. Распознавание лиц продолжится в фоне.",
     "dropHere": "Перетащите сюда фото или папки",
-    "formats": "JPEG, PNG, WebP, HEIC · до 40 МБ каждое",
+    "formats": "JPEG, PNG, WebP, HEIC · до {{mb}} МБ каждое",
     "folder": "Папка",
     "addPhotos": "Добавить фото",
     "uploaded_one": "Загружено {{count, number}} фото.",
@@ -91,9 +91,14 @@
     "uploaded_many": "Загружено {{count, number}} фото.",
     "uploaded_other": "Загружено {{count, number}} фото.",
     "skipped": "Пропущено: {{count, number}}",
-    "unsupported": "Поддерживаются только фото JPEG, PNG, WebP и HEIC до 40 МБ.",
+    "unsupported": "Поддерживаются только фото JPEG, PNG, WebP и HEIC.",
     "failed": "Не удалось загрузить",
-    "corsError": "Не удалось загрузить: ошибка сети или CORS хранилища"
+    "corsError": "Не удалось загрузить: ошибка сети или CORS хранилища",
+    "tooLarge_one": "Пропущено фото больше {{mb}} МБ: {{count, number}}.",
+    "tooLarge_few": "Пропущено фото больше {{mb}} МБ: {{count, number}}.",
+    "tooLarge_many": "Пропущено фото больше {{mb}} МБ: {{count, number}}.",
+    "tooLarge_other": "Пропущено фото больше {{mb}} МБ: {{count, number}}.",
+    "upgradeForSize": "Перейдите на Pro для фото до {{mb}} МБ."
   },
   "share": {
     "title": "Ссылка для гостей",
@@ -304,7 +309,8 @@
     "limitReached": "Достигнут лимит альбомов по тарифу",
     "noneFound": "Альбомы не найдены.",
     "demoLimit": "В демо доступен один альбом. Создайте бесплатный аккаунт — и их будет до 3.",
-    "planLimit": "Ваш тариф включает альбомов: {{count, number}}. Перейдите на Pro, чтобы создавать их без ограничений.",
+    "planLimit": "Ваш тариф включает альбомов: {{count, number}}. На Pro — до {{pro, number}}.",
+    "proLimit": "Pro включает {{count, number}} альбомов. Удалите старый или напишите на support@spottie.co, чтобы получить больше.",
     "newAlbum": "Новый альбом",
     "name": "Название",
     "namePlaceholder": "Свадьба Анны и Максима",
@@ -474,7 +480,8 @@
     "DRIVE_FOLDER_NO_ACCESS": "Google открыл доступ только к папке, а не к фото в ней. Откройте папку в окне выбора и выделите фото (Cmd/Ctrl+A).",
     "GOOGLE_PICKER_NOT_CONFIGURED": "Импорт из Google Диска ещё не настроен на этом сервере.",
     "ALBUM_BROWSE_OFF": "Автор альбома не открыл доступ ко всем фото.",
-    "DROPBOX_NOT_CONFIGURED": "Импорт из Dropbox ещё не настроен на этом сервере."
+    "DROPBOX_NOT_CONFIGURED": "Импорт из Dropbox ещё не настроен на этом сервере.",
+    "PHOTO_TOO_LARGE": "На вашем тарифе фото могут быть до {{mb}} МБ."
   },
   "landing": {
     "slogans": [
@@ -615,7 +622,7 @@
         "badge": "Полный доступ",
         "note": "Для фотографов и тех, кто часто устраивает события",
         "features": [
-          "Безлимитные альбомы",
+          "{{albums}} альбомов",
           "До {{photos}} фото в альбоме",
           "{{storage}} ГБ хранилища для фото",
           "Все импорты, безлимитный поиск для гостей"

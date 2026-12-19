@@ -1,8 +1,9 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
-import { ACCEPTED_IMAGE_TYPES, MAX_PHOTO_BYTES, type PresignedUpload } from "@spottie/shared";
+import { ACCEPTED_IMAGE_TYPES, PLAN_LIMITS, photoBytesLimit, type PresignedUpload } from "@spottie/shared";
 import i18n from "@/i18n";
 import { api, putWithProgress } from "./api";
+import { useMe } from "./queries";
 
 const BATCH = 50;
 const PARALLEL = 4;
@@ -14,10 +15,12 @@ export interface UploadState {
   failed: number;
   bytesTotal: number;
   bytesDone: number;
+  /** Photos left out for being over the plan's size limit (shown with an upgrade link). */
+  tooLarge: number;
   error: string | null;
 }
 
-const idle: UploadState = { active: false, total: 0, done: 0, failed: 0, bytesTotal: 0, bytesDone: 0, error: null };
+const idle: UploadState = { active: false, total: 0, done: 0, failed: 0, bytesTotal: 0, bytesDone: 0, tooLarge: 0, error: null };
 
 function mimeOf(f: File): string | null {
   if ((ACCEPTED_IMAGE_TYPES as readonly string[]).includes(f.type)) return f.type;
@@ -30,19 +33,23 @@ export function usePhotoUpload(albumId: string) {
   const qc = useQueryClient();
   const [state, setState] = useState<UploadState>(idle);
   const busy = useRef(false);
+  const { data: me } = useMe();
+  const maxBytes = photoBytesLimit(me?.limits ?? PLAN_LIMITS.FREE);
 
   const upload = useCallback(
     async (input: File[]) => {
       if (busy.current) return;
-      const files = input.filter((f) => mimeOf(f) && f.size <= MAX_PHOTO_BYTES);
-      const rejected = input.length - files.length;
+      const photos = input.filter((f) => mimeOf(f));
+      const files = photos.filter((f) => f.size <= maxBytes);
+      const tooLarge = photos.length - files.length;
+      const unsupported = input.length - photos.length;
       if (!files.length) {
-        setState({ ...idle, error: rejected ? i18n.t("upload.unsupported") : null });
+        setState({ ...idle, tooLarge, error: unsupported && !tooLarge ? i18n.t("upload.unsupported") : null });
         return;
       }
       busy.current = true;
       const bytesTotal = files.reduce((s, f) => s + f.size, 0);
-      setState({ ...idle, active: true, total: files.length, failed: rejected, bytesTotal });
+      setState({ ...idle, active: true, total: files.length, failed: unsupported, tooLarge, bytesTotal });
       const progress = new Map<File, number>();
       const tick = () =>
         setState((s) => ({ ...s, bytesDone: [...progress.values()].reduce((a, b) => a + b, 0) }));
@@ -87,7 +94,7 @@ export function usePhotoUpload(albumId: string) {
         qc.invalidateQueries({ queryKey: ["photos", albumId] });
       }
     },
-    [albumId, qc],
+    [albumId, qc, maxBytes],
   );
 
   return { state, upload, reset: () => setState(idle) };

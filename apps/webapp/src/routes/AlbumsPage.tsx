@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import type { AlbumDto } from "@spottie/shared";
+import { PLAN_LIMITS, type AlbumDto } from "@spottie/shared";
 import { AlbumTile } from "@/components/AlbumTile";
 import { Button, Card, ErrorNote, Input, PageSpinner } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -35,7 +35,7 @@ export function AlbumsPage() {
           </p>
         </div>
       </div>
-      {creating && (atLimit ? <LimitNote isDemo={me.isAnonymous} limit={me.limits.albums} /> : <CreateAlbum onCancel={() => setCreating(false)} />)}
+      {creating && (atLimit ? <LimitNote isDemo={me.isAnonymous} pro={me.tier === "PRO"} limit={me.limits.albums} /> : <CreateAlbum onCancel={() => setCreating(false)} />)}
       <div className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         {albums.map((a, i) => (
           <AlbumTile key={a.id} album={a} index={i} />
@@ -46,11 +46,11 @@ export function AlbumsPage() {
   );
 }
 
-function LimitNote({ isDemo, limit }: { isDemo: boolean; limit: number }) {
+function LimitNote({ isDemo, pro, limit }: { isDemo: boolean; pro: boolean; limit: number }) {
   const { t } = useTranslation();
   return (
     <Card className="p-5 text-[15px] text-muted">
-      {isDemo ? t("albums.demoLimit") : t("albums.planLimit", { count: limit })}
+      {isDemo ? t("albums.demoLimit") : pro ? t("albums.proLimit", { count: limit }) : t("albums.planLimit", { count: limit, pro: PLAN_LIMITS.PRO.albums })}
     </Card>
   );
 }
