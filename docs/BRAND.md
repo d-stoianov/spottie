@@ -35,7 +35,7 @@ Short, warm and a little playful. The enemy is **endless scrolling**; the hero i
 
 Headlines:
 - **Stop scrolling. Start spotting.**
-- **2,000 photos. One selfie. All of you.**
+- **Every photo of the night. One selfie.**
 - **Find yourself in every photo.**
 - **You were there. We'll find you.**
 - **Skip the scroll. Get your photos.**
