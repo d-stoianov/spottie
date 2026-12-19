@@ -1,5 +1,5 @@
 import { prisma, type Album, type Photo } from "@spottie/db";
-import { PLAN_LIMITS, planTier, type AlbumStats } from "@spottie/shared";
+import { PLAN_LIMITS, planTier, storageBytesLimit, type AlbumStats } from "@spottie/shared";
 import { HTTPException } from "hono/http-exception";
 import type { SessionUser } from "../auth";
 import { AppError } from "./errors";
@@ -29,6 +29,28 @@ export async function assertPhotoCapacity(albumId: string, ownerId: string, addi
       : new AppError(402, "PLAN_PHOTO_LIMIT", `Your plan allows ${limit} photos per album (${used} used).`, { limit, used });
   }
   return limit - used;
+}
+
+/** Bytes of photos stored across every album the user owns. */
+export async function storageUsed(userId: string): Promise<number> {
+  const [row] = await prisma.$queryRaw<{ used: bigint | null }[]>`
+    SELECT SUM(p.size)::bigint AS used FROM photos p JOIN albums a ON a.id = p.album_id WHERE a.owner_id = ${userId}`;
+  return Number(row?.used ?? 0);
+}
+
+/** The account's storage: its plan's, plus extra 100 GB blocks while on Pro. */
+export function storageLimit(user: { isAnonymous?: boolean | null; plan?: string | null; extraStorageBlocks?: number | null }) {
+  return storageBytesLimit(limitsFor(user), planTier(user) === "PRO" ? (user.extraStorageBlocks ?? 0) : 0);
+}
+
+const gb = (bytes: number) => Math.round((bytes / 1024 ** 3) * 10) / 10;
+
+/** Refuse new photos that would not fit in the owner's storage. */
+export async function assertStorage(ownerId: string, adding: number) {
+  const owner = await prisma.user.findUniqueOrThrow({ where: { id: ownerId } });
+  const [used, limit] = [await storageUsed(ownerId), storageLimit(owner)];
+  if (used + adding > limit)
+    throw new AppError(413, "STORAGE_FULL", `Your storage is full (${gb(used)} of ${gb(limit)} GB).`, { used: gb(used), limit: gb(limit) });
 }
 
 export async function statsFor(albumIds: string[]): Promise<Map<string, AlbumStats>> {

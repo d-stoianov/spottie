@@ -13,7 +13,7 @@ import {
   type PhotoSort,
   type PresignedUpload,
 } from "@spottie/shared";
-import { assertPhotoCapacity, coversFor, limitsFor, ownedAlbum, statsFor } from "../lib/albums";
+import { assertPhotoCapacity, assertStorage, coversFor, limitsFor, ownedAlbum, statsFor } from "../lib/albums";
 import { QUEUES, enqueue } from "../lib/jobs";
 import { seedSampleAlbum } from "../lib/samples";
 import { AppError } from "../lib/errors";
@@ -129,6 +129,7 @@ export const albums = new Hono<AppEnv>()
     const album = await ownedAlbum(requireUser(c), c.req.param("id"));
     const { files } = parse(presignPhotosSchema, await c.req.json());
     await assertPhotoCapacity(album.id, album.ownerId, files.length);
+    await assertStorage(album.ownerId, files.reduce((s, f) => s + f.size, 0));
     const limits = limitsFor(requireUser(c));
     if (files.some((f) => f.size > photoBytesLimit(limits)))
       throw new AppError(413, "PHOTO_TOO_LARGE", `Photos can be up to ${limits.maxPhotoMb} MB on your plan`, { mb: limits.maxPhotoMb });

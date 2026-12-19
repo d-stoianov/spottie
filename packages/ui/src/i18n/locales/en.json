@@ -435,7 +435,9 @@
     "GOOGLE_PICKER_NOT_CONFIGURED": "Google Drive imports aren't set up on this server yet.",
     "ALBUM_BROWSE_OFF": "The album's creator hasn't shared all photos.",
     "DROPBOX_NOT_CONFIGURED": "Dropbox imports aren't set up on this server yet.",
-    "PHOTO_TOO_LARGE": "Photos can be up to {{mb}} MB on your plan."
+    "PHOTO_TOO_LARGE": "Photos can be up to {{mb}} MB on your plan.",
+    "STORAGE_FULL": "Your storage is full ({{used}} of {{limit}} GB).",
+    "STORAGE_NEEDS_PRO": "Extra storage is available on Pro."
   },
   "landing": {
     "slogans": [
@@ -562,6 +564,7 @@
         "features": [
           "{{albums}} albums, {{photos}} photos each",
           "Photos up to {{mb}} MB each",
+          "{{gb}} GB of photo storage",
           "Google Drive, Google Photos, Dropbox, iCloud and zip imports",
           "Unlimited guest selfie searches",
           "QR code and guest link"
@@ -641,5 +644,18 @@
     "dropboxSub": "A folder or photos, as a new album",
     "dropboxTitle": "Import from Dropbox",
     "dropboxHelp": "Pick a folder or select photos in Dropbox. We create a new album and import them; a folder gives the album its name."
+  },
+  "storage": {
+    "title": "Storage",
+    "used": "{{used}} of {{limit}} used",
+    "createAccount": "Create a free account for {{gb}} GB",
+    "upgrade": "Upgrade to Pro for {{gb}} GB",
+    "askMore": "Need more? {{gb}} GB more is {{price}}/month: write to us",
+    "extra": "Includes +{{gb}} GB extra storage ({{price}}/month)",
+    "confirm": "Add {{gb}} GB for {{price}}/month? You're charged the prorated amount now.",
+    "confirmAdd": "Add storage",
+    "add": "Add {{gb}} GB · {{price}}/month",
+    "remove": "Remove {{gb}} GB",
+    "importFull": "Storage full: some photos didn't fit."
   }
 }

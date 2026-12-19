@@ -28,6 +28,8 @@ const schema = z.object({
   STRIPE_WEBHOOK_SECRET: z.string().optional(),
   // The recurring Price of the Pro plan (EUR 29.99/month), e.g. price_123.
   STRIPE_PRICE_PRO: z.string().optional(),
+  // Recurring price of the storage add-on (EUR 4.99 / month per 100 GB), sold as a quantity on the Pro subscription.
+  STRIPE_PRICE_STORAGE: z.string().optional(),
   // Let Stripe Tax compute VAT in Checkout (needs Stripe Tax set up in the dashboard).
   STRIPE_AUTOMATIC_TAX: bool,
   // PostHog project key (the same one as VITE_POSTHOG_KEY) for server-side funnel events: sign-ups and payments.

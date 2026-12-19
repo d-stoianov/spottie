@@ -6,6 +6,7 @@ import { Button, Card, CardHeader, ErrorNote } from "./ui";
 import { PHOTO_FILE_ACCEPT, PLAN_LIMITS } from "@spottie/shared";
 import { Link } from "react-router";
 import { useMe } from "@/lib/queries";
+import { StorageFullCta } from "./StorageMeter";
 
 export interface UploaderHandle {
   pick: (folder: boolean) => void;
@@ -118,9 +119,10 @@ export function Uploader({ albumId, remaining, ref }: { albumId: string; remaini
         </p>
       )}
       <TooLargeNote count={state.tooLarge} />
-      {state.error && (
+      {!!state.error && (
         <div className="mt-3">
           <ErrorNote error={state.error} />
+          <StorageFullCta error={state.error} />
         </div>
       )}
     </Card>

@@ -120,5 +120,9 @@ Pro is a Stripe subscription. Upgrade opens Stripe Checkout (card and other meth
 5. Optional: Settings → Tax → set up Stripe Tax for the EU, then `STRIPE_AUTOMATIC_TAX=true`.
 6. Locally: `stripe listen --forward-to localhost:7102/api/billing/webhook` prints a `whsec_…` for `.env`; pay with card `4242 4242 4242 4242`.
 
+7. Storage add-on: Product catalog → **Add product** "spottie extra storage 100 GB", recurring price **EUR 4.99 / month**; its price ID goes in `STRIPE_PRICE_STORAGE`. Pro users then add or remove 100 GB blocks from the storage meter (a quantity on their subscription, prorated). Without it they're asked to email us.
+
+Storage: Demo 0.5 GB, Free 1 GB, Pro 100 GB plus blocks (`packages/shared/src/plans.ts`). Usage is the sum of photo sizes across the account's albums; uploads and imports stop with STORAGE_FULL when it's used up.
+
 Pro users set by hand (no Stripe subscription) keep Pro; the webhook only touches users linked to a Stripe customer. The EUR 4.99 / 100 GB storage add-on is not sold yet.
 

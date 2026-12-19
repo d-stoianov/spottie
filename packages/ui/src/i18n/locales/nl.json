@@ -435,7 +435,9 @@
     "GOOGLE_PICKER_NOT_CONFIGURED": "Importeren uit Google Drive is op deze server nog niet ingesteld.",
     "ALBUM_BROWSE_OFF": "De maker van het album heeft niet alle foto's gedeeld.",
     "DROPBOX_NOT_CONFIGURED": "Importeren uit Dropbox is op deze server nog niet ingesteld.",
-    "PHOTO_TOO_LARGE": "Op je abonnement mogen foto's tot {{mb}} MB zijn."
+    "PHOTO_TOO_LARGE": "Op je abonnement mogen foto's tot {{mb}} MB zijn.",
+    "STORAGE_FULL": "Je opslag is vol ({{used}} van {{limit}} GB).",
+    "STORAGE_NEEDS_PRO": "Extra opslag is beschikbaar met Pro."
   },
   "landing": {
     "slogans": [
@@ -562,6 +564,7 @@
         "features": [
           "{{albums}} albums, {{photos}} foto's per album",
           "Foto's tot {{mb}} MB per stuk",
+          "{{gb}} GB opslag voor foto's",
           "Importeren uit Google Drive, Google Photos, Dropbox, iCloud en zip",
           "Onbeperkt zoeken met een selfie voor gasten",
           "QR-code en gastenlink"
@@ -641,5 +644,18 @@
     "dropboxSub": "Een map of foto's, als nieuw album",
     "dropboxTitle": "Importeren uit Dropbox",
     "dropboxHelp": "Kies een map of selecteer foto's in Dropbox. We maken een nieuw album en importeren ze; een map geeft het album zijn naam."
+  },
+  "storage": {
+    "title": "Opslag",
+    "used": "{{used}} van {{limit}} gebruikt",
+    "createAccount": "Maak een gratis account voor {{gb}} GB",
+    "upgrade": "Upgrade naar Pro voor {{gb}} GB",
+    "askMore": "Meer nodig? {{gb}} GB extra kost {{price}}/maand: mail ons",
+    "extra": "Inclusief +{{gb}} GB extra opslag ({{price}}/maand)",
+    "confirm": "{{gb}} GB toevoegen voor {{price}}/maand? Het naar rato bedrag wordt nu afgeschreven.",
+    "confirmAdd": "Opslag toevoegen",
+    "add": "{{gb}} GB toevoegen · {{price}}/maand",
+    "remove": "{{gb}} GB verwijderen",
+    "importFull": "Opslag vol: niet alle foto's pasten."
   }
 }

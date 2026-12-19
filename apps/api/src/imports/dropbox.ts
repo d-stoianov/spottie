@@ -5,7 +5,6 @@ import { join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import pLimit from "p-limit";
-import { ingestPhoto } from "../lib/ingest";
 import { mimeFromName } from "../lib/storage";
 import type { ImportContext } from "./runner";
 import { importZipFile } from "./zip";
@@ -55,7 +54,7 @@ async function importPickedFiles(ctx: ImportContext, files: { url: string; name:
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const body = Buffer.from(await res.arrayBuffer());
           if (body.length > ctx.maxPhotoBytes) throw new Error("too large");
-          await ingestPhoto({ albumId: ctx.imp.albumId, importId: ctx.imp.id, name: f.name, mimeType, body });
+          await ctx.ingest({ name: f.name, mimeType, body });
           await ctx.progress({ imported: 1 });
         } catch (err) {
           ctx.release();
@@ -88,7 +87,7 @@ export async function runDropboxImport(ctx: ImportContext) {
     await ctx.progress({ total: 1 });
     const body = Buffer.from(await res.arrayBuffer());
     if (body.length > ctx.maxPhotoBytes || !ctx.reserve()) return ctx.progress({ skipped: 1 });
-    await ingestPhoto({ albumId: ctx.imp.albumId, importId: ctx.imp.id, name, mimeType: imageMime, body });
+    await ctx.ingest({ name, mimeType: imageMime, body });
     return ctx.progress({ imported: 1 });
   }
   if (type !== "application/zip" && type !== "application/octet-stream") {

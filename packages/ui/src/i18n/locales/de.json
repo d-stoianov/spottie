@@ -435,7 +435,9 @@
     "GOOGLE_PICKER_NOT_CONFIGURED": "Importe aus Google Drive sind auf diesem Server noch nicht eingerichtet.",
     "ALBUM_BROWSE_OFF": "Der Ersteller des Albums hat nicht alle Fotos freigegeben.",
     "DROPBOX_NOT_CONFIGURED": "Importe aus Dropbox sind auf diesem Server noch nicht eingerichtet.",
-    "PHOTO_TOO_LARGE": "In deinem Tarif dürfen Fotos bis {{mb}} MB groß sein."
+    "PHOTO_TOO_LARGE": "In deinem Tarif dürfen Fotos bis {{mb}} MB groß sein.",
+    "STORAGE_FULL": "Dein Speicher ist voll ({{used}} von {{limit}} GB).",
+    "STORAGE_NEEDS_PRO": "Zusatzspeicher gibt es mit Pro."
   },
   "landing": {
     "slogans": [
@@ -562,6 +564,7 @@
         "features": [
           "{{albums}} Alben mit je {{photos}} Fotos",
           "Fotos bis {{mb}} MB",
+          "{{gb}} GB Fotospeicher",
           "Import aus Google Drive, Google Photos, Dropbox, iCloud und Zip",
           "Unbegrenzte Selfie-Suchen für Gäste",
           "QR-Code und Gästelink"
@@ -641,5 +644,18 @@
     "dropboxSub": "Ein Ordner oder Fotos, als neues Album",
     "dropboxTitle": "Aus Dropbox importieren",
     "dropboxHelp": "Wähle einen Ordner oder markiere Fotos in Dropbox. Wir legen ein neues Album an und importieren sie; ein Ordner gibt dem Album seinen Namen."
+  },
+  "storage": {
+    "title": "Speicher",
+    "used": "{{used}} von {{limit}} belegt",
+    "createAccount": "Kostenloses Konto für {{gb}} GB erstellen",
+    "upgrade": "Mit Pro {{gb}} GB",
+    "askMore": "Mehr nötig? {{gb}} GB mehr kosten {{price}}/Monat: schreib uns",
+    "extra": "Inklusive +{{gb}} GB Zusatzspeicher ({{price}}/Monat)",
+    "confirm": "{{gb}} GB für {{price}}/Monat hinzufügen? Der anteilige Betrag wird jetzt berechnet.",
+    "confirmAdd": "Speicher hinzufügen",
+    "add": "{{gb}} GB hinzufügen · {{price}}/Monat",
+    "remove": "{{gb}} GB entfernen",
+    "importFull": "Speicher voll: Einige Fotos haben nicht mehr gepasst."
   }
 }

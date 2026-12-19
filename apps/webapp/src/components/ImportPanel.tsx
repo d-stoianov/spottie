@@ -9,9 +9,10 @@ import { pickFromDrive } from "@/lib/drivePicker";
 import { chooseFromDropbox, dropboxImports, prepareDropbox } from "@/lib/dropboxChooser";
 import { formatBytes, usePhotoUpload } from "@/lib/upload";
 import { filesFromDrop, TooLargeNote } from "./Uploader";
+import { MoreStorage, StorageFullCta } from "./StorageMeter";
 import { api, putWithProgress } from "@/lib/api";
 import { connectGoogle, DRIVE_SCOPE, PHOTOS_PICKER_SCOPE } from "@/lib/auth";
-import { useAlbum, useImports } from "@/lib/queries";
+import { useAlbum, useImports, useMe } from "@/lib/queries";
 import { fmt } from "@/i18n";
 import { Link } from "react-router";
 import { ButtonLink, Button, Card, CardHeader, ErrorNote, Input } from "./ui";
@@ -120,6 +121,8 @@ function ImportRow({ imp, tier }: { imp: ImportDto; tier: MeDto["tier"] }) {
   const { t } = useTranslation();
   // The album was full: what fit was imported, the rest skipped (PHOTO_LIMIT_REACHED:<limit> from the API).
   const limitHit = imp.error?.startsWith("PHOTO_LIMIT_REACHED:") ? imp.error.split(":")[1] : null;
+  const storageFull = imp.error === "STORAGE_FULL";
+  const { data: me } = useMe();
   const running = imp.status === "QUEUED" || imp.status === "RUNNING";
   const done = imp.imported + imp.skipped + imp.failed;
   return (
@@ -143,8 +146,14 @@ function ImportRow({ imp, tier }: { imp: ImportDto; tier: MeDto["tier"] }) {
               ]
                 .filter(Boolean)
                 .join(" · ")}
-          {imp.error && !limitHit ? ` · ${imp.error}` : ""}
+          {imp.error && !limitHit && !storageFull ? ` · ${imp.error}` : ""}
         </p>
+        {storageFull && (
+          <div className="mt-0.5 text-xs text-danger">
+            <p>{t("storage.importFull")}</p>
+            {me && <MoreStorage me={me} />}
+          </div>
+        )}
         {limitHit && (
           <p className="mt-0.5 text-xs text-danger">
             {t("imports.limitReached", { count: imp.skipped, limit: fmt.n(Number(limitHit)) })}{" "}
@@ -387,7 +396,8 @@ function ApplePhotosImport({ albumId, onDone }: { albumId: string; onDone: () =>
       ) : (
         <>
           <TooLargeNote count={state.tooLarge} />
-          {state.error && <ErrorNote error={state.error} />}
+          {!!state.error && <ErrorNote error={state.error} />}
+          <StorageFullCta error={state.error} />
           {state.total > 0 && <p className="text-[13px] text-muted">{t("upload.uploaded", { count: state.done })}</p>}
           <Button onClick={() => input.current?.click()}>{t("imports.appleChoose")}</Button>
         </>

@@ -1,6 +1,14 @@
 import { prisma, type Import } from "@spottie/db";
 import { photoBytesLimit } from "@spottie/shared";
-import { countedPhotos, limitsFor } from "../lib/albums";
+import { countedPhotos, limitsFor, storageLimit, storageUsed } from "../lib/albums";
+import { ingestPhoto } from "../lib/ingest";
+
+/** The owner's storage ran out mid-import: the photo was not stored. */
+export class StorageFullError extends Error {
+  constructor() {
+    super("Storage full");
+  }
+}
 import { runZipImport } from "./zip";
 import { runUrlImport } from "./urls";
 import { runDriveImport } from "./gdrive";
@@ -14,6 +22,8 @@ export interface ImportContext {
   reserve: () => boolean;
   /** Largest photo the album owner's plan accepts; bigger ones are skipped as failed. */
   maxPhotoBytes: number;
+  /** Store a photo, within the owner's storage; throws StorageFullError when it doesn't fit. */
+  ingest: (input: Omit<Parameters<typeof ingestPhoto>[0], "albumId" | "importId">) => Promise<string>;
   /** Give a reserved slot back (the photo failed to import). */
   release: () => void;
   progress: (delta: Partial<Record<"total" | "imported" | "skipped" | "failed", number>>) => Promise<void>;
@@ -27,11 +37,22 @@ export async function runImport(payload: { importId: string }) {
   const limits = limitsFor(imp.album.owner);
   const limit = limits.photosPerAlbum;
   let remaining = limit - (await countedPhotos(imp.albumId));
+  let bytesLeft = storageLimit(imp.album.owner) - (await storageUsed(imp.album.ownerId));
+  let storageFull = false;
 
   const ctx: ImportContext = {
     imp,
     reserve: () => (remaining > 0 ? (remaining--, true) : false),
     maxPhotoBytes: photoBytesLimit(limits),
+    ingest: async (input) => {
+      const size = input.size ?? (Buffer.isBuffer(input.body) ? input.body.length : 0);
+      if (size > bytesLeft) {
+        storageFull = true;
+        throw new StorageFullError();
+      }
+      bytesLeft -= size;
+      return ingestPhoto({ ...input, albumId: imp.albumId, importId: imp.id });
+    },
     release: () => {
       remaining++;
     },
@@ -62,7 +83,7 @@ export async function runImport(payload: { importId: string }) {
       status: "DONE",
       finishedAt: new Date(),
       // A code the webapp translates (and offers an upgrade with): the photos that fit were imported.
-      error: after.skipped > 0 && remaining <= 0 ? `PHOTO_LIMIT_REACHED:${limit}` : after.error,
+      error: storageFull ? "STORAGE_FULL" : after.skipped > 0 && remaining <= 0 ? `PHOTO_LIMIT_REACHED:${limit}` : after.error,
     },
   });
 }

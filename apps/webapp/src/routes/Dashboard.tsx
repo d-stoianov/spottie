@@ -11,6 +11,7 @@ function CountUp({ value }: { value: number }) {
   return <>{fmt.n(useCountUp(value))}</>;
 }
 import { useAlbums, useMe, useRecentImports, type RecentImport } from "@/lib/queries";
+import { StorageMeter } from "@/components/StorageMeter";
 import { DemoBanner } from "@/components/DemoBanner";
 
 export function Dashboard() {
@@ -77,6 +78,9 @@ export function Dashboard() {
           ))}
         </dl>
         <PlanUsage me={me} albums={albums} />
+        <div className="mt-5">
+          <StorageMeter me={me} />
+        </div>
       </Card>
 
       <RecentImportsCard />

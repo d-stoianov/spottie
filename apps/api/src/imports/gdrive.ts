@@ -1,7 +1,6 @@
 import pLimit from "p-limit";
 import { googleToken, googleApiError } from "../lib/google";
 import { AppError } from "../lib/errors";
-import { ingestPhoto } from "../lib/ingest";
 import type { ImportContext } from "./runner";
 
 const API = "https://www.googleapis.com/drive/v3";
@@ -97,7 +96,7 @@ export async function runDriveImport(ctx: ImportContext) {
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const body = Buffer.from(await res.arrayBuffer());
-          await ingestPhoto({ albumId: ctx.imp.albumId, importId: ctx.imp.id, name: f.name, mimeType: f.mimeType, body });
+          await ctx.ingest({ name: f.name, mimeType: f.mimeType, body });
           await ctx.progress({ imported: 1 });
         } catch (err) {
           ctx.release();

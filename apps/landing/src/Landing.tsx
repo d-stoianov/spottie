@@ -116,7 +116,7 @@ export function Landing() {
         <section>
           <div className="relative overflow-hidden bg-night">
             <HeroPhoto />
-            <div className="pointer-events-none relative flex min-h-[600px] flex-col justify-center px-6 py-20 sm:px-10 lg:min-h-[min(82dvh,820px)] lg:max-w-[58%]">
+            <div className="relative flex min-h-[600px] flex-col justify-center px-6 py-20 sm:px-10 lg:min-h-[min(82dvh,820px)] lg:max-w-[58%]">
               <span className="glass-dark fade-up inline-flex w-fit items-center gap-2 rounded-full px-3 py-1 text-[13px] font-medium text-white">
                 <span className="size-1.5 rounded-full bg-primary" /> {t("landing.badge")}
               </span>
@@ -128,11 +128,11 @@ export function Landing() {
               <p className="fade-up mt-6 max-w-lg text-lg leading-relaxed text-white/80">
                 {t("landing.lead")}
               </p>
-              <div className="pointer-events-auto fade-up mt-8 flex flex-wrap items-center gap-4">
+              <div className="fade-up mt-8 flex flex-wrap items-center gap-4">
                 <a href={appUrl("/demo")} className="btn btn-lg btn-primary">
                   {t("landing.cta")} <ArrowRight className="size-4" />
                 </a>
-                <a href="#how" className="btn btn-lg btn-night pointer-events-auto">
+                <a href="#how" className="btn btn-lg btn-night">
                   {t("landing.howLink")}
                 </a>
               </div>
@@ -628,7 +628,7 @@ function Pricing() {
   const free = PLAN_LIMITS.FREE;
   const pro = PLAN_LIMITS.PRO;
   const storage = fmt.n(PLAN_PRICING.PRO.storageGb);
-  const freeFeatures = t("landing.pricing.free.features", { returnObjects: true, albums: fmt.n(free.albums), photos: fmt.n(free.photosPerAlbum), mb: fmt.n(free.maxPhotoMb) }) as string[];
+  const freeFeatures = t("landing.pricing.free.features", { returnObjects: true, albums: fmt.n(free.albums), photos: fmt.n(free.photosPerAlbum), mb: fmt.n(free.maxPhotoMb), gb: fmt.n(free.storageGb) }) as string[];
   const proFeatures = t("landing.pricing.pro.features", { returnObjects: true, albums: fmt.n(pro.albums), photos: fmt.n(pro.photosPerAlbum), mb: fmt.n(pro.maxPhotoMb), storage }) as string[];
   const Price = ({ eur, dark }: { eur: number; dark?: boolean }) => (
     <p className="mt-5 flex items-baseline gap-1.5">

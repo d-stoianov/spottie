@@ -8,12 +8,14 @@ export interface PlanLimits {
   imports: boolean;
   /** Largest single photo, in MB (uploads and every import). */
   maxPhotoMb: number;
+  /** Photo storage included, in GB; Pro can add EXTRA_STORAGE blocks on top. */
+  storageGb: number;
 }
 
 export const PLAN_LIMITS: Record<PlanTier, PlanLimits> = {
-  DEMO: { albums: 1, photosPerAlbum: 50, imports: false, maxPhotoMb: 10 },
-  FREE: { albums: 3, photosPerAlbum: 100, imports: true, maxPhotoMb: 10 },
-  PRO: { albums: 50, photosPerAlbum: 2_500, imports: true, maxPhotoMb: 20 },
+  DEMO: { albums: 1, photosPerAlbum: 50, imports: false, maxPhotoMb: 10, storageGb: 0.5 },
+  FREE: { albums: 3, photosPerAlbum: 100, imports: true, maxPhotoMb: 10, storageGb: 1 },
+  PRO: { albums: 50, photosPerAlbum: 2_500, imports: true, maxPhotoMb: 20, storageGb: 100 },
 };
 
 /**
@@ -55,4 +57,8 @@ export const MAX_COVER_BYTES = 15 * 1024 * 1024;
 /** The largest photo any plan accepts (Pro); each plan's own cap is PLAN_LIMITS[tier].maxPhotoMb. */
 export const MAX_PHOTO_BYTES = 20 * 1024 * 1024;
 export const photoBytesLimit = (limits: PlanLimits) => limits.maxPhotoMb * 1024 * 1024;
+
+const GB = 1024 ** 3;
+/** Total photo storage: the plan's own plus any extra 100 GB blocks (Pro only). */
+export const storageBytesLimit = (limits: PlanLimits, extraBlocks = 0) => Math.round((limits.storageGb + extraBlocks * PLAN_PRICING.EXTRA_STORAGE.storageGb) * GB);
 export const MAX_ZIP_BYTES = 5 * 1024 * 1024 * 1024;

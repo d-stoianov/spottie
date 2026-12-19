@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { PLAN_LIMITS, type AlbumDto } from "@spottie/shared";
 import { AlbumTile } from "@/components/AlbumTile";
+import { StorageMeter } from "@/components/StorageMeter";
 import { Button, Card, ErrorNote, Input, PageSpinner } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAlbums, useMe } from "@/lib/queries";
@@ -33,6 +34,9 @@ export function AlbumsPage() {
           <p className="mt-1 text-[15px] text-muted">
             {t("albums.quota", { used: albums.length, limit: me.limits.albums >= 1000 ? t("albums.unlimited") : me.limits.albums })}
           </p>
+        </div>
+        <div className="w-full rounded-2xl bg-white p-4 shadow-[0_0_0_1px_var(--color-line)] sm:w-80">
+          <StorageMeter me={me} compact />
         </div>
       </div>
       {creating && (atLimit ? <LimitNote isDemo={me.isAnonymous} pro={me.tier === "PRO"} limit={me.limits.albums} /> : <CreateAlbum onCancel={() => setCreating(false)} />)}

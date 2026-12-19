@@ -17,7 +17,8 @@ export interface UploadState {
   bytesDone: number;
   /** Photos left out for being over the plan's size limit (shown with an upgrade link). */
   tooLarge: number;
-  error: string | null;
+  /** An API error (its code is translated by ErrorNote) or a message. */
+  error: unknown;
 }
 
 const idle: UploadState = { active: false, total: 0, done: 0, failed: 0, bytesTotal: 0, bytesDone: 0, tooLarge: 0, error: null };
@@ -87,11 +88,12 @@ export function usePhotoUpload(albumId: string) {
         }
         setState((s) => ({ ...s, active: false }));
       } catch (e) {
-        setState((s) => ({ ...s, active: false, error: e instanceof Error ? e.message : i18n.t("upload.failed") }));
+        setState((s) => ({ ...s, active: false, error: e instanceof Error ? e : i18n.t("upload.failed") }));
       } finally {
         busy.current = false;
         qc.invalidateQueries({ queryKey: ["album", albumId] });
         qc.invalidateQueries({ queryKey: ["photos", albumId] });
+        qc.invalidateQueries({ queryKey: ["me"] }); // storage used
       }
     },
     [albumId, qc, maxBytes],

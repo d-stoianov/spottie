@@ -458,7 +458,9 @@
     "GOOGLE_PICKER_NOT_CONFIGURED": "Las importaciones desde Google Drive aún no están configuradas en este servidor.",
     "ALBUM_BROWSE_OFF": "El creador del álbum no ha compartido todas las fotos.",
     "DROPBOX_NOT_CONFIGURED": "Las importaciones desde Dropbox aún no están configuradas en este servidor.",
-    "PHOTO_TOO_LARGE": "En tu plan las fotos pueden ser de hasta {{mb}} MB."
+    "PHOTO_TOO_LARGE": "En tu plan las fotos pueden ser de hasta {{mb}} MB.",
+    "STORAGE_FULL": "Tu almacenamiento está lleno ({{used}} de {{limit}} GB).",
+    "STORAGE_NEEDS_PRO": "El almacenamiento extra está disponible en Pro."
   },
   "landing": {
     "slogans": [
@@ -587,6 +589,7 @@
         "features": [
           "{{albums}} álbumes de {{photos}} fotos cada uno",
           "Fotos de hasta {{mb}} MB",
+          "{{gb}} GB de almacenamiento para fotos",
           "Importa desde Google Drive, Google Photos, Dropbox, iCloud y zip",
           "Búsquedas por selfie ilimitadas para invitados",
           "Código QR y enlace para invitados"
@@ -666,5 +669,18 @@
     "dropboxSub": "Una carpeta o fotos, como álbum nuevo",
     "dropboxTitle": "Importar desde Dropbox",
     "dropboxHelp": "Elige una carpeta o selecciona fotos en Dropbox. Creamos un álbum nuevo y las importamos; una carpeta le da su nombre al álbum."
+  },
+  "storage": {
+    "title": "Almacenamiento",
+    "used": "{{used}} de {{limit}} usados",
+    "createAccount": "Crea una cuenta gratis para {{gb}} GB",
+    "upgrade": "Pásate a Pro para {{gb}} GB",
+    "askMore": "¿Necesitas más? {{gb}} GB más cuestan {{price}}/mes: escríbenos",
+    "extra": "Incluye +{{gb}} GB de almacenamiento extra ({{price}}/mes)",
+    "confirm": "¿Añadir {{gb}} GB por {{price}}/mes? Se cobra ahora la parte proporcional.",
+    "confirmAdd": "Añadir almacenamiento",
+    "add": "Añadir {{gb}} GB · {{price}}/mes",
+    "remove": "Quitar {{gb}} GB",
+    "importFull": "Almacenamiento lleno: algunas fotos no cupieron."
   }
 }

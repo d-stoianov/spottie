@@ -3,6 +3,7 @@ import { HTTPException } from "hono/http-exception";
 import Stripe from "stripe";
 import { prisma } from "@spottie/db";
 import { env } from "../env";
+import { AppError } from "../lib/errors";
 import { requireUser, type AppEnv } from "./context";
 import { track } from "../lib/analytics";
 
@@ -13,6 +14,9 @@ import { track } from "../lib/analytics";
  */
 const stripe = env.STRIPE_SECRET_KEY ? new Stripe(env.STRIPE_SECRET_KEY) : null;
 export const billingEnabled = Boolean(stripe && env.STRIPE_PRICE_PRO);
+/** Extra storage (100 GB blocks) can be bought on top of Pro. */
+export const storageAddonEnabled = billingEnabled && Boolean(env.STRIPE_PRICE_STORAGE);
+const MAX_EXTRA_BLOCKS = 50;
 
 /** Subscription states that keep Pro. past_due keeps it while Stripe retries the card. */
 const PRO_STATUSES: Stripe.Subscription.Status[] = ["active", "trialing", "past_due"];
@@ -65,6 +69,25 @@ export const billing = new Hono<AppEnv>()
     if (!checkout.url) throw new HTTPException(502, { message: "Stripe did not return a checkout URL" });
     return c.json({ url: checkout.url });
   })
+  /** Set how many extra 100 GB storage blocks the Pro subscription carries (0 removes the add-on). Prorated. */
+  .post("/storage", async (c) => {
+    const s = requireStripe();
+    if (!env.STRIPE_PRICE_STORAGE) throw new HTTPException(503, { message: "Extra storage is not set up" });
+    const body = (await c.req.json().catch(() => ({}))) as { blocks?: unknown };
+    const blocks = Number(body.blocks);
+    if (!Number.isInteger(blocks) || blocks < 0 || blocks > MAX_EXTRA_BLOCKS) throw new HTTPException(400, { message: "Choose 0 to 50 blocks" });
+    const user = await prisma.user.findUniqueOrThrow({ where: { id: requireUser(c).id } });
+    if (user.plan !== "PRO" || !user.stripeSubscriptionId) throw new AppError(402, "STORAGE_NEEDS_PRO", "Extra storage is available on Pro.");
+    const sub = await s.subscriptions.retrieve(user.stripeSubscriptionId);
+    const item = sub.items.data.find((i) => i.price.id === env.STRIPE_PRICE_STORAGE);
+    if (blocks === 0 && item) await s.subscriptionItems.del(item.id, { proration_behavior: "create_prorations" });
+    else if (item) await s.subscriptionItems.update(item.id, { quantity: blocks, proration_behavior: "create_prorations" });
+    else if (blocks > 0) await s.subscriptionItems.create({ subscription: sub.id, price: env.STRIPE_PRICE_STORAGE, quantity: blocks, proration_behavior: "create_prorations" });
+    // The webhook confirms it too; update now so the new space shows straight away.
+    await prisma.user.update({ where: { id: user.id }, data: { extraStorageBlocks: blocks } });
+    track(user.id, "storage_changed", { blocks });
+    return c.json({ blocks });
+  })
   /** Stripe's customer portal: card, billing details, invoices, cancel. */
   .post("/portal", async (c) => {
     const s = requireStripe();
@@ -89,11 +112,14 @@ async function syncSubscription(sub: Stripe.Subscription, userIdHint?: string | 
   if (user.stripeSubscriptionId && user.stripeSubscriptionId !== sub.id && sub.status === "canceled") return;
 
   // The billing period end moved from the subscription to its items in newer Stripe API versions.
-  const item = sub.items?.data?.[0] as (Stripe.SubscriptionItem & { current_period_end?: number }) | undefined;
+  // The Pro item (a subscription may also carry the storage add-on).
+  const items = sub.items?.data ?? [];
+  const item = (items.find((i) => i.price.id === env.STRIPE_PRICE_PRO) ?? items[0]) as (Stripe.SubscriptionItem & { current_period_end?: number }) | undefined;
+  const storageItem = env.STRIPE_PRICE_STORAGE ? items.find((i) => i.price.id === env.STRIPE_PRICE_STORAGE) : undefined;
   const periodEnd = item?.current_period_end ?? (sub as Stripe.Subscription & { current_period_end?: number }).current_period_end;
   const pro = PRO_STATUSES.includes(sub.status);
   // Funnel: the moment an account starts or stops paying (Pro set by hand never passes through here).
-  const price = sub.items?.data?.[0]?.price;
+  const price = item?.price;
   const value = { plan: "pro", value: (price?.unit_amount ?? 0) / 100, currency: price?.currency?.toUpperCase() };
   if (pro && user.plan !== "PRO") track(user.id, "subscription_started", { ...value, status: sub.status });
   if (!pro && user.plan === "PRO" && user.stripeSubscriptionId === sub.id) track(user.id, "subscription_canceled", { ...value, status: sub.status });
@@ -106,6 +132,7 @@ async function syncSubscription(sub: Stripe.Subscription, userIdHint?: string | 
       subscriptionStatus: sub.status,
       currentPeriodEnd: periodEnd ? new Date(periodEnd * 1000) : null,
       cancelAtPeriodEnd: Boolean(sub.cancel_at_period_end || sub.cancel_at),
+      extraStorageBlocks: pro ? (storageItem?.quantity ?? 0) : 0,
     },
   });
   console.info(`[billing] ${user.id}: ${sub.status} → ${pro ? "PRO" : "FREE"}`);

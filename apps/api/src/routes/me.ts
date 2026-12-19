@@ -4,7 +4,8 @@ import { prisma } from "@spottie/db";
 import { planTier, PLAN_LIMITS, type MeDto } from "@spottie/shared";
 import { DRIVE_SCOPE, PHOTOS_PICKER_SCOPE } from "../lib/google";
 import { googleEnabled } from "../env";
-import { billingEnabled } from "./billing";
+import { billingEnabled, storageAddonEnabled } from "./billing";
+import { storageLimit, storageUsed } from "../lib/albums";
 import { requireUser, type AppEnv } from "./context";
 import { AVATAR_TYPES, MAX_AVATAR_BYTES, avatarUrl, saveUploadedAvatar } from "../lib/avatar";
 import { deleteKeys } from "../lib/storage";
@@ -37,6 +38,12 @@ export const me = new Hono<AppEnv>().get("/", async (c) => {
       status: dbUser.subscriptionStatus,
       periodEnd: dbUser.currentPeriodEnd?.toISOString() ?? null,
       cancelAtPeriodEnd: dbUser.cancelAtPeriodEnd,
+      storageAddon: storageAddonEnabled,
+    },
+    storage: {
+      usedBytes: await storageUsed(dbUser.id),
+      limitBytes: storageLimit(dbUser),
+      extraBlocks: tier === "PRO" ? dbUser.extraStorageBlocks : 0,
     },
   };
   return c.json(body);

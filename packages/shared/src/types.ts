@@ -136,6 +136,15 @@ export interface MeDto {
   /** Has an email + password login, so Google can be unlinked without losing access. */
   hasPassword: boolean;
   billing: BillingDto;
+  storage: StorageDto;
+}
+
+/** Photo storage across all the account's albums. */
+export interface StorageDto {
+  usedBytes: number;
+  limitBytes: number;
+  /** Extra 100 GB blocks on the Pro subscription. */
+  extraBlocks: number;
 }
 
 /** Pro subscription state for Settings. `enabled` is false until Stripe is configured on the API. */
@@ -148,6 +157,8 @@ export interface BillingDto {
   /** ISO date the current period ends: the renewal date, or when Pro stops if cancelling. */
   periodEnd: string | null;
   cancelAtPeriodEnd: boolean;
+  /** Extra storage can be bought in the app (Stripe has the storage add-on price). */
+  storageAddon: boolean;
 }
 
 export interface PresignedUpload {

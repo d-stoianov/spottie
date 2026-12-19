@@ -59,6 +59,7 @@ function useRefreshOnImport(imports: ImportDto[] | undefined) {
     qc.invalidateQueries({ queryKey: ["albums"] });
     qc.invalidateQueries({ queryKey: ["album"] });
     qc.invalidateQueries({ queryKey: ["photos"] });
+    qc.invalidateQueries({ queryKey: ["me"] }); // storage used
   }, [progress, qc]);
 }
 

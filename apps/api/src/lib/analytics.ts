@@ -8,7 +8,7 @@ import { env } from "../env";
  */
 const client = env.POSTHOG_KEY ? new PostHog(env.POSTHOG_KEY, { host: env.POSTHOG_HOST, flushAt: 1, flushInterval: 0 }) : null;
 
-export type FunnelEvent = "signed_up" | "subscription_started" | "subscription_canceled";
+export type FunnelEvent = "signed_up" | "subscription_started" | "subscription_canceled" | "storage_changed";
 
 export function track(userId: string, event: FunnelEvent, properties: Record<string, unknown> = {}) {
   client?.capture({ distinctId: userId, event, properties: { app: "api", ...properties } });

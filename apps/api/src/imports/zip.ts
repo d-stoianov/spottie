@@ -4,9 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pipeline } from "node:stream/promises";
 import yauzl, { type Entry, type ZipFile } from "yauzl";
-import { ingestPhoto } from "../lib/ingest";
 import { deleteKeys, getStream, mimeFromName } from "../lib/storage";
-import type { ImportContext } from "./runner";
+import { StorageFullError, type ImportContext } from "./runner";
 
 const openZip = (path: string) =>
   new Promise<ZipFile>((resolve, reject) =>
@@ -72,8 +71,14 @@ export async function importZipFile(ctx: ImportContext, path: string) {
             else if (!ctx.reserve()) await ctx.progress({ skipped: 1 });
             else {
               const body = await readEntry(zip, entry);
-              await ingestPhoto({ albumId: ctx.imp.albumId, importId: ctx.imp.id, name: entry.fileName, mimeType: mime, body });
-              await ctx.progress({ imported: 1 });
+              try {
+                await ctx.ingest({ name: entry.fileName, mimeType: mime, body });
+                await ctx.progress({ imported: 1 });
+              } catch (e) {
+                if (!(e instanceof StorageFullError)) throw e;
+                ctx.release();
+                await ctx.progress({ skipped: 1 });
+              }
             }
           }
           zip.readEntry();
