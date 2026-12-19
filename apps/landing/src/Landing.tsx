@@ -322,23 +322,23 @@ function HeroPhoto() {
         // The lens sits on "you", like a lomo fish-eye shot: an even zoom on the face, the crowd curving
         // at the rim (FisheyeLens), a dark vignette inside and a soft dark shadow spreading around it.
         <div
-          className="isolate absolute hidden rounded-full shadow-[0_0_0_1.5px_rgb(5_10_20/0.9)] sm:block"
-          style={{
-            width: lens,
-            height: lens,
-            left: `calc(${cx}% - ${lens / 2}px)`,
-            top: `calc(${cy}% - ${lens / 2}px)`,
-            // Flat zoom underneath: what the prerendered page shows until the fish-eye canvas has drawn.
-            backgroundImage: `url(${HERO.src})`,
-            backgroundSize: `${size.w * zoom}px ${size.h * zoom}px`,
-            backgroundPosition: `${-(cx / 100) * size.w * zoom + lens / 2}px ${-(cy / 100) * size.h * zoom + lens / 2}px`,
-          }}
+          className="isolate absolute hidden sm:block"
+          style={{ width: lens, height: lens, left: `calc(${cx}% - ${lens / 2}px)`, top: `calc(${cy}% - ${lens / 2}px)` }}
           aria-hidden
         >
-          {/* The dark gradient around the lens, like the black around a fish-eye print. */}
+          {/* A light shadow around the lens, fading into the photo. */}
           <span className="lens-halo pointer-events-none absolute -inset-[70%] -z-10 rounded-full" />
+          {/* Flat zoom: what the prerendered page shows until the fish-eye canvas has drawn. */}
+          <span
+            className="lens-feather absolute inset-0 rounded-full"
+            style={{
+              backgroundImage: `url(${HERO.src})`,
+              backgroundSize: `${size.w * zoom}px ${size.h * zoom}px`,
+              backgroundPosition: `${-(cx / 100) * size.w * zoom + lens / 2}px ${-(cy / 100) * size.h * zoom + lens / 2}px`,
+            }}
+          />
           <FisheyeLens src={HERO.src} cx={cx} cy={cy} display={size} diameter={lens} zoom={zoom} />
-          <span className="lens-vignette absolute inset-0 rounded-full" />
+          <span className="lens-vignette lens-feather absolute inset-0 rounded-full" />
           <span className="glass absolute left-[calc(100%+18px)] top-1/2 flex w-max -translate-y-1/2 items-center gap-2.5 rounded-2xl px-3.5 py-2.5">
             <Mark className="size-6" />
             <span className="leading-tight">
@@ -420,7 +420,7 @@ function FisheyeLens({ src, cx, cy, display, diameter, zoom }: { src: string; cx
       cancelled = true;
     };
   }, [src, cx, cy, display.w, display.h, diameter, zoom]);
-  return <canvas ref={ref} className="absolute inset-0 size-full rounded-full opacity-0 transition-opacity duration-500" />;
+  return <canvas ref={ref} className="lens-feather absolute inset-0 size-full rounded-full opacity-0 transition-opacity duration-500" />;
 }
 
 /** Cover-fits a photo of known aspect while keeping face boxes aligned with it. */

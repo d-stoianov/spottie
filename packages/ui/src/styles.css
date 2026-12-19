@@ -117,7 +117,12 @@ body {
 /* Hero lens: white outline outside the coral ring, a soft pulse, and a drop shadow. */
 /* Lomo fish-eye vignette: the picture fades into a dark rim (see the hero lens on the landing page). */
 .lens-vignette {
-  background: radial-gradient(circle closest-side, rgb(5 10 20 / 0) 66%, rgb(5 10 20 / 0.25) 80%, rgb(5 10 20 / 0.62) 93%, rgb(5 10 20 / 0.85) 100%);
+  background: radial-gradient(circle closest-side, rgb(5 10 20 / 0) 68%, rgb(5 10 20 / 0.18) 84%, rgb(5 10 20 / 0.38) 100%);
+}
+/* No hard edge: the lens image fades out over its last few pixels into the photo. */
+.lens-feather {
+  mask-image: radial-gradient(circle closest-side, #000 90%, transparent 100%);
+  -webkit-mask-image: radial-gradient(circle closest-side, #000 90%, transparent 100%);
 }
 /* …and the darkness continues outside the lens, fading into the photo. */
 .lens-halo {
