@@ -24,6 +24,7 @@ if (location.pathname === "/" && lng !== "en") {
     </StrictMode>
   );
   // Production pages arrive prerendered: hydrate them. `vite dev` serves an empty root: render.
-  if (root.hasChildNodes()) hydrateRoot(root, app);
+  // (Check for elements: the dev page still holds the <!--app--> placeholder comment.)
+  if (root.firstElementChild) hydrateRoot(root, app);
   else createRoot(root).render(app);
 }

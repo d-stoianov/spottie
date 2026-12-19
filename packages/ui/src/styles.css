@@ -115,12 +115,14 @@ body {
 }
 .marquee { animation: marquee 40s linear infinite; }
 /* Hero lens: white outline outside the coral ring, a soft pulse, and a drop shadow. */
-/* Glass over the zoom: highlight top-left, a faint rim shine and a darker rim, like a fish-eye. */
-.lens-glass {
-  background:
-    radial-gradient(ellipse 46% 30% at 34% 22%, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0) 70%),
-    radial-gradient(circle, rgb(8 12 24 / 0) 62%, rgb(8 12 24 / 0.28) 82%, rgb(8 12 24 / 0.7) 100%);
-  box-shadow: inset 0 0 10px 2px rgb(13 21 38 / 0.35);
+/* Lomo fish-eye vignette: the picture fades into a dark rim (see the hero lens on the landing page). */
+.lens-vignette {
+  background: radial-gradient(circle closest-side, rgb(5 10 20 / 0) 66%, rgb(5 10 20 / 0.25) 80%, rgb(5 10 20 / 0.62) 93%, rgb(5 10 20 / 0.85) 100%);
+}
+/* …and the darkness continues outside the lens, fading into the photo. */
+.lens-halo {
+  /* The lens rim sits at ~42% of this circle; a light shadow fades out around it. */
+  background: radial-gradient(circle closest-side, rgb(5 10 20 / 0.5) 41%, rgb(5 10 20 / 0.3) 55%, rgb(5 10 20 / 0.1) 75%, rgb(5 10 20 / 0) 100%);
 }
 @media (prefers-reduced-motion: reduce) {
   .scroll-up, .scroll-up-slow, .marquee { animation: none; }
