@@ -116,8 +116,11 @@ export interface MatchDto {
   id: string;
   albumSlug: string;
   createdAt: string;
+  /** Confident matches (score at or above the album's threshold). */
   total: number;
   photos: MatchPhotoDto[];
+  /** Near misses just below the threshold, best first: shown apart as "maybe you?". */
+  maybe: MatchPhotoDto[];
 }
 
 export interface MeDto {

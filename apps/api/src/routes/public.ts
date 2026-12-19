@@ -5,11 +5,11 @@ import archiver from "archiver";
 import { once } from "node:events";
 import { prisma } from "@spottie/db";
 import type { Photo } from "@spottie/db";
-import type { MatchDto, PublicAlbumDto, PublicPhotosDto } from "@spottie/shared";
+import type { MatchDto, MatchPhotoDto, PublicAlbumDto, PublicPhotosDto } from "@spottie/shared";
 import { coversFor } from "../lib/albums";
 import { AppError } from "../lib/errors";
 import { googleEnabled } from "../env";
-import { embedSelfie, findMatches } from "../lib/match";
+import { embedSelfie, findMatches, type MatchResult } from "../lib/match";
 import { albumOgImage, albumPreview } from "../lib/og";
 import { getStream, presignGet } from "../lib/storage";
 import { ensureVariant, type VariantSize } from "../lib/variants";
@@ -62,10 +62,24 @@ function countDownloads(albumId: string, n: number) {
   return prisma.album.update({ where: { id: albumId }, data: { downloadCount: { increment: n } } }).catch(() => undefined);
 }
 
+async function presignMatchPhoto(photo: Photo, score: number): Promise<MatchPhotoDto> {
+  return {
+    id: photo.id,
+    url: await presignGet(photo.storageKey, { downloadName: photo.originalName }),
+    thumbUrl: await presignGet(photo.thumbKey ?? photo.storageKey),
+    width: photo.width,
+    height: photo.height,
+    score,
+    takenAt: photo.takenAt?.toISOString() ?? null,
+    name: photo.originalName,
+    size: photo.size,
+  };
+}
+
 async function loadMatch(id: string) {
   const match = await prisma.matchSession.findUnique({ where: { id }, include: { album: true } });
   if (!match || !match.album.isPublic) throw new HTTPException(404, { message: "Match not found" });
-  const results = match.results as { photoId: string; score: number }[];
+  const results = match.results as unknown as MatchResult[];
   const photos = await prisma.photo.findMany({ where: { id: { in: results.map((r) => r.photoId) }, status: "READY" } });
   const byId = new Map(photos.map((p) => [p.id, p]));
   return { match, ranked: results.flatMap((r) => (byId.has(r.photoId) ? [{ ...r, photo: byId.get(r.photoId)! }] : [])) };
@@ -173,41 +187,35 @@ export const publicRoutes = new Hono<AppEnv>()
 
     const embedding = await embedSelfie(selfie);
     const results = await findMatches(album.id, embedding, album.matchThreshold);
+    const maybe = results.filter((r) => r.maybe).length;
     const [match] = await prisma.$transaction([
       prisma.matchSession.create({ data: { albumId: album.id, results } }),
       prisma.album.update({ where: { id: album.id }, data: { matchCount: { increment: 1 } } }),
     ]);
-    return c.json({ id: match.id, total: results.length }, 201);
+    return c.json({ id: match.id, total: results.length - maybe, maybe }, 201);
   })
 
   .get("/matches/:id", async (c) => {
     const { match, ranked } = await loadMatch(c.req.param("id"));
+    const dto = ({ photo, score }: (typeof ranked)[number]) => presignMatchPhoto(photo, score);
+    const sure = ranked.filter((r) => !r.maybe);
     const body: MatchDto = {
       id: match.id,
       albumSlug: match.album.slug,
       createdAt: match.createdAt.toISOString(),
-      total: ranked.length,
-      photos: await Promise.all(
-        ranked.map(async ({ photo, score }) => ({
-          id: photo.id,
-          url: await presignGet(photo.storageKey, { downloadName: photo.originalName }),
-          thumbUrl: await presignGet(photo.thumbKey ?? photo.storageKey),
-          width: photo.width,
-          height: photo.height,
-          score,
-          takenAt: photo.takenAt?.toISOString() ?? null,
-          name: photo.originalName,
-          size: photo.size,
-        })),
-      ),
+      total: sure.length,
+      photos: await Promise.all(sure.map(dto)),
+      maybe: await Promise.all(ranked.filter((r) => r.maybe).map(dto)),
     };
     return c.json(body);
   })
 
   .get("/matches/:id/download", async (c) => {
     const { match, ranked } = await loadMatch(c.req.param("id"));
-    if (!ranked.length) throw new HTTPException(404, { message: "No photos to download" });
-    return zipResponse(c, match.album, ranked.map((r) => r.photo));
+    // "Download all" takes the confident matches only; maybe-photos are downloaded one by one.
+    const sure = ranked.filter((r) => !r.maybe);
+    if (!sure.length) throw new HTTPException(404, { message: "No photos to download" });
+    return zipResponse(c, match.album, sure.map((r) => r.photo));
   })
 
   // One photo, counted, then on to storage. Allowed for a photo in the guest's own results (?m=matchId),

@@ -32,19 +32,42 @@ export async function embedSelfie(image: Blob): Promise<number[]> {
   return faces.reduce((a, b) => (area(b) > area(a) ? b : a)).embedding;
 }
 
+/** How far below the album's threshold a face still counts as a "maybe you?" result, and how many to show. */
+export const MAYBE_MARGIN = 0.08;
+const MAYBE_FLOOR = 0.28;
+const MAYBE_LIMIT = 60;
+
+// A type (not an interface) so Prisma accepts it as JSON.
+export type MatchResult = {
+  photoId: string;
+  score: number;
+  /** Below the album's threshold but close: shown apart as "maybe you?". Absent on sessions made before this existed. */
+  maybe?: true;
+};
+
 /**
  * Exact cosine search over one album's faces. Albums hold at most tens of
  * thousands of faces, so a filtered sequential scan is fast and has perfect recall.
+ * Photos scoring at or above the threshold are matches; those within MAYBE_MARGIN below it come back flagged
+ * `maybe` (the best MAYBE_LIMIT of them), so a guest can still claim a photo the strict cut-off missed.
  */
-export async function findMatches(albumId: string, embedding: number[], threshold: number) {
+export async function findMatches(albumId: string, embedding: number[], threshold: number): Promise<MatchResult[]> {
   const vector = `[${embedding.join(",")}]`;
+  const floor = Math.min(threshold, Math.max(MAYBE_FLOOR, threshold - MAYBE_MARGIN));
   const rows = await prisma.$queryRaw<{ photo_id: string; score: number }[]>`
     SELECT photo_id::text, max(1 - (embedding <=> ${vector}::vector))::float8 AS score
     FROM faces
     WHERE album_id = ${albumId}
     GROUP BY photo_id
-    HAVING max(1 - (embedding <=> ${vector}::vector)) >= ${threshold}
+    HAVING max(1 - (embedding <=> ${vector}::vector)) >= ${floor}
     ORDER BY score DESC
     LIMIT 5000`;
-  return rows.map((r) => ({ photoId: r.photo_id, score: Math.round(r.score * 1000) / 1000 }));
+  const sure: MatchResult[] = [];
+  const maybe: MatchResult[] = [];
+  for (const r of rows) {
+    const score = Math.round(r.score * 1000) / 1000;
+    if (r.score >= threshold) sure.push({ photoId: r.photo_id, score });
+    else if (maybe.length < MAYBE_LIMIT) maybe.push({ photoId: r.photo_id, score, maybe: true });
+  }
+  return [...sure, ...maybe];
 }
