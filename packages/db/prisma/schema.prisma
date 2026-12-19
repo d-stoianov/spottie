@@ -23,6 +23,8 @@ model User {
   email         String    @unique
   emailVerified Boolean   @default(false)
   image         String?
+  // Uploaded profile photo (storage key, avatars/<userId>/…). Shown instead of `image` (the Google picture).
+  avatarKey     String?
   isAnonymous   Boolean   @default(false)
   plan          Plan      @default(FREE)
   // Stripe billing (apps/api/src/routes/billing.ts). The webhook keeps `plan` in sync with the subscription.

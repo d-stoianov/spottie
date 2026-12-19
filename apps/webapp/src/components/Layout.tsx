@@ -180,7 +180,7 @@ function TopBar({ me }: { me: MeDto }) {
         </ButtonLink>
         <LanguageSwitcher />
         <div className="flex items-center gap-3">
-          <Avatar name={me.isAnonymous ? t("shell.guest") : me.name} />
+          <Avatar name={me.isAnonymous ? t("shell.guest") : me.name} src={me.avatarUrl} />
           <div className="hidden leading-tight lg:block">
             <p className="text-[15px] font-medium text-ink">{me.isAnonymous ? t("shell.demoAccount") : me.name}</p>
             <p className="text-[13px] text-muted">{me.tier === "PRO" ? t("shell.proPlan") : me.tier === "FREE" ? t("shell.freePlan") : t("shell.notSaved")}</p>

@@ -310,7 +310,13 @@
     "googleOnly": "Je logt in met Google. Stel eerst een wachtwoord in voordat je het ontkoppelt.",
     "googleUnlink": "Ontkoppelen",
     "googleTaken": "Dat Google-account is al gekoppeld aan een ander spottie-account.",
-    "googleFailed": "Google koppelen is mislukt. Probeer het opnieuw."
+    "googleFailed": "Google koppelen is mislukt. Probeer het opnieuw.",
+    "photoUpload": "Foto toevoegen",
+    "photoChange": "Foto wijzigen",
+    "photoUploading": "Uploaden…",
+    "photoGoogle": "Google-foto gebruiken",
+    "photoRemove": "Foto verwijderen",
+    "photoTooBig": "De foto moet kleiner zijn dan 8 MB."
   },
   "auth": {
     "createTitle": "Maak je account",

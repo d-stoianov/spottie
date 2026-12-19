@@ -7,6 +7,7 @@ import { useSearchParams } from "react-router";
 import type { MeDto } from "@spottie/shared";
 import { Avatar, Button, ButtonLink, Card, CardHeader, Chip, ErrorNote, PageSpinner } from "@/components/ui";
 import { PRO_MAILTO, useBilling } from "@/lib/billing";
+import { api } from "@/lib/api";
 import { GoogleLogo } from "@/components/GoogleLogo";
 import { appUrl } from "@/lib/urls";
 import { LANDING_URL } from "@/lib/urls";
@@ -54,10 +55,11 @@ export function SettingsPage() {
       <Card className="p-6">
         <CardHeader title={t("settings.account")} />
         <div className="flex items-center gap-4">
-          <Avatar name={me.isAnonymous ? t("shell.guest") : me.name} className="size-14 text-base" />
+          <Avatar name={me.isAnonymous ? t("shell.guest") : me.name} src={me.avatarUrl} className="size-14 text-base" />
           <div className="min-w-0 flex-1">
             <p className="font-medium">{me.isAnonymous ? t("shell.demoAccount") : me.name}</p>
             <p className="text-[15px] text-muted">{me.isAnonymous ? t("settings.notSavedHint") : me.email}</p>
+            {!me.isAnonymous && <PhotoActions me={me} />}
           </div>
           {me.isAnonymous ? (
             <ButtonLink to="/sign-up">{t("common.createFreeAccount")}</ButtonLink>
@@ -272,3 +274,69 @@ function GoogleSignInRow({ me }: { me: MeDto }) {
     </div>
   );
 }
+
+/** Profile photo: upload one, use the Google picture, or remove it (initials). */
+function PhotoActions({ me }: { me: MeDto }) {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState<"upload" | "google" | "remove" | null>(null);
+  const [error, setError] = useState<unknown>(null);
+
+  const run = async (kind: "upload" | "google" | "remove", request: () => Promise<unknown>) => {
+    setBusy(kind);
+    setError(null);
+    try {
+      await request();
+      await qc.invalidateQueries({ queryKey: ["me"] });
+    } catch (e) {
+      setError(e);
+    } finally {
+      setBusy(null);
+    }
+  };
+  const upload = (file: File) => {
+    if (file.size > 8 * 1024 * 1024) return setError(t("settings.photoTooBig"));
+    const form = new FormData();
+    form.append("file", file);
+    run("upload", () => api("/me/avatar", { method: "POST", body: form }));
+  };
+
+  const link = "focus-ring rounded text-[13px] font-medium disabled:opacity-50";
+  return (
+    <div className="mt-1.5">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <button type="button" className={`${link} text-coral hover:underline`} disabled={!!busy} onClick={() => input.current?.click()}>
+          {busy === "upload" ? t("settings.photoUploading") : me.avatarUrl ? t("settings.photoChange") : t("settings.photoUpload")}
+        </button>
+        {me.canUseGooglePhoto && (
+          <button type="button" className={`${link} text-ink/70 hover:text-ink`} disabled={!!busy} onClick={() => run("google", () => api("/me/avatar/google", { method: "POST" }))}>
+            {t("settings.photoGoogle")}
+          </button>
+        )}
+        {me.avatarUrl && (
+          <button type="button" className={`${link} text-muted hover:text-ink`} disabled={!!busy} onClick={() => run("remove", () => api("/me/avatar", { method: "DELETE" }))}>
+            {t("settings.photoRemove")}
+          </button>
+        )}
+      </div>
+      <input
+        ref={input}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif"
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          if (file) upload(file);
+        }}
+      />
+      {error ? (
+        <div className="mt-2">
+          <ErrorNote error={error} />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+

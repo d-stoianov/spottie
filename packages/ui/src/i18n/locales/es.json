@@ -323,7 +323,13 @@
     "googleOnly": "Inicias sesión con Google. Crea una contraseña antes de desvincularla.",
     "googleUnlink": "Desvincular",
     "googleTaken": "Esa cuenta de Google ya está vinculada a otra cuenta de spottie.",
-    "googleFailed": "No se pudo vincular Google. Inténtalo de nuevo."
+    "googleFailed": "No se pudo vincular Google. Inténtalo de nuevo.",
+    "photoUpload": "Añadir foto",
+    "photoChange": "Cambiar foto",
+    "photoUploading": "Subiendo…",
+    "photoGoogle": "Usar foto de Google",
+    "photoRemove": "Quitar foto",
+    "photoTooBig": "La foto debe pesar menos de 8 MB."
   },
   "auth": {
     "createTitle": "Crea tu cuenta",

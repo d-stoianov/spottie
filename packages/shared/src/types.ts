@@ -109,6 +109,10 @@ export interface MeDto {
   name: string;
   email: string;
   isAnonymous: boolean;
+  /** Profile photo: the uploaded one (signed URL) or the Google picture; null shows initials. */
+  avatarUrl: string | null;
+  /** Google is linked, so "Use Google photo" can fetch the current Google picture. */
+  canUseGooglePhoto: boolean;
   tier: PlanTier;
   limits: PlanLimits;
   googleDriveConnected: boolean;

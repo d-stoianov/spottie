@@ -1,5 +1,5 @@
 import { Loader2 } from "lucide-react";
-import { useId, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
+import { useId, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, useState } from "react";
 import { fmt } from "./i18n";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger" | "night" | "white";
@@ -120,7 +120,19 @@ export function Progress({ value, tone = "bg-primary" }: { value: number; tone?:
   );
 }
 
-export function Avatar({ name, className = "size-10" }: { name: string; className?: string }) {
+export function Avatar({ name, src, className = "size-10" }: { name: string; src?: string | null; className?: string }) {
+  const [failed, setFailed] = useState<string | null>(null);
+  if (src && failed !== src)
+    return (
+      <img
+        src={src}
+        alt=""
+        // Google profile pictures refuse requests that carry a referrer.
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(src)}
+        className={`shrink-0 rounded-full object-cover ring-2 ring-white ${className}`}
+      />
+    );
   const initials = name
     .split(/\s+/)
     .map((p) => p[0])

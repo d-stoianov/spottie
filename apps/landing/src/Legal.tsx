@@ -57,7 +57,8 @@ export const LEGAL: Record<LegalDoc, { title: string; description: string; intro
           <ul>
             <li>
               <strong>Account data:</strong> name, email address, a hashed password (never the password itself) or, if you sign in with Google,
-              your Google account’s name, email address, profile picture and account ID. Demo users get a temporary account with no email.
+              your Google account’s name, email address, profile picture and account ID. If you upload a profile photo or choose to use your Google
+              picture, we store it to show on your account (you can remove it in Settings at any time). Demo users get a temporary account with no email.
             </li>
             <li>
               <strong>Photos and albums:</strong> the photos organizers upload or import, file names, sizes, image dimensions, the capture time stored

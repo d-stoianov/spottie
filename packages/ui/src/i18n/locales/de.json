@@ -310,7 +310,13 @@
     "googleOnly": "Du meldest dich mit Google an. Lege ein Passwort fest, bevor du die Verknüpfung trennst.",
     "googleUnlink": "Trennen",
     "googleTaken": "Dieses Google-Konto ist bereits mit einem anderen spottie-Konto verknüpft.",
-    "googleFailed": "Google konnte nicht verknüpft werden. Bitte versuch es noch einmal."
+    "googleFailed": "Google konnte nicht verknüpft werden. Bitte versuch es noch einmal.",
+    "photoUpload": "Foto hinzufügen",
+    "photoChange": "Foto ändern",
+    "photoUploading": "Wird hochgeladen…",
+    "photoGoogle": "Google-Foto verwenden",
+    "photoRemove": "Foto entfernen",
+    "photoTooBig": "Das Foto muss kleiner als 8 MB sein."
   },
   "auth": {
     "createTitle": "Konto erstellen",

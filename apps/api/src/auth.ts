@@ -5,6 +5,7 @@ import { prisma } from "@spottie/db";
 import { allowedOrigins, env, googleEnabled } from "./env";
 import { verifyCodeEmail, welcomeEmail } from "./emails/templates";
 import { mailUrls, sendEmailInBackground } from "./lib/mail";
+import { fetchGooglePicture } from "./lib/avatar";
 
 /** Code lifetime, also shown in the email. */
 const CODE_MINUTES = 10;
@@ -32,6 +33,18 @@ export const auth = betterAuth({
     afterEmailVerification: async (user) => sendWelcome(user),
   },
   databaseHooks: {
+    account: {
+      create: {
+        // Linking Google to an email account: take the Google profile picture if the user has no photo yet.
+        after: async (account) => {
+          if (account.providerId !== "google" || !account.accessToken) return;
+          const user = await prisma.user.findUnique({ where: { id: account.userId }, select: { image: true, avatarKey: true } });
+          if (!user || user.image || user.avatarKey) return;
+          const picture = await fetchGooglePicture(account.accessToken).catch(() => null);
+          if (picture) await prisma.user.update({ where: { id: account.userId }, data: { image: picture } });
+        },
+      },
+    },
     user: {
       create: {
         // Google sign-ups arrive verified and never pass the code step: welcome them here.

@@ -336,7 +336,13 @@
     "googleOnly": "Вы входите через Google. Сначала задайте пароль, чтобы отвязать его.",
     "googleUnlink": "Отвязать",
     "googleTaken": "Этот аккаунт Google уже привязан к другому аккаунту spottie.",
-    "googleFailed": "Не удалось привязать Google. Попробуйте ещё раз."
+    "googleFailed": "Не удалось привязать Google. Попробуйте ещё раз.",
+    "photoUpload": "Добавить фото",
+    "photoChange": "Изменить фото",
+    "photoUploading": "Загрузка…",
+    "photoGoogle": "Фото из Google",
+    "photoRemove": "Удалить фото",
+    "photoTooBig": "Фото должно быть меньше 8 МБ."
   },
   "auth": {
     "createTitle": "Создайте аккаунт",

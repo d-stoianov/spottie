@@ -310,7 +310,13 @@
     "googleOnly": "You sign in with Google. Set a password before you can unlink it.",
     "googleUnlink": "Unlink",
     "googleTaken": "That Google account is already linked to another spottie account.",
-    "googleFailed": "Couldn't link Google. Please try again."
+    "googleFailed": "Couldn't link Google. Please try again.",
+    "photoUpload": "Add photo",
+    "photoChange": "Change photo",
+    "photoUploading": "Uploading…",
+    "photoGoogle": "Use Google photo",
+    "photoRemove": "Remove photo",
+    "photoTooBig": "The photo must be under 8 MB."
   },
   "auth": {
     "createTitle": "Create your account",
