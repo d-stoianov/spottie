@@ -379,7 +379,11 @@
     "IMPORTS_NEED_ACCOUNT": "Importeren kan zodra je een gratis account hebt.",
     "COVER_MISSING": "Kies een afbeelding.",
     "COVER_TYPE": "Gebruik een JPEG-, PNG- of WebP-afbeelding.",
-    "COVER_TOO_LARGE": "Die afbeelding is te groot (max. 15 MB)."
+    "COVER_TOO_LARGE": "Die afbeelding is te groot (max. 15 MB).",
+    "GOOGLE_API_DISABLED": "Importeren uit {{service}} is nu niet beschikbaar. Probeer het later opnieuw of mail support@spottie.co.",
+    "GOOGLE_RECONNECT": "Koppel {{service}} opnieuw in Instellingen en probeer het nog eens.",
+    "GOOGLE_NOT_FOUND": "{{service}} kon dat niet vinden, of je hebt er geen toegang toe.",
+    "GOOGLE_FAILED": "{{service}} gaf een fout. Probeer het opnieuw."
   },
   "landing": {
     "slogans": [

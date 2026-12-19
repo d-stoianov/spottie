@@ -379,7 +379,11 @@
     "IMPORTS_NEED_ACCOUNT": "Importe gibt es, sobald du ein kostenloses Konto erstellt hast.",
     "COVER_MISSING": "Wähle ein Bild.",
     "COVER_TYPE": "Nutze ein JPEG-, PNG- oder WebP-Bild.",
-    "COVER_TOO_LARGE": "Das Bild ist zu groß (max. 15 MB)."
+    "COVER_TOO_LARGE": "Das Bild ist zu groß (max. 15 MB).",
+    "GOOGLE_API_DISABLED": "Importe aus {{service}} sind gerade nicht verfügbar. Versuch es später noch einmal oder schreib an support@spottie.co.",
+    "GOOGLE_RECONNECT": "Verbinde {{service}} in den Einstellungen neu und versuch es noch einmal.",
+    "GOOGLE_NOT_FOUND": "{{service}} konnte das nicht finden, oder du hast keinen Zugriff darauf.",
+    "GOOGLE_FAILED": "{{service}} hat einen Fehler gemeldet. Bitte versuch es noch einmal."
   },
   "landing": {
     "slogans": [

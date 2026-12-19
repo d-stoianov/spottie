@@ -1,5 +1,5 @@
 import pLimit from "p-limit";
-import { googleToken } from "../lib/google";
+import { googleToken, googleApiError } from "../lib/google";
 import { ingestPhoto } from "../lib/ingest";
 import { MAX_PHOTO_BYTES } from "@spottie/shared";
 import type { ImportContext } from "./runner";
@@ -26,7 +26,7 @@ const token = googleToken;
 
 async function drive<T>(userId: string, path: string): Promise<T> {
   const res = await fetch(`${API}${path}`, { headers: { Authorization: `Bearer ${await token(userId)}` } });
-  if (!res.ok) throw new Error(`Google Drive: ${res.status} ${await res.text()}`);
+  if (!res.ok) throw await googleApiError("Google Drive", res);
   return (await res.json()) as T;
 }
 

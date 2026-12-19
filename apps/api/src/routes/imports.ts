@@ -50,6 +50,7 @@ export const recentImports = new Hono<AppEnv>()
       try {
         name = await folderName(user.id, folderId);
       } catch (err) {
+        if (err instanceof AppError) throw err;
         throw new HTTPException(400, { message: err instanceof Error ? err.message : "Can't open that folder" });
       }
       params = { folderId };
@@ -156,6 +157,7 @@ export const imports = new Hono<AppEnv>()
       try {
         label = await folderName(user.id, folderId);
       } catch (err) {
+        if (err instanceof AppError) throw err;
         throw new HTTPException(400, { message: err instanceof Error ? err.message : "Can't open that folder" });
       }
       params = { folderId };

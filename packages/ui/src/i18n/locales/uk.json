@@ -409,7 +409,11 @@
     "IMPORTS_NEED_ACCOUNT": "Імпорт стане доступним, щойно ви створите безплатний акаунт.",
     "COVER_MISSING": "Виберіть зображення.",
     "COVER_TYPE": "Використайте зображення JPEG, PNG або WebP.",
-    "COVER_TOO_LARGE": "Зображення завелике (макс. 15 МБ)."
+    "COVER_TOO_LARGE": "Зображення завелике (макс. 15 МБ).",
+    "GOOGLE_API_DISABLED": "Імпорт із {{service}} зараз недоступний. Спробуйте пізніше або напишіть на support@spottie.co.",
+    "GOOGLE_RECONNECT": "Підключіть {{service}} знову в Налаштуваннях і спробуйте ще раз.",
+    "GOOGLE_NOT_FOUND": "{{service}} не знайшов цього, або у вас немає доступу.",
+    "GOOGLE_FAILED": "{{service}} повернув помилку. Спробуйте ще раз."
   },
   "landing": {
     "slogans": [

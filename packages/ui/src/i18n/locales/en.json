@@ -379,7 +379,11 @@
     "IMPORTS_NEED_ACCOUNT": "Imports are available once you create a free account.",
     "COVER_MISSING": "Choose an image.",
     "COVER_TYPE": "Use a JPEG, PNG or WebP image.",
-    "COVER_TOO_LARGE": "That image is too large (max 15 MB)."
+    "COVER_TOO_LARGE": "That image is too large (max 15 MB).",
+    "GOOGLE_API_DISABLED": "{{service}} imports aren't available right now. Please try again later or contact support@spottie.co.",
+    "GOOGLE_RECONNECT": "Reconnect {{service}} in Settings, then try again.",
+    "GOOGLE_NOT_FOUND": "{{service}} couldn't find that, or you don't have access to it.",
+    "GOOGLE_FAILED": "{{service}} returned an error. Please try again."
   },
   "landing": {
     "slogans": [

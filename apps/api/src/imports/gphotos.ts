@@ -1,6 +1,6 @@
 import pLimit from "p-limit";
 import { MAX_PHOTO_BYTES } from "@spottie/shared";
-import { googleToken } from "../lib/google";
+import { googleApiError, googleToken } from "../lib/google";
 import { ingestPhoto } from "../lib/ingest";
 import type { ImportContext } from "./runner";
 
@@ -17,7 +17,7 @@ async function call<T>(userId: string, path: string, init: RequestInit = {}): Pr
     ...init,
     headers: { Authorization: `Bearer ${await googleToken(userId)}`, "Content-Type": "application/json", ...init.headers },
   });
-  if (!res.ok) throw new Error(`Google Photos: ${res.status} ${await res.text()}`);
+  if (!res.ok) throw await googleApiError("Google Photos", res);
   return (res.status === 204 ? {} : await res.json()) as T;
 }
 
