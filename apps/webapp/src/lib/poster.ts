@@ -2,13 +2,14 @@ import QRCode from "qrcode";
 import { BRAND } from "@/components/ui";
 
 /**
- * Printable QR poster (A-series portrait, 1240x1754 = A4 at 150 dpi): the album banner,
+ * Printable QR poster (A-series portrait, 1240x1754 = A4 at 150 dpi) or Instagram story: the album banner,
  * the peeking mark, the album name, a big QR code and the link. Drawn on a canvas so it
  * downloads as one PNG. The banner is loaded with CORS; if the bucket refuses, the poster
  * falls back to a navy banner instead of failing.
  */
-const W = 1240;
-const H = 1754;
+/** A4 at 150 dpi for print, or a 9:16 Instagram story (same layout, scaled to the frame). */
+const SIZES = { poster: [1240, 1754], story: [1080, 1920] } as const;
+export type PosterFormat = keyof typeof SIZES;
 const INK = BRAND.navy;
 const CORAL_TEXT = "#e04a3c";
 const MUTED = "#5b6580";
@@ -54,7 +55,10 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, max
   return lines;
 }
 
-export async function renderPoster(opts: { name: string; url: string; bannerUrl: string | null; tagline: string; steps: string }): Promise<Blob> {
+export async function renderPoster(opts: { name: string; url: string; bannerUrl: string | null; tagline: string; steps: string; format?: PosterFormat }): Promise<Blob> {
+  const [W, H] = SIZES[opts.format ?? "poster"];
+  // A story has spare height: start lower so the layout sits in the middle, clear of Instagram's top bar.
+  const top = opts.format === "story" ? 150 : 60;
   await Promise.all([
     document.fonts.load('800 84px "Baloo 2"'),
     document.fonts.load('700 40px "Plus Jakarta Sans"'),
@@ -69,7 +73,7 @@ export async function renderPoster(opts: { name: string; url: string; bannerUrl:
   ctx.fillRect(0, 0, W, H);
 
   // Banner, inset with rounded corners.
-  const bx = 60, by = 60, bw = W - 120, bh = 620;
+  const bx = 60, by = top, bw = W - 120, bh = opts.format === "story" ? 560 : 620;
   ctx.save();
   roundRect(ctx, bx, by, bw, bh, 48);
   ctx.clip();

@@ -12,7 +12,7 @@ export function GuestAlbum() {
   const { t } = useTranslation();
   const { slug = "" } = useParams();
   const navigate = useNavigate();
-  const { data: album, isLoading } = useQuery({ queryKey: ["public-album", slug], queryFn: () => api<PublicAlbumDto>(`/public/albums/${slug}`) });
+  const { data: album, isLoading } = useQuery({ queryKey: ["public-album", slug], queryFn: () => api<PublicAlbumDto>(`/public/albums/${slug}`) , staleTime: 5 * 60_000 });
 
   const match = useMutation({
     mutationFn: async (selfie: Blob) => {

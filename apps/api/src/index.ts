@@ -1,5 +1,6 @@
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
+import { compress } from "hono/compress";
 import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
 import { logger } from "hono/logger";
@@ -7,6 +8,7 @@ import { prisma } from "@spottie/db";
 import { auth } from "./auth";
 import { allowedOrigins, env } from "./env";
 import { AppError } from "./lib/errors";
+import { jsonEtag } from "./lib/http-cache";
 import { QUEUES, runLoop } from "./lib/jobs";
 import { configureCors, deleteKeys } from "./lib/storage";
 import { sweepAbandonedDemos } from "./lib/demos";
@@ -24,6 +26,10 @@ const app = new Hono<AppEnv>();
 app.use("/api/*", logger());
 // api.spottie.co is called from app.spottie.co (and links from spottie.co), with cookies.
 app.use("/api/*", cors({ origin: allowedOrigins, credentials: true, maxAge: 600 }));
+// Smaller answers: gzip for JSON/HTML/SVG (photo lists full of signed URLs shrink ~5×; zips and images are
+// left alone), and ETags so an unchanged JSON answer comes back as an empty 304. See lib/http-cache.ts.
+app.use("/api/*", compress());
+app.use("/api/*", jsonEtag);
 app.get("/api/health", (c) => c.json({ ok: true }));
 app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 

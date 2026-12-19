@@ -118,6 +118,12 @@ export async function presignPut(key: string, contentType: string, expiresIn = 3
  */
 const SIGN_WINDOW = 3600;
 const signedAt = () => Math.floor(Date.now() / 1000 / SIGN_WINDOW) * SIGN_WINDOW;
+/**
+ * The bucket sends no Cache-Control of its own, so browsers revalidated every image on each view. A URL is
+ * handed out for one sign window only, so caching it for that long never shows a replaced file for more than
+ * the window, and every image is fetched once per hour at most.
+ */
+export const IMAGE_CACHE_CONTROL = `private, max-age=${SIGN_WINDOW}`;
 
 export async function presignGet(key: string, opts: { expiresIn?: number; downloadName?: string } = {}) {
   const expiresIn = (opts.expiresIn ?? 6 * 3600) + SIGN_WINDOW;
@@ -130,6 +136,7 @@ export async function presignGet(key: string, opts: { expiresIn?: number; downlo
       ResponseContentDisposition: opts.downloadName
         ? `attachment; filename="${opts.downloadName.replace(/"/g, "")}"`
         : undefined,
+      ResponseCacheControl: IMAGE_CACHE_CONTROL,
     }),
     { expiresIn, signingDate: new Date(signedAt() * 1000) },
   );

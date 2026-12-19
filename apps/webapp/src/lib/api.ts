@@ -31,9 +31,12 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown 
 }
 
 /** PUT a file to a presigned URL with upload progress (fetch can't report it). */
-export function putWithProgress(url: string, file: Blob, headers: Record<string, string>, onProgress?: (loaded: number) => void) {
+export function putWithProgress(url: string, file: Blob, headers: Record<string, string>, onProgress?: (loaded: number) => void, signal?: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
+    if (signal?.aborted) return reject(new DOMException("Aborted", "AbortError"));
     const xhr = new XMLHttpRequest();
+    signal?.addEventListener("abort", () => xhr.abort(), { once: true });
+    xhr.onabort = () => reject(new DOMException("Aborted", "AbortError"));
     xhr.open("PUT", url);
     for (const [k, v] of Object.entries(headers)) xhr.setRequestHeader(k, v);
     xhr.upload.onprogress = (e) => onProgress?.(e.loaded);

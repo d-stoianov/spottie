@@ -7,7 +7,8 @@ import { useEffect, useLayoutEffect, useRef, useState, type DragEvent } from "re
 import type { ImportDto, MeDto } from "@spottie/shared";
 import { pickFromDrive } from "@/lib/drivePicker";
 import { chooseFromDropbox, dropboxImports, prepareDropbox } from "@/lib/dropboxChooser";
-import { formatBytes, usePhotoUpload } from "@/lib/upload";
+import { usePhotoUpload } from "@/lib/upload";
+import { UploadProgress } from "./UploadProgress";
 import { filesFromDrop, TooLargeNote } from "./Uploader";
 import { MoreStorage, StorageFullCta } from "./StorageMeter";
 import { api, putWithProgress } from "@/lib/api";
@@ -339,8 +340,7 @@ function DropboxImport({ albumId, onDone }: { albumId: string; onDone: () => voi
 function ApplePhotosImport({ albumId, onDone }: { albumId: string; onDone: () => void }) {
   const { t } = useTranslation();
   const input = useRef<HTMLInputElement>(null);
-  const { state, upload } = usePhotoUpload(albumId);
-  const pct = state.bytesTotal ? Math.round((state.bytesDone / state.bytesTotal) * 100) : 0;
+  const { state, upload, cancel, retry } = usePhotoUpload(albumId);
   // Browsers on a Mac can't open the Photos library (the file window shows Finder only), but photos
   // dragged out of the Photos app arrive as files, iCloud Photos included. iPadOS also says "Macintosh".
   const mac = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints < 2;
@@ -381,24 +381,13 @@ function ApplePhotosImport({ albumId, onDone }: { albumId: string; onDone: () =>
         }}
       />
       {state.active ? (
-        <div className="space-y-2 rounded-xl bg-canvas p-3">
-          <div className="flex items-baseline justify-between text-sm">
-            <span className="font-medium">{t("upload.uploading", { done: state.done, total: state.total })}</span>
-            <span className="tabular-nums text-muted">
-              {formatBytes(state.bytesDone)} / {formatBytes(state.bytesTotal)}
-            </span>
-          </div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-white">
-            <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${pct}%` }} />
-          </div>
-          <p className="text-[13px] text-muted">{t("upload.keepOpen")}</p>
-        </div>
+        <UploadProgress state={state} onCancel={cancel} onRetry={retry} tone="boxed" />
       ) : (
         <>
           <TooLargeNote count={state.tooLarge} />
           {!!state.error && <ErrorNote error={state.error} />}
           <StorageFullCta error={state.error} />
-          {state.total > 0 && <p className="text-[13px] text-muted">{t("upload.uploaded", { count: state.done })}</p>}
+          <UploadProgress state={state} onCancel={cancel} onRetry={retry} tone="boxed" />
           <Button onClick={() => input.current?.click()}>{t("imports.appleChoose")}</Button>
         </>
       )}

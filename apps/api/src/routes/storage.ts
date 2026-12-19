@@ -7,7 +7,7 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { ReadableStream as WebReadableStream } from "node:stream/web";
 import { MAX_ZIP_BYTES } from "@spottie/shared";
-import { DRIVER, localPath, mimeFromName, verifyLocal } from "../lib/storage";
+import { DRIVER, IMAGE_CACHE_CONTROL, localPath, mimeFromName, verifyLocal } from "../lib/storage";
 
 /**
  * Local storage driver (dev): the signed URLs from presignPut/presignGet point here, through the
@@ -46,7 +46,7 @@ export const storageRoutes = new Hono()
     if (!st?.isFile()) return c.text("Not found", 404);
     c.header("Content-Type", mimeFromName(key) ?? "application/octet-stream");
     c.header("Content-Length", String(st.size));
-    c.header("Cache-Control", "private, max-age=3600");
+    c.header("Cache-Control", IMAGE_CACHE_CONTROL);
     const dl = c.req.query("dl");
     if (dl) c.header("Content-Disposition", `attachment; filename="${dl.replace(/"/g, "")}"`);
     return stream(c, async (out) => {

@@ -91,7 +91,17 @@
     "tooLarge_one": "Se omitió {{count, number}} foto de más de {{mb}} MB.",
     "tooLarge_other": "Se omitieron {{count, number}} fotos de más de {{mb}} MB.",
     "upgradeForSize": "Pásate a Pro para fotos de hasta {{mb}} MB.",
-    "tooLarge_many": "Se omitieron {{count, number}} fotos de más de {{mb}} MB."
+    "tooLarge_many": "Se omitieron {{count, number}} fotos de más de {{mb}} MB.",
+    "cancel": "Cancelar subida",
+    "stopped": "Subida detenida. Subidas: {{count, number}}.",
+    "scanning": "Ahora se buscan las caras; las fotos aparecen en cuanto están listas.",
+    "nothingSent": "No se subió ninguna foto.",
+    "resume": "Subir el resto ({{count, number}})",
+    "retryFailed": "Reintentar fallidas ({{count, number}})",
+    "speed": "{{speed}}/s",
+    "timeLeft": "quedan {{time}}",
+    "dropAnywhere": "Suelta para subir",
+    "dropAnywhereHint": "Las fotos y carpetas van directo a este álbum."
   },
   "share": {
     "title": "Enlace para invitados",
@@ -105,7 +115,12 @@
     "changeBanner": "Cambiar banner",
     "poster": "Descargar póster QR",
     "posterTagline": "Hazte un selfie. Llévate cada foto en la que sales.",
-    "posterSteps": "Escanea · Hazte un selfie · Descarga tus fotos"
+    "posterSteps": "Escanea · Hazte un selfie · Descarga tus fotos",
+    "sendTo": "Enviar a los invitados",
+    "message": "Encuentra tus fotos de «{{name}}»: hazte un selfie y recibe todas las fotos en las que sales.",
+    "more": "Más opciones",
+    "instagramShared": "Enlace copiado. Pégalo en un sticker de enlace en tu historia.",
+    "instagramSaved": "Imagen para historia guardada y enlace copiado. Publica la imagen en tu historia de Instagram y pega el enlace en un sticker de enlace."
   },
   "selfie": {
     "alt": "Tu selfie",

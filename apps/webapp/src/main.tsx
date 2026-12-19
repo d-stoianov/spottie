@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MutationCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter } from "react-router";
@@ -21,8 +21,20 @@ import { NotFound } from "./routes/NotFound";
 
 initAnalytics("webapp");
 
-const queryClient = new QueryClient({
-  defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
+/**
+ * Page data is kept between pages: going back to a page shows it at once from memory, and it is only fetched
+ * again once it is older than `staleTime` (or when the tab comes back into focus). Refetches are cheap: the
+ * API answers 304 when nothing changed (ETags). Albums that are processing still poll (lib/queries.ts).
+ *
+ * So that cached pages never show stale data after a change, any successful change marks the owner's data as
+ * stale: what is on screen refetches now, everything else on its next visit.
+ */
+const OWNER_DATA = new Set(["me", "albums", "album", "photos", "imports"]);
+const queryClient: QueryClient = new QueryClient({
+  defaultOptions: { queries: { retry: 1, staleTime: 30_000, gcTime: 15 * 60_000, refetchOnWindowFocus: true } },
+  mutationCache: new MutationCache({
+    onSuccess: () => queryClient.invalidateQueries({ predicate: (q) => OWNER_DATA.has(q.queryKey[0] as string) }),
+  }),
 });
 
 // app.spottie.co: the app lives at the root. The marketing site is apps/landing (spottie.co).

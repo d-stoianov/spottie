@@ -1,5 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { api } from "@/lib/api";
 import type { AlbumDto } from "@spottie/shared";
 import { fmt } from "@/i18n";
 import { Chip, Progress, relativeDay } from "./ui";
@@ -18,8 +20,11 @@ export function AlbumTile({ album, index }: { album: AlbumDto; index: number }) 
   const s = album.stats;
   const scanned = s.total ? Math.round(((s.total - s.processing) / s.total) * 100) : 0;
   const when = relativeDay(album.eventDate);
+  // Hovering (or focusing) a tile is a strong hint it will be opened: fetch the album then (once per 30 s).
+  const qc = useQueryClient();
+  const prefetch = () => qc.prefetchQuery({ queryKey: ["album", album.id], queryFn: () => api<AlbumDto>(`/albums/${album.id}`) });
   return (
-    <Link to={`/albums/${album.id}`} className={`focus-ring lift block rounded-[var(--radius-card)] p-5 ${bg}`}>
+    <Link to={`/albums/${album.id}`} onMouseEnter={prefetch} onFocus={prefetch} className={`focus-ring lift block rounded-[var(--radius-card)] p-5 ${bg}`}>
       <div className="flex items-center justify-between gap-3">
         <div className="flex -space-x-2">
           {album.coverUrl ? (

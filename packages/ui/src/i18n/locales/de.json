@@ -84,7 +84,17 @@
     "corsError": "Upload fehlgeschlagen: Netzwerk- oder Speicher-CORS-Fehler",
     "tooLarge_one": "{{count, number}} Foto über {{mb}} MB wurde ausgelassen.",
     "tooLarge_other": "{{count, number}} Fotos über {{mb}} MB wurden ausgelassen.",
-    "upgradeForSize": "Mit Pro Fotos bis {{mb}} MB."
+    "upgradeForSize": "Mit Pro Fotos bis {{mb}} MB.",
+    "cancel": "Upload abbrechen",
+    "stopped": "Upload gestoppt. Hochgeladen: {{count, number}}.",
+    "scanning": "Gesichter werden jetzt erkannt; Fotos erscheinen, sobald sie fertig sind.",
+    "nothingSent": "Es wurden keine Fotos hochgeladen.",
+    "resume": "Rest hochladen ({{count, number}})",
+    "retryFailed": "Fehlgeschlagene erneut ({{count, number}})",
+    "speed": "{{speed}}/s",
+    "timeLeft": "noch {{time}}",
+    "dropAnywhere": "Zum Hochladen loslassen",
+    "dropAnywhereHint": "Fotos und Ordner landen direkt in diesem Album."
   },
   "share": {
     "title": "Gästelink",
@@ -98,7 +108,12 @@
     "changeBanner": "Banner ändern",
     "poster": "QR-Poster herunterladen",
     "posterTagline": "Mach ein Selfie. Hol dir jedes Foto mit dir.",
-    "posterSteps": "Scannen · Selfie machen · Fotos herunterladen"
+    "posterSteps": "Scannen · Selfie machen · Fotos herunterladen",
+    "sendTo": "An Gäste senden",
+    "message": "Finde deine Fotos von „{{name}}“: Mach ein Selfie und erhalte jedes Foto, auf dem du bist.",
+    "more": "Weitere Optionen",
+    "instagramShared": "Link kopiert. Füge ihn in deiner Story in einen Link-Sticker ein.",
+    "instagramSaved": "Story-Bild gespeichert und Link kopiert. Poste das Bild in deiner Instagram-Story und füge den Link in einen Link-Sticker ein."
   },
   "selfie": {
     "alt": "Dein Selfie",

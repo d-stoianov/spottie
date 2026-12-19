@@ -15,6 +15,18 @@ export const variantKey = (p: Pick<Photo, "albumId" | "id">, size: VariantSize) 
 
 const limit = pLimit(3); // resizing is CPU work on the API server
 const inFlight = new Map<string, Promise<string>>();
+/**
+ * Variants known to be in storage, so a gallery of hundreds of tiles doesn't cost a storage HEAD per tile
+ * on every visit. Bounded: the oldest entries go first (a Map keeps insertion order). Deleting a photo
+ * removes its variants with the album prefix; a stale entry then only yields a broken redirect for a photo
+ * that no longer exists, which the access check in front of this already refuses.
+ */
+const known = new Set<string>();
+const KNOWN_MAX = 50_000;
+function remember(key: string) {
+  known.add(key);
+  if (known.size > KNOWN_MAX) known.delete(known.values().next().value!);
+}
 
 async function read(key: string) {
   const chunks: Buffer[] = [];
@@ -30,10 +42,14 @@ async function render(source: Buffer, size: VariantSize) {
 /** The storage key of a display size, generating and storing it on first use. */
 export function ensureVariant(photo: Pick<Photo, "albumId" | "id" | "storageKey" | "thumbKey">, size: VariantSize): Promise<string> {
   const key = variantKey(photo, size);
+  if (known.has(key)) return Promise.resolve(key);
   const pending = inFlight.get(key);
   if (pending) return pending;
   const job = (async () => {
-    if (await head(key)) return key;
+    if (await head(key)) {
+      remember(key);
+      return key;
+    }
     return limit(async () => {
       let out: Buffer;
       try {
@@ -45,6 +61,7 @@ export function ensureVariant(photo: Pick<Photo, "albumId" | "id" | "storageKey"
         out = await render(await read(photo.thumbKey), size);
       }
       await putObject(key, out, "image/webp");
+      remember(key);
       return key;
     });
   })().finally(() => inFlight.delete(key));

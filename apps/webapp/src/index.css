@@ -1,3 +1,22 @@
 /* Brand tokens and components come from @spottie/ui; scan its sources for Tailwind classes too. */
 @import "@spottie/ui/styles.css";
 @source "../../../packages/ui/src";
+
+/* Uploads: thumbnails slide in, checks pop, the bar shimmers while it moves. */
+@keyframes upload-thumb-in { from { opacity: 0; transform: translateX(10px) scale(0.92); } to { opacity: 1; transform: none; } }
+.upload-thumb { animation: upload-thumb-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes pop-in { 0% { transform: scale(0); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }
+.pop-in { animation: pop-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes upload-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.upload-bar {
+  background-image: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.45) 50%, transparent 100%);
+  background-size: 50% 100%;
+  background-repeat: no-repeat;
+  animation: upload-shimmer 1.8s linear infinite;
+}
+/* Whole-page drop target while files are dragged over an album. */
+@keyframes drop-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+.drop-pulse { animation: drop-pulse 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .upload-thumb, .pop-in, .upload-bar, .drop-pulse { animation: none; }
+}

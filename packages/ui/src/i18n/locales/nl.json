@@ -84,7 +84,17 @@
     "corsError": "Uploaden mislukt: netwerk- of opslagfout (CORS)",
     "tooLarge_one": "{{count, number}} foto boven {{mb}} MB is overgeslagen.",
     "tooLarge_other": "{{count, number}} foto's boven {{mb}} MB zijn overgeslagen.",
-    "upgradeForSize": "Upgrade naar Pro voor foto's tot {{mb}} MB."
+    "upgradeForSize": "Upgrade naar Pro voor foto's tot {{mb}} MB.",
+    "cancel": "Upload annuleren",
+    "stopped": "Upload gestopt. Geüpload: {{count, number}}.",
+    "scanning": "Gezichten worden nu herkend; foto's verschijnen zodra ze klaar zijn.",
+    "nothingSent": "Er zijn geen foto's geüpload.",
+    "resume": "Rest uploaden ({{count, number}})",
+    "retryFailed": "Mislukte opnieuw ({{count, number}})",
+    "speed": "{{speed}}/s",
+    "timeLeft": "nog {{time}}",
+    "dropAnywhere": "Loslaten om te uploaden",
+    "dropAnywhereHint": "Foto's en mappen gaan meteen in dit album."
   },
   "share": {
     "title": "Gastenlink",
@@ -98,7 +108,12 @@
     "changeBanner": "Banner wijzigen",
     "poster": "QR-poster downloaden",
     "posterTagline": "Maak een selfie. Krijg elke foto waar jij op staat.",
-    "posterSteps": "Scan · Maak een selfie · Download je foto's"
+    "posterSteps": "Scan · Maak een selfie · Download je foto's",
+    "sendTo": "Naar gasten sturen",
+    "message": "Vind je foto's van ‘{{name}}’: maak een selfie en krijg elke foto waar je op staat.",
+    "more": "Meer manieren",
+    "instagramShared": "Link gekopieerd. Plak hem in een linksticker in je verhaal.",
+    "instagramSaved": "Verhaalafbeelding opgeslagen en link gekopieerd. Plaats de afbeelding in je Instagram-verhaal en plak de link in een linksticker."
   },
   "selfie": {
     "alt": "Je selfie",

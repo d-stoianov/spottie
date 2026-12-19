@@ -84,7 +84,17 @@
     "corsError": "Upload failed: network or storage CORS error",
     "tooLarge_one": "{{count, number}} photo over {{mb}} MB was left out.",
     "tooLarge_other": "{{count, number}} photos over {{mb}} MB were left out.",
-    "upgradeForSize": "Upgrade to Pro for photos up to {{mb}} MB."
+    "upgradeForSize": "Upgrade to Pro for photos up to {{mb}} MB.",
+    "cancel": "Cancel upload",
+    "stopped": "Upload stopped. Uploaded: {{count, number}}.",
+    "scanning": "Faces are being scanned now; photos show up as they're ready.",
+    "nothingSent": "No photos were uploaded.",
+    "resume": "Upload the rest ({{count, number}})",
+    "retryFailed": "Retry failed ({{count, number}})",
+    "speed": "{{speed}}/s",
+    "timeLeft": "{{time}} left",
+    "dropAnywhere": "Drop to upload",
+    "dropAnywhereHint": "Photos and folders go straight into this album."
   },
   "share": {
     "title": "Guest link",
@@ -98,7 +108,12 @@
     "changeBanner": "Change banner",
     "poster": "Download QR poster",
     "posterTagline": "Take a selfie. Get every photo you're in.",
-    "posterSteps": "Scan · Take a selfie · Download your photos"
+    "posterSteps": "Scan · Take a selfie · Download your photos",
+    "sendTo": "Send to guests",
+    "message": "Find your photos from “{{name}}”: take a selfie and get every photo you're in.",
+    "more": "More ways to share",
+    "instagramShared": "Link copied. Paste it into a link sticker on your story.",
+    "instagramSaved": "Story image saved and link copied. Post the image to your Instagram story and paste the link into a link sticker."
   },
   "selfie": {
     "alt": "Your selfie",
