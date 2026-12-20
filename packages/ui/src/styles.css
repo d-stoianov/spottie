@@ -116,18 +116,13 @@ body {
   .fade-up, .scan::after { animation: none; }
 }
 
-/* Landing: endless photo scroll and slogan marquee */
+/* Landing: endless photo scroll */
 @keyframes scroll-up {
   from { transform: translateY(0); }
   to { transform: translateY(-50%); }
 }
 .scroll-up { animation: scroll-up 38s linear infinite; }
 .scroll-up-slow { animation: scroll-up 52s linear infinite; }
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-.marquee { animation: marquee 40s linear infinite; }
 /* Hero lens: white outline outside the coral ring, a soft pulse, and a drop shadow. */
 /* Lomo fish-eye vignette: the picture fades into a dark rim (see the hero lens on the landing page). */
 .lens-vignette {
@@ -144,7 +139,7 @@ body {
   background: radial-gradient(circle closest-side, rgb(5 10 20 / 0.5) 41%, rgb(5 10 20 / 0.3) 55%, rgb(5 10 20 / 0.1) 75%, rgb(5 10 20 / 0) 100%);
 }
 @media (prefers-reduced-motion: reduce) {
-  .scroll-up, .scroll-up-slow, .marquee { animation: none; }
+  .scroll-up, .scroll-up-slow { animation: none; }
 }
 
 /* ── Motion, glass and buttons ──────────────────────────────────────────────

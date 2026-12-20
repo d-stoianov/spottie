@@ -93,7 +93,6 @@ const WALL = [
 /** spottie.co: the marketing site. Static; every action links into the app (app.spottie.co). */
 export function Landing() {
   const { t, i18n } = useTranslation();
-  const SLOGANS = t("landing.slogans", { returnObjects: true }) as string[];
   return (
     <div className="min-h-dvh bg-white">
       <div>
@@ -153,18 +152,6 @@ export function Landing() {
             </div>
           </div>
         </section>
-
-        {/* ── Slogan marquee ───────────────────────────────────────────────── */}
-        <div className="overflow-hidden border-b border-line bg-white py-4" aria-hidden>
-          <div className="marquee flex w-max gap-10 whitespace-nowrap text-lg font-medium text-ink/70">
-            {[...SLOGANS, ...SLOGANS].map((s, i) => (
-              <span key={i} className="flex items-center gap-10">
-                {s}
-                <Mark className="size-5 opacity-80" />
-              </span>
-            ))}
-          </div>
-        </div>
 
         {/* ── Scroll vs spot ───────────────────────────────────────────────── */}
         <section className="grid items-center gap-10 px-6 py-20 sm:px-10 lg:grid-cols-[1fr_1.15fr]">
