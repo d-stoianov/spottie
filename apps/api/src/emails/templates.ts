@@ -1,3 +1,4 @@
+import { PLAN_LIMITS } from "@spottie/shared";
 import { C, FONT_BODY, FONT_DISPLAY, asset, button, esc, h1, layout, p, spacer, type Email } from "./layout";
 
 /** One-time code for confirming an email address (sign-up) or signing in. */
@@ -35,6 +36,10 @@ export function verifyCodeEmail(o: { appUrl: string; code: string; name?: string
 }
 
 /** Sent once the account is created and the email is confirmed. */
+const free = PLAN_LIMITS.FREE;
+/** Free's limits in words, from plans.ts so the email never drifts from the plan ("3 albums, 100 photos each, 500 MB of storage and every import"). */
+const FREE_PLAN = `${free.albums} albums, ${free.photosPerAlbum} photos each, ${free.storageGb < 1 ? `${free.storageGb * 1000} MB` : `${free.storageGb} GB`} of storage and every import`;
+
 export function welcomeEmail(o: { appUrl: string; landingUrl?: string; name?: string }): Email {
   const url = (path: string) => asset(o.appUrl, path);
   const photo = (path: string) => asset(o.landingUrl ?? o.appUrl, path);
@@ -71,7 +76,7 @@ export function welcomeEmail(o: { appUrl: string; landingUrl?: string; name?: st
 <div class="pad" style="padding:22px 44px;background:${C.soft};">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
     <td style="font-family:${FONT_BODY};font-size:14px;line-height:1.55;color:${C.ink};">
-      <strong>Your Free plan:</strong> 3 albums, 500 photos each, and every import.<br>
+      <strong>Your Free plan:</strong> ${FREE_PLAN}.<br>
       <span style="color:${C.muted};">Guests never need an app or an account, and their selfies are never stored.</span>
     </td>
   </tr></table>
@@ -80,7 +85,7 @@ export function welcomeEmail(o: { appUrl: string; landingUrl?: string; name?: st
     subject: o.name ? `Welcome to spottie, ${o.name}` : "Welcome to spottie",
     preheader,
     html: layout({ appUrl: o.appUrl, preheader, body, footerNote: "You got this email because you created a spottie account." }),
-    text: `${o.name ? `Welcome, ${o.name}!` : "Welcome to spottie!"} Let's find some faces.\n\n1. Create an album for the event.\n2. Bring the photos: drag them in, upload a zip, or import from Google Drive.\n3. Share one link or QR code. Guests take a selfie and get every photo they're in.\n\nCreate your first album: ${url("/albums")}\n\nYour Free plan: 3 albums, 500 photos each, and every import.`,
+    text: `${o.name ? `Welcome, ${o.name}!` : "Welcome to spottie!"} Let's find some faces.\n\n1. Create an album for the event.\n2. Bring the photos: drag them in, upload a zip, or import from Google Drive.\n3. Share one link or QR code. Guests take a selfie and get every photo they're in.\n\nCreate your first album: ${url("/albums")}\n\nYour Free plan: ${FREE_PLAN}.`,
   };
 }
 
