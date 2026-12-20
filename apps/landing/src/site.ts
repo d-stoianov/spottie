@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 /** Site-wide facts shared by the footer and the pages (kept apart from both so neither imports the other). */
 export const SUPPORT_EMAIL = "support@spottie.co";
 /** Where spottie is run from: postcode and city (the footer), and with the country (privacy policy, about, contact). */
-export const OPERATOR_CITY = "1066 AZ Amsterdam";
+export const OPERATOR_CITY = "1072 SM Amsterdam";
 export const OPERATOR_PLACE = `${OPERATOR_CITY}, the Netherlands`;
 
 /** The site's pages besides the landing page (Legal.tsx), each at /<name>. */
