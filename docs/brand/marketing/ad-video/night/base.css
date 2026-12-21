@@ -1,0 +1,9 @@
+#stage { --ground:#0d1526; --main:#ff6f61; --second:#ffffff; --accent:#ffc7c0; --card:#ffffff; --ink:#0f1f3d; --muted:#5d6a82; --line:#ece6e1; --panel:#1b2740; --panel2:#24324f; --glow:#3b2d4d; --lk-light:none; --lk-dark:block; color:var(--second); font-family:var(--sans, system-ui, sans-serif) }
+.ground { position:absolute; inset:0; background:var(--ground) }
+.words { position:absolute; margin:0; display:flex; flex-direction:column; gap:20px } .words > * { margin:0 }
+@layer film-reset { #stage * { box-sizing:border-box } :is(p,h1,h2,h3,h4,h5,h6):is([class],[style*="position:absolute"],[style*="position: absolute"]) { margin:0 } }
+.line { font-family:var(--display, var(--sans, system-ui, sans-serif)); font-size:112px; line-height:1; font-weight:800; letter-spacing:-0.01em; color:var(--second) }
+.sub { font-size:44px; line-height:1.25; font-weight:600; color:var(--second) }
+.shot { position:absolute; inset:0; transform-origin:50% 50% }
+.card { position:absolute; background:var(--card); color:var(--ink); border-radius:36px; box-shadow:0 40px 90px -30px color-mix(in srgb, var(--ink) 40%, transparent), 0 0 0 2px color-mix(in srgb, var(--ink) 6%, transparent) }
+.pic { position:absolute; object-fit:cover; display:block; border-radius:14px }

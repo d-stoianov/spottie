@@ -1,0 +1,107 @@
+{
+ "lockup-dark.png": {
+  "h": 256,
+  "mime": "image/png",
+  "w": 760
+ },
+ "lockup.png": {
+  "h": 256,
+  "mime": "image/png",
+  "w": 760
+ },
+ "mark.png": {
+  "h": 512,
+  "mime": "image/png",
+  "w": 512
+ },
+ "p-birthday.jpg": {
+  "h": 360,
+  "mime": "image/jpeg",
+  "w": 640
+ },
+ "p-concert.jpg": {
+  "h": 427,
+  "mime": "image/jpeg",
+  "w": 640
+ },
+ "p-dance.jpg": {
+  "h": 440,
+  "mime": "image/jpeg",
+  "w": 640
+ },
+ "p-laugh.jpg": {
+  "h": 427,
+  "mime": "image/jpeg",
+  "w": 640
+ },
+ "p-picnic.jpg": {
+  "h": 360,
+  "mime": "image/jpeg",
+  "w": 640
+ },
+ "p-tent.jpg": {
+  "h": 427,
+  "mime": "image/jpeg",
+  "w": 640
+ },
+ "p-toast.jpg": {
+  "h": 640,
+  "mime": "image/jpeg",
+  "w": 427
+ },
+ "p-wedding.jpg": {
+  "h": 640,
+  "mime": "image/jpeg",
+  "w": 360
+ },
+ "r1.jpg": {
+  "h": 360,
+  "mime": "image/jpeg",
+  "w": 640
+ },
+ "r2.jpg": {
+  "h": 360,
+  "mime": "image/jpeg",
+  "w": 640
+ },
+ "r3.jpg": {
+  "h": 360,
+  "mime": "image/jpeg",
+  "w": 640
+ },
+ "r4.jpg": {
+  "h": 360,
+  "mime": "image/jpeg",
+  "w": 640
+ },
+ "r5.jpg": {
+  "h": 360,
+  "mime": "image/jpeg",
+  "w": 640
+ },
+ "r6.jpg": {
+  "h": 360,
+  "mime": "image/jpeg",
+  "w": 640
+ },
+ "r7.jpg": {
+  "h": 360,
+  "mime": "image/jpeg",
+  "w": 640
+ },
+ "r8.jpg": {
+  "h": 360,
+  "mime": "image/jpeg",
+  "w": 640
+ },
+ "r9.jpg": {
+  "h": 360,
+  "mime": "image/jpeg",
+  "w": 640
+ },
+ "selfie.jpg": {
+  "h": 360,
+  "mime": "image/jpeg",
+  "w": 640
+ }
+}
