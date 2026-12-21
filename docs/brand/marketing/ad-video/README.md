@@ -14,6 +14,8 @@ make it again or change it.
 | 12–15 | `selfie` | A phone scans a guest's face, then "Found you in 14 photos": "One selfie finds yours." |
 | 15–18 | `end` | Logo, "Every event photo, one home.", button "Try it free at spottie.co" |
 
+**Exported:** `spottie-ad.mp4`, vertical 1080×1920, 18 s, with sound (Reels, TikTok, Stories).
+
 The album names, photo counts, the `app.spottie.co/a/rooftop` link and the QR code are made up for the ad
 (the QR doesn't scan).
 
