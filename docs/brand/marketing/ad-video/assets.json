@@ -103,5 +103,10 @@
   "h": 360,
   "mime": "image/jpeg",
   "w": 640
+ },
+ "selfie-face.jpg": {
+  "mime": "image/jpeg",
+  "w": 440,
+  "h": 440
  }
 }

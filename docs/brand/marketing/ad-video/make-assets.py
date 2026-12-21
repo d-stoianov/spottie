@@ -29,6 +29,9 @@ for name, src in PHOTOS.items():
     im = ImageOps.exif_transpose(Image.open(os.path.join(ROOT, src))).convert("RGB")
     im.thumbnail((640, 640))
     im.save(os.path.join(out, name), "JPEG", quality=82, optimize=True)
+# The selfie scene's camera: her face, cropped square from the full-size photo so it stays sharp in the circle.
+im = Image.open(os.path.join(ROOT, S + "rooftop-wave-selfie-01.jpg")).convert("RGB")
+im.crop((684, 340, 1124, 780)).save(os.path.join(out, "selfie-face.jpg"), "JPEG", quality=88, optimize=True)
 for name, src in LOGOS.items():
     Image.open(os.path.join(ROOT, src)).save(os.path.join(out, name), "PNG")
-print(f"wrote {len(PHOTOS) + len(LOGOS)} files to {out}")
+print(f"wrote {len(PHOTOS) + len(LOGOS) + 1} files to {out}")

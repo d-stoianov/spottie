@@ -21,9 +21,10 @@ kit.scene('selfie', {
             '<div style="position:relative;width:100%;height:100%;border-radius:' + pw * .12 + 'px;overflow:hidden;background:var(--panel)">' +
               // the camera, with the guide circle and its scan ring
               '<div class="selfie-cam" style="position:absolute;inset:0">' +
-                W.pic(kit, 'r8.jpg', 'selfie-live', 'left:0;top:0;width:100%;height:100%;border-radius:0;object-position:48% 50%;transform:scale(1.9);transform-origin:50% 44%') +
-                '<div style="position:absolute;left:50%;top:44%;width:' + 2 * R + 'px;height:' + 2 * R + 'px;margin:' + -R + 'px 0 0 ' + -R + 'px;border-radius:50%;box-shadow:0 0 0 999px color-mix(in srgb, #0d1526 55%, transparent)"></div>' +
-                '<svg viewBox="0 0 ' + (2 * R + 40) + ' ' + (2 * R + 40) + '" style="position:absolute;left:50%;top:44%;width:' + (2 * R + 40) + 'px;height:' + (2 * R + 40) + 'px;margin:' + (-R - 20) + 'px 0 0 ' + (-R - 20) + 'px;transform:rotate(-90deg)"><circle cx="' + (R + 20) + '" cy="' + (R + 20) + '" r="' + (R + 14) + '" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="6"/><circle class="selfie-ring" cx="' + (R + 20) + '" cy="' + (R + 20) + '" r="' + (R + 14) + '" fill="none" stroke="var(--main)" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + circ + '" stroke-dashoffset="' + circ + '"/></svg>' +
+                // The camera screen: dark, with the guest's face sharp and centred in the guide circle (as in the app).
+                '<div style="position:absolute;left:50%;top:44%;width:' + 2 * R + 'px;height:' + 2 * R + 'px;margin:' + -R + 'px 0 0 ' + -R + 'px;border-radius:50%;overflow:hidden;background:#0d1526">' +
+                  W.pic(kit, 'selfie-face.jpg', 'selfie-live', 'left:0;top:0;width:100%;height:100%;border-radius:0') + '</div>' +
+                '<svg viewBox="0 0 ' + (2 * R + 40) + ' ' + (2 * R + 40) + '" style="position:absolute;left:50%;top:44%;width:' + (2 * R + 40) + 'px;height:' + (2 * R + 40) + 'px;margin:' + (-R - 20) + 'px 0 0 ' + (-R - 20) + 'px;transform:rotate(-90deg)"><circle cx="' + (R + 20) + '" cy="' + (R + 20) + '" r="' + (R + 14) + '" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="6"/><circle class="selfie-ring" cx="' + (R + 20) + '" cy="' + (R + 20) + '" r="' + (R + 14) + '" fill="none" style="stroke:var(--main)" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + circ + '" stroke-dashoffset="' + circ + '"/></svg>' +
               '</div>' +
               // the results
               '<div class="selfie-res" style="position:absolute;inset:0;padding:' + pw * .09 + 'px ' + pw * .06 + 'px;display:flex;flex-direction:column;gap:18px">' +
