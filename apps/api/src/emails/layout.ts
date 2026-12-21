@@ -26,7 +26,7 @@ export type Email = { subject: string; preheader: string; html: string; text: st
 export const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-/** Absolute asset URL. Emails can't use relative paths; assets live in apps/webapp/public. */
+/** Absolute asset URL. Emails can't use relative paths; email images live in apps/webapp/public (brand/ and email/, sized for email). */
 export const asset = (appUrl: string, path: string) => `${appUrl.replace(/\/$/, "")}${path}`;
 
 export function button(href: string, label: string) {

@@ -40,9 +40,9 @@ const free = PLAN_LIMITS.FREE;
 /** Free's limits in words, from plans.ts so the email never drifts from the plan ("3 albums, 100 photos each, 500 MB of storage and every import"). */
 const FREE_PLAN = `${free.albums} albums, ${free.photosPerAlbum} photos each, ${free.storageGb < 1 ? `${free.storageGb * 1000} MB` : `${free.storageGb} GB`} of storage and every import`;
 
-export function welcomeEmail(o: { appUrl: string; landingUrl?: string; name?: string }): Email {
+export function welcomeEmail(o: { appUrl: string; name?: string }): Email {
   const url = (path: string) => asset(o.appUrl, path);
-  const photo = (path: string) => asset(o.landingUrl ?? o.appUrl, path);
+
   const hi = o.name ? `Welcome, ${esc(o.name)}!` : "Welcome to spottie!";
   const step = (n: number, title: string, body: string) => `
 <tr><td valign="top" style="padding:0 16px 18px 0;width:40px;">
@@ -54,7 +54,7 @@ export function welcomeEmail(o: { appUrl: string; landingUrl?: string; name?: st
   const preheader = "Your account is ready. Create an album, share one link, and every guest finds their photos.";
   const body = `
 <div style="position:relative;">
-  <img src="${photo("/landing/hero-dance-floor.jpg")}" width="600" alt="Guests on a dance floor" style="display:block;width:100%;height:auto;max-height:260px;object-fit:cover;border:0;">
+  <img src="${url("/email/welcome-hero.jpg")}" width="600" height="260" alt="Guests on a dance floor" style="display:block;width:100%;height:auto;border:0;">
 </div>
 <div class="pad" style="padding:36px 44px 8px;">
   <div style="font-family:${FONT_BODY};font-size:13px;font-weight:700;color:${C.coralText};text-transform:uppercase;letter-spacing:0.6px;">You're in</div>
@@ -90,12 +90,12 @@ export function welcomeEmail(o: { appUrl: string; landingUrl?: string; name?: st
 }
 
 /** Marketing / launch email for photographers and organizers. Needs an unsubscribe link. */
-export function launchEmail(o: { appUrl: string; landingUrl?: string; unsubscribeUrl: string }): Email {
+export function launchEmail(o: { appUrl: string; unsubscribeUrl: string }): Email {
   const url = (path: string) => asset(o.appUrl, path);
-  const site = (path: string) => asset(o.landingUrl ?? o.appUrl, path);
+
   const tile = (img: string, title: string, body: string) => `
 <td valign="top" width="50%" style="padding:6px;">
-  <img src="${site(img)}" width="250" alt="" style="display:block;width:100%;height:150px;object-fit:cover;border-radius:16px;border:0;">
+  <img src="${url(img)}" width="250" height="150" alt="" style="display:block;width:100%;height:auto;border-radius:16px;border:0;">
   <div style="font-family:${FONT_DISPLAY};font-size:18px;font-weight:800;color:${C.ink};padding:10px 2px 2px;">${title}</div>
   <div style="font-family:${FONT_BODY};font-size:13.5px;line-height:1.5;color:${C.muted};padding:0 2px;">${body}</div>
 </td>`;
@@ -120,8 +120,8 @@ export function launchEmail(o: { appUrl: string; landingUrl?: string; unsubscrib
 </div>
 <div class="pad" style="padding:22px 38px 10px;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-    <tr class="stack">${tile("/landing/wedding-dance.jpg", "Weddings", "Every guest gets their dance-floor moments, not 900 photos of strangers.")}${tile("/landing/toast-champagne.jpg", "Parties", "From the first toast to the last song, everyone finds themselves.")}</tr>
-    <tr class="stack">${tile("/landing/birthday-cake.jpg", "Birthdays", "Candles, cake, chaos. Send each friend exactly their photos.")}${tile("/landing/concert.jpg", "Festivals &amp; conferences", "One QR code, thousands of happy attendees.")}</tr>
+    <tr class="stack">${tile("/email/tile-wedding.jpg", "Weddings", "Every guest gets their dance-floor moments, not 900 photos of strangers.")}${tile("/email/tile-party.jpg", "Parties", "From the first toast to the last song, everyone finds themselves.")}</tr>
+    <tr class="stack">${tile("/email/tile-birthday.jpg", "Birthdays", "Candles, cake, chaos. Send each friend exactly their photos.")}${tile("/email/tile-festival.jpg", "Festivals &amp; conferences", "One QR code, thousands of happy attendees.")}</tr>
   </table>
 </div>
 <div class="pad" style="padding:26px 44px 40px;">

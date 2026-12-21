@@ -20,6 +20,18 @@
 		}
 	}
 
+	# A missing file (an image an email links to, say) is a real 404, never the app's HTML with 200,
+	# which shows as a broken image and hides the mistake. Checked before the app's index.html fallback.
+	@missingFile {
+		path_regexp \.[A-Za-z0-9]+$
+		not file {
+			root /srv
+		}
+	}
+	handle @missingFile {
+		respond 404
+	}
+
 	handle {
 		root * /srv
 		@assets path /assets/*

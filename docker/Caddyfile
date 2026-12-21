@@ -7,11 +7,21 @@
 :{$PORT:8080} {
 	root * /srv
 	encode zstd gzip
-	@assets path /assets/*
-	header @assets Cache-Control "public, max-age=31536000, immutable"
-	header ?Cache-Control "no-cache"
-	# Prerendered pages (/nl/ → /nl/index.html on the landing site); anything else is a
-	# client-side route (/albums/…, /a/<slug>) and serves index.html.
-	try_files {path} {path}/index.html /index.html
-	file_server
+	# A missing file is a real 404, never index.html with 200 (which shows as a broken image in emails and pages).
+	@missingFile {
+		path_regexp \.[A-Za-z0-9]+$
+		not file
+	}
+	handle @missingFile {
+		respond 404
+	}
+	handle {
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		header ?Cache-Control "no-cache"
+		# Prerendered pages (/nl/ → /nl/index.html on the landing site); anything else is a
+		# client-side route (/albums/…, /a/<slug>) and serves index.html.
+		try_files {path} {path}/index.html /index.html
+		file_server
+	}
 }

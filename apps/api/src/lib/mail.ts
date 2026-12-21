@@ -1,8 +1,8 @@
 import { env } from "../env";
 import type { Email } from "../emails/layout";
 
-/** Links and images in emails: the app (app.spottie.co, /brand assets) and the landing site (/landing photos). */
-export const mailUrls = { appUrl: env.APP_URL, landingUrl: env.LANDING_URL ?? env.APP_URL };
+/** Links and images in emails: every image is a file of the app (app.spottie.co/brand/…, /email/…), one host that must serve them. */
+export const mailUrls = { appUrl: env.APP_URL };
 
 /**
  * Send one email through Resend's HTTP API. Without RESEND_API_KEY (local dev) the email is printed instead,
