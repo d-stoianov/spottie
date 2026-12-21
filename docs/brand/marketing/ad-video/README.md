@@ -4,7 +4,7 @@ An 18-second promo for Instagram (Reels and feed), TikTok and Reddit, made as a 
 (scenes written as HTML/CSS/JS). The artifact itself was deleted; this folder holds everything needed to
 make it again or change it.
 
-**Story** (cut to the music at 120 bpm):
+**Story** (silent):
 
 | Seconds | Scene | On screen |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ make it again or change it.
 | 12–15 | `selfie` | A phone scans a guest's face, then "Found you in 14 photos": "One selfie finds yours." |
 | 15–18 | `end` | Logo, "Every event photo, one home.", button "Try it free at spottie.co" |
 
-**Exported:** `spottie-ad.mp4`, vertical 1080×1920, 18 s, with sound (Reels, TikTok, Stories).
+**Exported:** `spottie-ad.mp4`, vertical 1080×1920, 18 s (Reels, TikTok, Stories). Silent. This export predates the selfie-scene fix; replace it with a new export.
 
 The album names, photo counts, the `app.spottie.co/a/rooftop` link and the QR code are made up for the ad
 (the QR doesn't scan).
@@ -26,13 +26,9 @@ layout branches on `kit.H` in each scene).
 They are the same code; only `base.css` (colors, `--lk-light`/`--lk-dark` logo switch) and `scenes.json`'s
 `background` differ.
 
-**Music** (each folder): `score.js` piano and house beat; `score-2.js` warm rhodes and soft "ooh",
-half-time; `score-3.js` bright house with plucks and supersaw; `score-4.js` no music (the sound effects
-in `score.js` still play).
-
 **Files:** `scenes.json` (scene list, sizes, fonts: Baloo 2 and Plus Jakarta Sans), `base.css`,
 `shared.js` (the shot plan), `shared-1-kit.js` (backdrop painting and helpers), `shared-2-ratios.js`,
-`scene-*.js`, `score*.js`. `assets.json` lists the pictures the scenes load by name;
+`scene-*.js`. `assets.json` lists the pictures the scenes load by name;
 `make-assets.py <dir>` rebuilds them from the repo's own photos and logos.
 
 **To make it again:** ask Claude for a new Motion video and point it at this folder: upload the files

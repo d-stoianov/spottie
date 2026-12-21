@@ -1,5 +1,4 @@
 window.W ||= {};
-W.beat = 60 / 120;
 // The plan: each scene's camera and its soft lights. Screens, photos and words are HTML on top (they follow W.cam).
 W.plan = { v: 1,
   palette: ['ground', 'main', 'second', 'accent', 'glow', 'panel'],
