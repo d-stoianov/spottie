@@ -14,6 +14,8 @@ import {
   type PresignedUpload,
 } from "@spottie/shared";
 import { assertPhotoCapacity, assertStorage, coversFor, limitsFor, ownedAlbum, statsFor } from "../lib/albums";
+import { track } from "../lib/analytics";
+import { notifyOwner } from "../lib/notify";
 import { QUEUES, enqueue } from "../lib/jobs";
 import { seedSampleAlbum } from "../lib/samples";
 import { AppError } from "../lib/errors";
@@ -44,6 +46,11 @@ export const albums = new Hono<AppEnv>()
     }
     let album = await prisma.album.create({ data: { ...input, ownerId: user.id, slug: slugId() } });
     if (sample) album = (await seedSampleAlbum(album.id)) ?? album;
+    // The demo's own sample album is already covered by "Demo started".
+    if (!user.isAnonymous) {
+      track(user.id, "album_created", { source: sample ? "sample" : "manual" });
+      notifyOwner(`📸 Album created${sample ? " (sample)" : ""}`, user.id);
+    } else if (!sample) notifyOwner("📸 Album created in a demo");
     const [stats, covers] = await Promise.all([statsFor([album.id]), coversFor([album])]);
     return c.json(await albumDto(album, stats.get(album.id)!, covers.get(album.id) ?? null), 201);
   })

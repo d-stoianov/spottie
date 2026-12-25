@@ -8,6 +8,8 @@ import { dropboxDownloadUrl, isDropboxDirectLink } from "../imports/dropbox";
 import { createPickerSession, getPickerSession } from "../imports/gphotos";
 import { albumTitle, icloudToken } from "../imports/icloud";
 import { assertPhotoCapacity, limitsFor, ownedAlbum } from "../lib/albums";
+import { track } from "../lib/analytics";
+import { notifyOwner } from "../lib/notify";
 import { QUEUES, enqueue } from "../lib/jobs";
 import { AppError } from "../lib/errors";
 import { importDto } from "../lib/serialize";
@@ -128,6 +130,8 @@ export const recentImports = new Hono<AppEnv>()
       data: { albumId: album.id, userId: user.id, source: input.source, params, label },
     });
     await enqueue(QUEUES.importRun, [{ importId: imp.id }], 1);
+    track(user.id, "album_created", { source: input.source });
+    notifyOwner(`📸 Album created (import: ${input.source})`, user.id);
     return c.json({ albumId: album.id, importId: imp.id }, 201);
   })
   .get("/", async (c) => {

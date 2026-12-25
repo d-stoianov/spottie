@@ -34,6 +34,9 @@ const schema = z.object({
   // PostHog project key (the same one as VITE_POSTHOG_KEY) for server-side funnel events: sign-ups and payments.
   POSTHOG_KEY: z.string().optional(),
   POSTHOG_HOST: z.string().default("https://eu.i.posthog.com"),
+  // Telegram bot that DMs the owner about demos, sign-ups, albums and payments (lib/notify.ts). Off unless both are set.
+  TELEGRAM_BOT_TOKEN: z.string().optional(),
+  TELEGRAM_CHAT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
   // Browser API key for the Google Picker (Drive imports). Restrict it to the Picker API and our origins.
   GOOGLE_PICKER_API_KEY: z.string().optional(),

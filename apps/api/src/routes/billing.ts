@@ -6,6 +6,7 @@ import { env } from "../env";
 import { AppError } from "../lib/errors";
 import { requireUser, type AppEnv } from "./context";
 import { track } from "../lib/analytics";
+import { notifyOwner } from "../lib/notify";
 
 /**
  * Billing through Polar (polar.sh), our merchant of record: Polar sells to the customer, charges VAT and pays us out.
@@ -147,8 +148,15 @@ async function syncPro(p: PolarClient, sub: Subscription) {
   const pro = isPaid(sub.status);
   // Funnel: the moment an account starts or stops paying (Pro set by hand never passes through here).
   const value = { plan: "pro", value: sub.amount / 100, currency: sub.currency.toUpperCase() };
-  if (pro && user.plan !== "PRO") track(user.id, "subscription_started", { ...value, status: sub.status });
-  if (!pro && user.plan === "PRO" && user.subscriptionId === sub.id) track(user.id, "subscription_canceled", { ...value, status: sub.status });
+  const price = `${value.value.toFixed(2)} ${value.currency}`;
+  if (pro && user.plan !== "PRO") {
+    track(user.id, "subscription_started", { ...value, status: sub.status });
+    notifyOwner(`💰 Pro started: ${price} (${sub.status})`, user.id);
+  }
+  if (!pro && user.plan === "PRO" && user.subscriptionId === sub.id) {
+    track(user.id, "subscription_canceled", { ...value, status: sub.status });
+    notifyOwner(`👋 Pro ended: ${price} (${sub.status})`, user.id);
+  }
   await prisma.user.update({
     where: { id: user.id },
     data: {

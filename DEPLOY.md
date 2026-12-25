@@ -84,6 +84,7 @@ iCloud has no public web API: the "iPhone & iCloud" tab opens the system photo p
 | `POLAR_ACCESS_TOKEN`, `POLAR_PRODUCT_PRO`, `POLAR_WEBHOOK_SECRET` | ✓ | | Pro billing (see Billing below). Without them, Upgrade buttons email us instead |
 | `POLAR_PRODUCT_STORAGE` | ✓ | | optional; the extra-storage product. Without it, Pro users email us for more space |
 | `POLAR_SERVER` | ✓ | | `production` (default) or `sandbox` |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | ✓ | | optional; a bot DMs the owner about demos, sign-ups, albums and payments. Token from @BotFather; the chat id is your user id, and you must press Start on the bot once |
 | `EMAIL_FROM`, `EMAIL_REPLY_TO` | ✓ | | optional; every email is sent from `spottie <noreply@spottie.co>` with replies to `support@spottie.co` (the address customers contact) |
 | `PORT` | 3300 | 8800 | |
 | `WORKER_CONCURRENCY` | | ✓ | job threads per worker (default 1) |
@@ -91,7 +92,7 @@ iCloud has no public web API: the "iPhone & iCloud" tab opens the system photo p
 
 Build variables: **webapp** `VITE_API_URL=https://api.spottie.co`, `VITE_LANDING_URL=https://spottie.co`; **landing** `VITE_APP_URL=https://app.spottie.co`. Both: `VITE_POSTHOG_KEY` (PostHog project token, EU cloud; analytics and session recordings run only in builds that have it, so set it on Railway only; `VITE_POSTHOG_HOST` overrides `https://eu.i.posthog.com`). Caddy listens on `PORT` (Railway sets it).
 
-**Funnel (PostHog):** landing pageviews (`app = landing`) → `demo_started` (webapp) → `signed_up` with `method` email or google (API) → `subscription_started` / `subscription_canceled` (API, from the Polar webhook). The webapp identifies signed-in users by account id, and the API sends its events with that id, so they join one person. Set **api** `POSTHOG_KEY` to the same project token as `VITE_POSTHOG_KEY` (runtime variable; `POSTHOG_HOST` defaults to the EU cloud); without it the API sends nothing.
+**Funnel (PostHog):** landing pageviews (`app = landing`) → `demo_started` (webapp) → `signed_up` with `method` email or google (API) → `subscription_started` / `subscription_canceled` (API, from the Polar webhook). The API also sends `logged_in` and `album_created` for real accounts. The webapp identifies signed-in users by account id, and the API sends its events with that id, so they join one person. Set **api** `POSTHOG_KEY` to the same project token as `VITE_POSTHOG_KEY` (runtime variable; `POSTHOG_HOST` defaults to the EU cloud); without it the API sends nothing.
 
 ## Scaling
 - Face throughput: raise the `face` service's CPU, `WORKER_CONCURRENCY`, or replicas. Jobs are claimed with `FOR UPDATE SKIP LOCKED`, so replicas never double-process.
