@@ -13,6 +13,7 @@ from fastapi.concurrency import run_in_threadpool
 from . import jobs, process
 from .db import pool
 from .engine import FaceEngine, UnreadableImage, decode
+from .memory import release_free_memory
 from .moderation import ContentFilter
 from .settings import settings
 
@@ -29,10 +30,17 @@ async def lifespan(_: FastAPI):
     engine = await run_in_threadpool(FaceEngine)
     content_filter = await run_in_threadpool(ContentFilter) if settings.nsfw_filter else None
     state["engine"] = engine
+
+    def handle(payload: dict) -> None:
+        try:
+            process.process_photo(engine, payload, content_filter)
+        finally:
+            release_free_memory()
+
     threads = [
         threading.Thread(
             target=jobs.run_loop,
-            args=(process.QUEUE, lambda p: process.process_photo(engine, p, content_filter), process.on_final_failure, stop),
+            args=(process.QUEUE, handle, process.on_final_failure, stop),
             name=f"face-job-{i}",
             daemon=True,
         )
@@ -79,6 +87,8 @@ async def embed(image: UploadFile = File(...)) -> dict:
         faces = await run_in_threadpool(work)
     except UnreadableImage as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    finally:
+        await run_in_threadpool(release_free_memory)
     return {"faces": faces}
 
 

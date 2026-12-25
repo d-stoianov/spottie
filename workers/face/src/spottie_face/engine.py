@@ -11,6 +11,7 @@ from insightface.utils import face_align
 from PIL import ExifTags, Image, ImageOps
 from pillow_heif import register_heif_opener
 
+from .memory import session_options
 from .settings import settings
 
 register_heif_opener()
@@ -63,6 +64,7 @@ class FaceEngine:
             root=settings.model_root,
             allowed_modules=["detection", "recognition"],
             providers=["CPUExecutionProvider"],
+            sess_options=session_options(),
         )
         self._app.prepare(ctx_id=-1, det_size=(settings.det_sizes[0], settings.det_sizes[0]))
         self._det = self._app.det_model
